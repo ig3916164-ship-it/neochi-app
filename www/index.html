@@ -3455,7 +3455,7 @@ $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'
 let curTab=null;
 function go(tab){
   if(tab===curTab&&curTab)return;document.documentElement.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>document.documentElement.classList.remove('tabsw'),900);
-  if(tab==='sound'&&curTab){mode='sound';chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='sound')));const ch=document.getElementById('chips');if(ch){ch.style.display='';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+  if(tab==='sound'&&curTab){mode='sound';chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='sound')));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display='';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
   if(prev&&prev!==next){const y=window.scrollY;prev.classList.remove('on');prev.classList.add('out');prev.style.top=(-y)+'px';setTimeout(()=>{prev.classList.remove('out');prev.style.top=''},400)}
@@ -4644,7 +4644,7 @@ let bgEl=null,bgDest=null;
 const bgOn=()=>store.get('bgPlay',true);
 function routeOutput(){if(!ctx||!sleepGain)return;
   try{sleepGain.disconnect()}catch(e){}
-  if(!IS_APP&&bgOn()&&ctx.createMediaStreamDestination){
+  if(bgOn()&&ctx.createMediaStreamDestination){
     if(!bgDest){bgDest=ctx.createMediaStreamDestination();bgEl=document.createElement('audio');bgEl.setAttribute('playsinline','');bgEl.srcObject=bgDest.stream;document.body.appendChild(bgEl)}
     sleepGain.connect(bgDest);bgEl.play().then(()=>{}).catch(()=>{try{sleepGain.disconnect()}catch(e){}sleepGain.connect(ctx.destination)});
   }else sleepGain.connect(ctx.destination);

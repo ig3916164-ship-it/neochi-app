@@ -37,6 +37,15 @@ if 'neochiAudio' not in s:
         '            try ses.setActive(true)\n'
         '        } catch { print("AVAudioSession error: \\(error)") }\n'
         '    }\n'
+        '    var neochiTimer: Timer?\n'
+        '    func neochiGuard() {\n'
+        '        neochiTimer?.invalidate()\n'
+        '        neochiTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in\n'
+        '            let ses = AVAudioSession.sharedInstance()\n'
+        '            if ses.category != .playback || !ses.categoryOptions.contains(.mixWithOthers) { self?.neochiAudio() }\n'
+        '        }\n'
+        '        RunLoop.main.add(neochiTimer!, forMode: .common)\n'
+        '    }\n'
         '    func neochiWebView() {\n'
         '        DispatchQueue.main.async {\n'
         '            if let sv = (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.scrollView {\n'
@@ -53,7 +62,7 @@ if 'neochiAudio' not in s:
     )
     s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
     assert n == 1, 'class not found'
-    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        neochiAudio()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
+    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        neochiAudio()\n        neochiGuard()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
     assert n == 1, 'didFinishLaunching not found'
     for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
         extra = '\n        neochiWebView()' if fn == 'applicationDidBecomeActive' else ''
