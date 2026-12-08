@@ -31,11 +31,20 @@ workflows:
           agvtool new-version -all $BUILD_NUMBER
       - name: ipa を作る
         script: |
+          set +e
           if [ -d ios/App/App.xcworkspace ]; then
             xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
           else
             xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
           fi
+          RC=$?
+          if [ $RC -ne 0 ]; then
+            echo "===== xcodebuild errors ====="
+            grep -hE "error:|error |fatal|requires a provisioning|No profiles|Signing" /tmp/xcodebuild_logs/*.log | grep -v "^$" | sort -u | head -60
+            echo "===== log tail ====="
+            tail -n 40 /tmp/xcodebuild_logs/*.log
+          fi
+          exit $RC
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
