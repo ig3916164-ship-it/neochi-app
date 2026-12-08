@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" class="boot">
+<html lang="ja" class="boot pre">
 <head>
 <script>/* PCで開いたときは、iPhoneと同じ大きさの画面で表示する */
 (function(){try{var q=location.search.indexOf('pcframe=1')>=0;if(q||innerWidth<700||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
@@ -10,7 +10,7 @@ document.write('<style>html,body{margin:0;height:100%;background:radial-gradient
 <meta name="theme-color" content="#0a171b">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ねおちレシピ 試作</title>
-<style>@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:block;src:url(fonts/zenmaru-500.woff) format("woff")}@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:block;src:url(fonts/zenmaru-700.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:400;font-display:block;src:url(fonts/noto-400.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:500;font-display:block;src:url(fonts/noto-500.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:700;font-display:block;src:url(fonts/noto-700.woff) format("woff")}</style>
+<style>html.boot .view.on{animation:none!important}html.pre .view.on{opacity:0}html.boot .view.on{transition:opacity .25s ease}#tonight{--ext:calc(14px + env(safe-area-inset-top))}html.boot .orb-p,html.boot .orbit,html.boot .orb-t{transition:none!important}@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:block;src:url(fonts/zenmaru-500.woff) format("woff")}@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:block;src:url(fonts/zenmaru-700.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:400;font-display:block;src:url(fonts/noto-400.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:500;font-display:block;src:url(fonts/noto-500.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:700;font-display:block;src:url(fonts/noto-700.woff) format("woff")}</style>
 <link rel="preload" href="fonts/zenmaru-700.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <style>
 /* Layout: one app shell. Scrolling view per tab (ホーム/サウンド/レシピ/シーン/マイページ), a floating mix bar above a fixed bottom nav, and bottom sheets for details. Night theme with warm wood accents. */
@@ -3226,6 +3226,7 @@ function poolPut(p){try{p.e.pause()}catch(_){}try{p.n&&p.n.disconnect()}catch(_)
 function unlockPool(){if(poolUnlocked)return;poolUnlocked=true;initAudio();if(IS_APP){try{ctx.resume()}catch(_){}return}setTimeout(()=>{const sl=document.getElementById('soundList');if(sl)warmVisible(sl)},400);const url=silentWavUrl();while(POOL.length<64)poolNew();
   POOL.forEach(p=>{if(p.busy)return;p.e.src=url;const pr=p.e.play();if(pr&&pr.then)pr.then(()=>{if(!p.busy){p.e.pause()}}).catch(()=>{})})}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockPool,true));
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{try{if(ctx&&ctx.state!=='running'&&!paused)ctx.resume()}catch(_){}},true));
 function fileVoice(o,src,{rate=1,onReady}={}){
   if(IS_APP&&src.startsWith('pk:'))return bufVoice(o,src,{rate,onReady,seam:SEAM.has(src)});
   if(SEAM.has(src)){const p=poolGet(src),g=ctx.createGain();p.e.loop=true;try{p.e.currentTime=0}catch(_){}g.gain.value=1;p.n.connect(g);g.connect(o);let dead=false;
@@ -3457,7 +3458,7 @@ function go(tab){
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
   if(prev&&prev!==next){const y=window.scrollY;prev.classList.remove('on');prev.classList.add('out');prev.style.top=(-y)+'px';setTimeout(()=>{prev.classList.remove('out');prev.style.top=''},230)}
-  if(prev!==next){next.classList.remove('on');void next.offsetWidth;next.classList.add('on')}
+  if(prev!==next){next.style.animation='';next.classList.remove('on');void next.offsetWidth;next.classList.add('on')}
   if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo({top:0});try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
@@ -3491,13 +3492,13 @@ function fitOrbit(){const el=$('#homeOrbit'),hs=$('#hillSep'),nv=document.queryS
   const st=$('#homeAni'),g0=st?Math.max(0,(parseFloat(st.style.getPropertyValue('--stripGap'))||10)-10):0;
   const h0=Math.max(252,Math.min(480+g0,cur+g0+(nt-2)-hb)),ex0=Math.max(0,(h0-252)*.42),G=Math.round(Math.max(0,Math.min(48,(ex0+6)/1.42*.62,h0-252)));
   const h=Math.round(Math.max(252,h0-G));if(st&&Math.abs(G-g0)>1)st.style.setProperty('--stripGap',(10+G)+'px');if(Math.abs(h-cur)>1){el.style.height=h+'px';placeOrbit()}}
-document.addEventListener('DOMContentLoaded',()=>{try{fitOrbit()}catch(_){}});(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{try{fitOrbit()}catch(_){}});window.addEventListener('load',()=>{fitOrbit();setTimeout(fitOrbit,600);setTimeout(fitOrbit,1500);setTimeout(()=>document.documentElement.classList.remove('boot'),1700)});
+document.addEventListener('DOMContentLoaded',()=>{try{fitOrbit()}catch(_){}});const __show=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre')))};(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{try{renderHomeExtras();fitOrbit()}catch(_){}});setTimeout(__show,1200);window.addEventListener('load',()=>{fitOrbit();__show();setTimeout(fitOrbit,600);setTimeout(fitOrbit,1500);setTimeout(()=>{document.querySelectorAll('.view.on').forEach(v=>v.style.animation='none');document.documentElement.classList.remove('boot')},1700)});
 window.addEventListener('resize',()=>fitOrbit());
 function placeOrbit(){const el=$("#homeOrbit");if(!el)return;const n=OFFICIAL.length;let W=el.clientWidth||358;
   /* 弧：まんなかが上、両端に向かって下がる（∩）。サイズは中心から順に小さく */
-  const ex=Math.max(0,(el.offsetHeight-252)*.42);el.style.setProperty('--ex',ex.toFixed(0)+'px');const pos={0:[.5,.32,98],1:[.785,.43,56],[-1]:[.215,.43,56],2:[.985,.55,42],[-2]:[.015,.55,42]};W=el.offsetWidth||W;
+  const ex=Math.max(0,(el.offsetHeight-252)*.42);el.style.setProperty('--ex',ex.toFixed(0)+'px');const LIFT=26,pos={0:[.5,.38,98],1:[.785,.57,56],[-1]:[.215,.57,56],2:[.985,.74,42],[-2]:[.015,.74,42]};W=el.offsetWidth||W;
   el.querySelectorAll('[data-op]').forEach(b=>{const i=+b.dataset.op;let off=((i-orbSel)%n+n)%n;if(off>n/2)off-=n;const far=Math.abs(off)>2,[fx,fy,sz]=pos[far?Math.sign(off)*2:off];
-    b.style.width=b.style.height=sz+'px';b.style.left=(fx*W-sz/2)+'px';b.style.top=(fy*200-sz/2+ex)+'px';b.classList.toggle('on',off===0);b.style.zIndex=off===0?3:2;b.style.opacity=far?0:Math.abs(off)===2?.55:1;b.style.pointerEvents=far?'none':''});
+    b.style.width=b.style.height=sz+'px';b.style.left=(fx*W-sz/2)+'px';b.style.top=(fy*200-sz/2+ex-LIFT)+'px';b.classList.toggle('on',off===0);b.style.zIndex=off===0?3:2;b.style.opacity=far?0:Math.abs(off)===2?.55:1;b.style.pointerEvents=far?'none':''});
   const r=OFFICIAL[orbSel],mins=r.steps.reduce((a,s)=>a+s.min,0),lk=r.locked&&!unl(r);$('#orbName').textContent=r.name;$('#orbMeta').textContent=lk?'プレミアムの公式レシピ':`${r.steps.length}つの音・約${mins}分${toMorning(r)?'・朝まで':''}`;$('#orbGo').innerHTML=lk?'プレミアム開放<svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>':'くわしく見る<svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
   el.querySelector('.orb-t small').innerHTML=`<i></i>OFFICIAL<b>${String(orbSel+1).padStart(2,'0')}</b><em>/ ${String(n).padStart(2,'0')}</em><i></i>`;el.style.setProperty('--oc',OC_BG[orbSel]||'#e8c9a0')}
 window.addEventListener('resize',()=>placeOrbit());
@@ -4640,7 +4641,7 @@ let bgEl=null,bgDest=null;
 const bgOn=()=>store.get('bgPlay',true);
 function routeOutput(){if(!ctx||!sleepGain)return;
   try{sleepGain.disconnect()}catch(e){}
-  if(bgOn()&&ctx.createMediaStreamDestination){
+  if(!IS_APP&&bgOn()&&ctx.createMediaStreamDestination){
     if(!bgDest){bgDest=ctx.createMediaStreamDestination();bgEl=document.createElement('audio');bgEl.setAttribute('playsinline','');bgEl.srcObject=bgDest.stream;document.body.appendChild(bgEl)}
     sleepGain.connect(bgDest);bgEl.play().then(()=>{}).catch(()=>{try{sleepGain.disconnect()}catch(e){}sleepGain.connect(ctx.destination)});
   }else sleepGain.connect(ctx.destination);
@@ -4879,7 +4880,7 @@ function tonightIdx(){if(homePick!=null&&SCENES[homePick])return homePick;const 
   const t=store.get('tonightLand',null);if(t&&t.d===todayKey()){const k=SCENES.findIndex(x=>x.name===t.n);if(k>=0&&pool.includes(k))return k}
   const k=pool[Math.floor(Math.random()*pool.length)];store.set('tonightLand',{d:todayKey(),n:SCENES[k].name});return k}
 function renderHomeExtras(){const box=$('#tonight');if(!box)return;const i=tonightIdx(),sc=SCENES[i],A=SCENE_ART[sc.name];
-  box.style.setProperty('--ext','0px');const vw0=$('#v-home'),ext=Math.max(0,Math.round(box.getBoundingClientRect().top-vw0.getBoundingClientRect().top));box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(170,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-400)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');
+  const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(170,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-426)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');
   const fy=LAND_FOCUS[sc.land]||.45,bw=box.clientWidth||360,asp=bw/HH,vw=390,vh=Math.min(844,vw/asp),y0=Math.max(0,Math.min(844-vh,fy*844-.5*vh));box.innerHTML=`<button class="tonight tland" id="tonightBtn"><svg viewBox="0 ${y0.toFixed(1)} ${vw} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"><image href="scn/land_${sc.land}.jpg?v=10" x="0" y="0" width="390" height="844"/></svg><canvas class="fsc landcv hcv" data-sc="${sc.land}"></canvas><span class="tt"><small>今夜のけしき</small><span class="ttr"><b>${sc.name}</b><span class="go go1 gin" aria-label="この音で眠る"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z" fill="currentColor"/></svg></span></span></span></button>`;
   $('#tonightBtn').onclick=()=>{go('scene');openPager(i);setTimeout(()=>{if(!SCENES[i].locked)playOhako(i)},350)};
   /* 左上の時計・天気・寝たい時間は、いったんなし。上のまんなかに プラン（無料／プレミアム） */
@@ -5895,6 +5896,10 @@ html.boot .orb-p,html.boot .orbit,html.boot .orb-t{transition:none!important}
 .slide .artbox img.artimg.cvpost{display:none}
 .slide .artbox canvas.landcv.cvfade{animation:cvIn .7s ease both}
 @keyframes cvIn{from{opacity:0}to{opacity:1}}
+
+.orbit{--cy:calc(50px + var(--ex,0px))!important}
+.orbit .orb-arc{top:calc(var(--ex,0px) - 26px)!important}
+
 </style>
 <script defer src="three.min.js"></script><script defer src="aqua3d.js?v=4"></script><script defer src="aquarium2.js?v=1"></script><script defer src="lantern.js?v=1"></script><script defer src="scenes2.js?v=6"></script>
 <script>/* ===== ととのえる v2：呼吸法・集中タイマー・仮眠・瞑想 =====
