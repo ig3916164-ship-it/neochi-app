@@ -37,6 +37,14 @@ if 'neochiAudio' not in s:
         '            try ses.setActive(true)\n'
         '        } catch { print("AVAudioSession error: \\(error)") }\n'
         '    }\n'
+        '    func neochiWebView() {\n'
+        '        DispatchQueue.main.async {\n'
+        '            if let sv = (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.scrollView {\n'
+        '                sv.showsVerticalScrollIndicator = false\n'
+        '                sv.showsHorizontalScrollIndicator = false\n'
+        '            }\n'
+        '        }\n'
+        '    }\n'
         '    @objc func neochiInterrupt(_ n: Notification) {\n'
         '        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,\n'
         '              let t = AVAudioSession.InterruptionType(rawValue: v) else { return }\n'
@@ -48,7 +56,8 @@ if 'neochiAudio' not in s:
     s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        neochiAudio()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
     assert n == 1, 'didFinishLaunching not found'
     for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
-        s = re.sub(r'(func ' + fn + r'\(_ application: UIApplication\) \{)', lambda m: m.group(1) + '\n        neochiAudio()', s, count=1)
+        extra = '\n        neochiWebView()' if fn == 'applicationDidBecomeActive' else ''
+        s = re.sub(r'(func ' + fn + r'\(_ application: UIApplication\) \{)', lambda m: m.group(1) + '\n        neochiAudio()' + extra, s, count=1)
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
 

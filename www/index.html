@@ -30,7 +30,7 @@ html,body{margin:0;background:var(--bg) radial-gradient(120% 60% at 55% -8%,rgba
 button{font:inherit;color:inherit}
 html{overflow-y:scroll;scrollbar-gutter:stable}
 .view.on{animation:viewIn .6s cubic-bezier(.2,.75,.25,1) both}
-.view.out{display:block;animation:viewOut .3s ease both;position:fixed;left:0;right:0;top:0;pointer-events:none}
+.view.out{display:block;animation:viewOut .38s ease both;position:fixed;left:0;right:0;top:0;pointer-events:none}
 @keyframes viewIn{from{opacity:0;transform:translateY(12px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes viewOut{from{opacity:1}to{opacity:0}}
 .wrap{max-width:460px;margin:0 auto;padding:0 16px}
@@ -3458,9 +3458,9 @@ function go(tab){
   if(tab==='sound'&&curTab){mode='sound';chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='sound')));const ch=document.getElementById('chips');if(ch){ch.style.display='';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
-  if(prev&&prev!==next){const y=window.scrollY;prev.classList.remove('on');prev.classList.add('out');prev.style.top=(-y)+'px';setTimeout(()=>{prev.classList.remove('out');prev.style.top=''},310)}
-  if(prev!==next){next.style.animation='';next.classList.remove('on');void next.offsetWidth;next.classList.add('on')}
-  if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo({top:0});try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab)}
+  if(prev&&prev!==next){const y=window.scrollY;prev.classList.remove('on');prev.classList.add('out');prev.style.top=(-y)+'px';setTimeout(()=>{prev.classList.remove('out');prev.style.top=''},400)}
+  if(prev!==next){if(prev){next.style.animation='none';next.style.opacity='0'}next.classList.add('on')}
+  if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo({top:0});try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);if(prev&&prev!==next)requestAnimationFrame(()=>requestAnimationFrame(()=>{next.style.opacity='';next.style.animation='viewIn .7s cubic-bezier(.2,.75,.25,1) both'}))}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
 
@@ -3488,7 +3488,8 @@ function renderOrbit(){const el=$('#homeOrbit');if(!el)return;const n=OFFICIAL.l
   let sx=null;el.onpointerdown=e=>{sx=e.clientX};el.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){orbSel=(orbSel+(dx<0?1:-1)+n)%n;store.set('orbSel',orbSel);placeOrbit();el._sw=Date.now()}};
   el.addEventListener('click',e=>{if(Date.now()-(el._sw||0)<350){e.stopPropagation();e.preventDefault()}},true);
   fitOrbit();placeOrbit();setTimeout(()=>{fitOrbit();placeOrbit()},350)}
-function fitOrbit(){const el=$('#homeOrbit'),hs=$('#hillSep'),nv=document.querySelector('nav.tabs');if(!el||!hs||!nv||!$('#v-home').classList.contains('on'))return;
+function orbGap(){const t=$('#tonight'),o=$('#homeOrbit'),k=o&&o.querySelector('.orb-ticks');if(!t||!k||!$('#v-home').classList.contains('on'))return;const cur=parseFloat(o.style.marginTop)||0,d=t.getBoundingClientRect().bottom+14-k.getBoundingClientRect().top,m=Math.max(0,Math.round(cur+d));if(Math.abs(m-cur)>1)o.style.marginTop=m+'px'}
+function fitOrbit(){orbGap();const el=$('#homeOrbit'),hs=$('#hillSep'),nv=document.querySelector('nav.tabs');if(!el||!hs||!nv||!$('#v-home').classList.contains('on'))return;
   const nt=nv.getBoundingClientRect().top,hb=hs.getBoundingClientRect().bottom+document.scrollingElement.scrollTop,cur=el.offsetHeight;
   const st=$('#homeAni'),g0=st?Math.max(0,(parseFloat(st.style.getPropertyValue('--stripGap'))||10)-10):0;
   const h0=Math.max(252,Math.min(480+g0,cur+g0+(nt-2)-hb)),ex0=Math.max(0,(h0-252)*.42),G=Math.round(Math.max(0,Math.min(48,(ex0+6)/1.42*.62,h0-252)));
@@ -4882,7 +4883,7 @@ function tonightIdx(){if(homePick!=null&&SCENES[homePick])return homePick;const 
   const t=store.get('tonightLand',null);if(t&&t.d===todayKey()){const k=SCENES.findIndex(x=>x.name===t.n);if(k>=0&&pool.includes(k))return k}
   const k=pool[Math.floor(Math.random()*pool.length)];store.set('tonightLand',{d:todayKey(),n:SCENES[k].name});return k}
 function renderHomeExtras(){const box=$('#tonight');if(!box)return;const i=tonightIdx(),sc=SCENES[i],A=SCENE_ART[sc.name];
-  const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(170,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-466)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');const __k=i+'|'+HH+'|'+premium,__new=box.dataset.k!==__k||!$('#tonightBtn');box.dataset.k=__k;
+  const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(145,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-490)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');const __k=i+'|'+HH+'|'+premium,__new=box.dataset.k!==__k||!$('#tonightBtn');box.dataset.k=__k;
   const fy=LAND_FOCUS[sc.land]||.45,bw=box.clientWidth||360,asp=bw/HH,vw=390,vh=Math.min(844,vw/asp),y0=Math.max(0,Math.min(844-vh,fy*844-.5*vh));if(__new)box.innerHTML=`<button class="tonight tland" id="tonightBtn"><svg viewBox="0 ${y0.toFixed(1)} ${vw} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"><image href="scn/land_${sc.land}.jpg?v=10" x="0" y="0" width="390" height="844"/></svg><canvas class="fsc landcv hcv" data-sc="${sc.land}"></canvas><span class="tt"><small>今夜のけしき</small><span class="ttr"><b>${sc.name}</b><span class="go go1 gin" aria-label="この音で眠る"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z" fill="currentColor"/></svg></span></span></span></button>`;
   $('#tonightBtn').onclick=()=>{go('scene');openPager(i);setTimeout(()=>{if(!SCENES[i].locked)playOhako(i)},350)};
   /* 左上の時計・天気・寝たい時間は、いったんなし。上のまんなかに プラン（無料／プレミアム） */
@@ -5905,6 +5906,13 @@ html.boot .orb-p,html.boot .orbit,html.boot .orb-t{transition:none!important}
 
 html.tabsw .orb-p,html.tabsw .orbit,html.tabsw .orb-t,html.tabsw .orb-sel{transition:none!important}
 html.tabsw .tonight.swap svg,html.tabsw .tonight.swap .tt{animation:none!important}
+
+body{min-height:100vh;min-height:100lvh}
+html{background:var(--bg)}
+::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{scrollbar-width:none}
+
+.orbit{overflow:visible!important;clip-path:inset(-80px 0 0 0)}
 </style>
 <script defer src="three.min.js"></script><script defer src="aqua3d.js?v=4"></script><script defer src="aquarium2.js?v=1"></script><script defer src="lantern.js?v=1"></script><script defer src="scenes2.js?v=6"></script>
 <script>/* ===== ととのえる v2：呼吸法・集中タイマー・仮眠・瞑想 =====
