@@ -22,16 +22,33 @@ with open(p, 'wb') as f:
     plistlib.dump(pl, f)
 print('Info.plist patched')
 
-# 2) AppDelegate.swift: 再生用のオーディオセッション（消音スイッチ中も鳴る・バックグラウンド継続）
+# 2) AppDelegate.swift: 再生用のオーディオセッション
+#    ・消音スイッチ中も鳴る／画面オフ・バックグラウンドでも続く
+#    ・mixWithOthers：YouTubeなど他のアプリが鳴っても止められない（着信はiOSが止める）
 p = os.path.join(APP, 'AppDelegate.swift')
 s = open(p, encoding='utf-8').read()
-if 'AVAudioSession' not in s:
+if 'neochiAudio' not in s:
     s = s.replace('import UIKit', 'import UIKit\nimport AVFoundation', 1)
-    s, n = re.subn(
-        r'(didFinishLaunchingWithOptions[^{]*\{)',
-        r'\1\n        do {\n            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])\n            try AVAudioSession.sharedInstance().setActive(true)\n        } catch { print("AVAudioSession error: \\(error)") }\n',
-        s, count=1)
-    assert n == 1, 'AppDelegate pattern not found'
+    helper = (
+        '\n    func neochiAudio() {\n'
+        '        let ses = AVAudioSession.sharedInstance()\n'
+        '        do {\n'
+        '            try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
+        '            try ses.setActive(true)\n'
+        '        } catch { print("AVAudioSession error: \\(error)") }\n'
+        '    }\n'
+        '    @objc func neochiInterrupt(_ n: Notification) {\n'
+        '        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,\n'
+        '              let t = AVAudioSession.InterruptionType(rawValue: v) else { return }\n'
+        '        if t == .ended { neochiAudio() }\n'
+        '    }\n'
+    )
+    s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
+    assert n == 1, 'class not found'
+    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        neochiAudio()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
+    assert n == 1, 'didFinishLaunching not found'
+    for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
+        s = re.sub(r'(func ' + fn + r'\(_ application: UIApplication\) \{)', lambda m: m.group(1) + '\n        neochiAudio()', s, count=1)
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
 
