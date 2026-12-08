@@ -1,0 +1,11 @@
+{
+  "appId": "jp.ouchi.neochirecipe",
+  "appName": "ねおちレシピ",
+  "webDir": "www",
+  "backgroundColor": "#0a171b",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a171b",
+    "scrollEnabled": true
+  }
+}
