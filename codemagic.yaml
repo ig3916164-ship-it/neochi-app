@@ -23,7 +23,8 @@ workflows:
           python3 scripts/ios_patch.py
           npx cap sync ios
       - name: 署名の設定
-        script: xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly": true}'
+        script: |
+          xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly": true}'
       - name: ビルド番号を上げる
         script: |
           cd ios/App
