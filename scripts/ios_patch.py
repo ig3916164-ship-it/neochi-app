@@ -35,7 +35,24 @@ if 'AVAudioSession' not in s:
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
 
-# 3) アイコンとスプラッシュ
+# 3) 最低iOSを15.0へ（新しいXcodeは14.0を受け付けない）
+pb = os.path.join(ROOT, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj')
+t = open(pb, encoding='utf-8').read()
+t = re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.\d+;', 'IPHONEOS_DEPLOYMENT_TARGET = 15.0;', t)
+open(pb, 'w', encoding='utf-8').write(t)
+pf = os.path.join(ROOT, 'ios', 'App', 'Podfile')
+if os.path.exists(pf):
+    t = open(pf, encoding='utf-8').read()
+    t = re.sub(r"platform :ios, '[\d.]+'", "platform :ios, '15.0'", t)
+    hook = "  installer.pods_project.targets.each do |tg|\n    tg.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' }\n  end\n"
+    if 'post_install do |installer|' in t and "= '15.0' }" not in t:
+        t = t.replace('post_install do |installer|\n', 'post_install do |installer|\n' + hook, 1)
+    elif 'post_install' not in t:
+        t += '\npost_install do |installer|\n' + hook + 'end\n'
+    open(pf, 'w', encoding='utf-8').write(t)
+print('deployment target 15.0')
+
+# 4) アイコンとスプラッシュ
 icon = os.path.join(ROOT, 'resources', 'icon-1024.png')
 for f in glob.glob(os.path.join(APP, 'Assets.xcassets', 'AppIcon.appiconset', '*.png')):
     shutil.copy(icon, f)
