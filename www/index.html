@@ -4227,8 +4227,12 @@ function zooHit(i,btn){{const sc=SCENES[i];if(sc&&sc.locked&&!unl(sc)){paywall(u
 function closeZoo(){zooSel=-1;const p=$('#apop');if(p)p.classList.remove('show');document.querySelectorAll('[data-zoo].sel').forEach(b=>b.classList.remove('sel'))}
 document.addEventListener('click',e=>{if(zooSel>=0&&!e.target.closest('#apop,[data-zoo]'))closeZoo()});
 /* 十八番の並び：2段とも U 字の弧（まんなかが低く、両端が少し上がる）＋細い点線でつなぐ */
+function stripLoop(st,N){st._n=N;if(st._loop)return;st._loop=1;let idle=0;
+  const mid=()=>{const P=st._period,n=st._n||7;if(!P)return;const c=Math.floor(n/2);let x=st.scrollLeft;const k=Math.floor(x/P);if(k===c)return;st.scrollLeft=x+(c-k)*P;if(!st.classList.contains('two'))try{layoutArc(st)}catch(_){}};
+  st.addEventListener('touchstart',mid,{passive:true});/* 指を置いた瞬間（惰性は止まっている）に、まんなかの周へ戻す */
+  st.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(mid,220);const P=st._period,n=st._n||7;if(P&&(st.scrollLeft<P*.3||st.scrollLeft>P*(n-1)-st.clientWidth-P*.3))mid()},{passive:true})}
 function arcStrip(){const st=$('#sceneStrip');if(!st||!st.querySelector('.av'))return;
-  if(!st._arc){st._arc=1;let raf=0,idle=0;const recenter=()=>{const P=st._period;if(!P)return;let x=st.scrollLeft;if(x<P*1.5)x+=P;else if(x>P*2.5)x-=P;else return;st.scrollLeft=x;layoutArc(st)};const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>layoutArc(st));clearTimeout(idle);idle=setTimeout(recenter,140);const P=st._period;if(P&&(st.scrollLeft<P*.6||st.scrollLeft>P*3.4))recenter()};st.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go)}
+  if(!st._arc){st._arc=1;let raf=0,idle=0;const recenter=()=>{const P=st._period;if(!P)return;let x=st.scrollLeft;if(x<P*1.5)x+=P;else if(x>P*2.5)x-=P;else return;st.scrollLeft=x;layoutArc(st)};const go=()=>{if(st.classList.contains('two'))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>layoutArc(st))};st.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go)}
   layoutArc(st)}
 function layoutArc(st){const W=st.clientWidth,cx=st.scrollLeft+W/2,half=W/2,A=0;
   let sv=st.querySelector('svg.arcs');if(!sv){st.insertAdjacentHTML('afterbegin','<svg class="arcs"></svg>');sv=st.querySelector('svg.arcs')}
@@ -4253,12 +4257,11 @@ function renderSceneList(){closeZoo();
   const zooBtn=(i,cls)=>{const sc=SCENES[i],on=alive&&sceneIdx===i,lk=sc.locked&&!unl(sc);return `<button class="${cls}${on?' on':''}${lk?' locked':''}" data-zoo="${i}" aria-label="${animalName(i)}のねむり方"><span class="ic">${animalSvg(i)}</span><span class="an">${STRIP_SHORT[sc.name]||animalName(i)}</span></button>`};
   const idx=SORD.filter(i=>!SCENES[i].prep);
   if(pick==='ani'){const rows=[];let k=0,r=0;while(k<idx.length){const n=r%2?4:5;rows.push(idx.slice(k,k+n));k+=n;r++}
-    const st=$('#sceneStrip'),x=st.scrollLeft,N=5;
+    const st=$('#sceneStrip'),x=st.scrollLeft,N=7;stripLoop(st,N);
     /* けしきは、ずらした2段で並べる（上の段と下の段で交互に） */
     if(smode==='land'){const ra=idx.filter((_,k)=>k%2===0).map(i=>zooBtn(i,'av')).join(''),rb=idx.filter((_,k)=>k%2===1).map(i=>zooBtn(i,'av')).join('')+(idx.length%2?'<span class="avsp"></span>':'');
-      st.classList.add('two');st.innerHTML=`<div class="arow r1">${ra.repeat(N)}</div><div class="arow r2">${rb.repeat(N)}</div>`;st._period=st.querySelector('.arow.r1').scrollWidth/N;st.scrollLeft=x>0?x:st._period*2;
-      if(!st._two){st._two=1;st.addEventListener('scroll',()=>{if(!st.classList.contains('two'))return;const P=st._period;if(!P)return;if(st.scrollLeft<P*1.2)st.scrollLeft+=P;else if(st.scrollLeft>P*2.8)st.scrollLeft-=P},{passive:true})}}
-    else{st.classList.remove('two');const r1=idx.map(i=>zooBtn(i,'av')).join('');st.innerHTML=`<div class="arow">${r1.repeat(N)}</div>`;st._period=st.querySelector('.arow').scrollWidth/N;st.scrollLeft=x>0?x:st._period*2;arcStrip()}}
+      st.classList.add('two');st.innerHTML=`<div class="arow r1">${ra.repeat(N)}</div><div class="arow r2">${rb.repeat(N)}</div>`;st._period=st.querySelector('.arow.r1').scrollWidth/N;st.scrollLeft=x>0?x:st._period*3}
+    else{st.classList.remove('two');const r1=idx.map(i=>zooBtn(i,'av')).join('');st.innerHTML=`<div class="arow">${r1.repeat(N)}</div>`;st._period=st.querySelector('.arow').scrollWidth/N;st.scrollLeft=x>0?x:st._period*3;arcStrip()}}
   else{const T=Object.keys(SCENE_TAGS),tb=(t,k)=>`<button class="ub${useSel===t?' sel':''}" data-use="${t}" style="--uc:${USE_COL[k%USE_COL.length]}">#${t}</button>`;
     $('#sceneStrip').innerHTML=`<div class="arow ur">${T.filter((_,k)=>k%2===0).map(t=>tb(t,T.indexOf(t))).join('')}</div><div class="arow ur r2">${T.filter((_,k)=>k%2===1).map(t=>tb(t,T.indexOf(t))).join('')}</div>`}
   $('#sceneCards').className='scene-cards'+(sv==='list'?' slist':'');if(favMode&&!show.length){$('#sceneCards').innerHTML='<div class="empty" style="grid-column:1/-1;margin-top:10px">シーンを長押しするか、シーンを開いて ♡ を押すと、ここに入ります。</div>'}else
@@ -7292,6 +7295,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 96px)}
 .myplay svg.pz{transform:none!important}
 /* 音の一覧：軽くする */
 i.lzp{display:none!important}
+.sheet.kb{padding-bottom:calc(var(--kbpad,40vh) + 30px)!important}
 .tile.locked .tag{filter:none!important;opacity:.6}
 /* --- ホーム：あいさつ・FREE・けしきの切り替え --- */
 .hgreet{position:absolute;z-index:4;left:18px;top:calc(var(--ext,0px) + 19px);max-width:62%;font:700 17px/1.3 var(--font-display);letter-spacing:.06em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7531,6 +7535,15 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       note.innerHTML=L.join('<br>');note.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>jump(Math.max(0,+b.dataset.sp-2)))};
     loadWF().then(()=>{if(adjWave._tok!==tok)return;W=(window.WF||{})[key]||null;if(W&&W.p){P=b64(W.p);R=b64(W.r);dur=W.d}setTimeout(info,250);tick()});
     tick()};
+})();
+</script>
+<script>
+(function(){const sh=document.getElementById('sheet');if(!sh)return;let pad=0;
+  const kb=()=>{const v=window.visualViewport;const k=v?Math.max(0,window.innerHeight-v.height-v.offsetTop):0;return k>80?k:Math.round(window.innerHeight*.42)};
+  const lift=el=>{const k=kb();if(!pad){pad=1;sh.style.setProperty('--kbpad',k+'px');sh.classList.add('kb')}else sh.style.setProperty('--kbpad',k+'px');
+    const r=el.getBoundingClientRect(),limit=window.innerHeight-k-24;if(r.bottom>limit||r.top<sh.getBoundingClientRect().top+40)sh.scrollTop+=r.bottom-limit+10};
+  sh.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input[type=text],input[type=search],input:not([type]),textarea'))return;[60,350,700].forEach(t=>setTimeout(()=>{if(document.activeElement===el)lift(el)},t))});
+  sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(a&&sh.contains(a)&&a.matches('input,textarea'))return;pad=0;sh.classList.remove('kb')},120));
 })();
 </script>
 </body>
