@@ -3509,7 +3509,7 @@ function go(tab,opt){opt=opt||{};
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
   if(prev&&prev!==next){prev.classList.remove('on','out');prev.style.top='';prev.style.animation=''}
   if(prev!==next){next.style.opacity='';if(prev)next.style.animation='none';next.classList.add('on')}
-  if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);
+  document.querySelectorAll('.tonight.swap').forEach(e=>e.classList.remove('swap'));if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);
   if(prev&&prev!==next){next.querySelectorAll('.fadein').forEach(e=>e.classList.remove('fadein'));void next.offsetWidth;next.style.animation='viewFade .22s ease-out both'}try{window.fabSync&&fabSync()}catch(_){}}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
@@ -7293,7 +7293,7 @@ i.lzp{display:none!important}
 .tile.locked .tag{filter:none!important;opacity:.6}
 /* --- ホーム：あいさつ・FREE・けしきの切り替え --- */
 .hgreet{position:absolute;z-index:4;left:18px;top:calc(var(--ext,0px) + 19px);max-width:62%;font:700 17px/1.3 var(--font-display);letter-spacing:.06em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tonight .hplan{left:auto!important;right:14px;transform:none!important}
+#tonight .hplan{position:fixed!important;top:calc(env(safe-area-inset-top) + 30px)!important;left:auto!important;right:14px;transform:none!important;z-index:11;background:rgba(10,14,28,.46)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #tonight .hplan:active{transform:scale(.96)!important}
 #tonight.short .tonight .tt small{display:none}
 .hrot{position:absolute;z-index:4;right:16px;bottom:20px;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,28,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer}
@@ -7391,13 +7391,13 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   /* ---------- けしきを順番に切り替える ---------- */
   function rotScene(){const pool=homeLands().filter(i=>premium||!SCENES[i].locked);if(pool.length<2)return;
     const k=pool.indexOf(tonightIdx()),n=pool[(k+1)%pool.length];const o=$('#tonightBtn'),g=o&&o.cloneNode(true);homePick=n;renderHomeExtras();
-    const t=$('#tonightBtn');if(t){t.classList.add('swap');if(g){g.removeAttribute('id');g.classList.add('ghost');$('#tonight').prepend(g);setTimeout(()=>g.remove(),300)}}
+    const t=$('#tonightBtn');if(t){t.classList.add('swap');setTimeout(()=>t.classList.remove('swap'),340);if(g){g.removeAttribute('id');g.classList.add('ghost');$('#tonight').prepend(g);setTimeout(()=>g.remove(),300)}}
     const b=$('#hRot');if(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')}
     const nx=SCENES[pool[(k+2)%pool.length]];if(nx&&nx.land)new Image().src=`scn/land_${nx.land}.jpg?v=10`}
   const _rhe=renderHomeExtras;
   renderHomeExtras=function(){_rhe.apply(this,arguments);const box=$('#tonight');if(!box)return;box.classList.toggle('short',innerHeight<760);
     let g=$('#hGreet');if(!g){box.insertAdjacentHTML('beforeend','<span class="hgreet" id="hGreet"></span>');g=$('#hGreet')}const tx=greet();if(g.textContent!==tx)g.textContent=tx;
-    if(!$('#hRot')){box.insertAdjacentHTML('beforeend','<button class="hrot" id="hRot" aria-label="けしきを切り替える"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 0-2.4 5.9"/><path d="M20 4.5v7h-7"/></svg></button>');
+    if(!$('#hRot')){box.insertAdjacentHTML('beforeend','<button class="hrot" id="hRot" aria-label="けしきを切り替える"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5"/><path d="M20.5 3.5v5h-5"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3.5 15.5"/><path d="M3.5 20.5v-5h5"/></svg></button>');
       $('#hRot').onclick=e=>{e.stopPropagation();rotScene()};
       const nx=homeLands().filter(i=>premium||!SCENES[i].locked);const k=nx.indexOf(tonightIdx());const s2=SCENES[nx[(k+1)%nx.length]];if(s2&&s2.land)setTimeout(()=>{new Image().src=`scn/land_${s2.land}.jpg?v=10`},1500)}};
   /* ---------- ホーム：マイミックス｜マイレシピ と ＋ ---------- */
