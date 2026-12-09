@@ -32,6 +32,8 @@ if 'neochiAudio' not in s:
     helper = (
         '\n    func neochiAudio() {\n'
         '        let ses = AVAudioSession.sharedInstance()\n'
+        '        // すでに正しい設定なら触らない（触り直すと再生中の音が一瞬途切れるため）\n'
+        '        if ses.category == .playback && ses.categoryOptions.contains(.mixWithOthers) { return }\n'
         '        do {\n'
         '            try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
         '            try ses.setActive(true)\n'

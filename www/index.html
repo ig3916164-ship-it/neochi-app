@@ -5967,6 +5967,10 @@ html,body{scrollbar-width:none}
 
 .adjmemo{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:16px}
 html.tabsw .view.on,.view.out{will-change:opacity,transform;backface-visibility:hidden}
+
+/* 背景は固定レイヤーに（iOSでスクロール位置が変わる瞬間のちらつき対策） */
+body{background:transparent!important;background-attachment:scroll!important}
+html::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg) radial-gradient(120% 60% at 55% -8%,rgba(230,224,160,.26),rgba(120,150,130,.10) 45%,transparent 72%) no-repeat;transform:translateZ(0)}
 </style>
 <script defer src="three.min.js"></script><script defer src="aqua3d.js?v=4"></script><script defer src="aquarium2.js?v=1"></script><script defer src="lantern.js?v=1"></script><script defer src="scenes2.js?v=6"></script>
 <script>/* ===== ととのえる v2：呼吸法・集中タイマー・仮眠・瞑想 =====
