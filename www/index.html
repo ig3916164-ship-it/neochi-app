@@ -10,7 +10,7 @@ document.write('<style>html,body{margin:0;height:100%;background:radial-gradient
 <meta name="theme-color" content="#0a171b">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ねおちレシピ 試作</title>
-<style>html.boot .view.on{animation:none!important}html.pre .view.on{opacity:0}html.boot .view.on{transition:opacity .25s ease}#tonight{--ext:calc(14px + env(safe-area-inset-top))}html.boot #v-home,html.boot #v-home *{transition:none!important}@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:block;src:url(fonts/zenmaru-500.woff) format("woff")}@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:block;src:url(fonts/zenmaru-700.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:400;font-display:block;src:url(fonts/noto-400.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:500;font-display:block;src:url(fonts/noto-500.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:700;font-display:block;src:url(fonts/noto-700.woff) format("woff")}</style>
+<style>html.boot .view.on{animation:none!important}html.pre .view.on,html.pre nav.tabs{opacity:0}html.bootin .view.on,html.bootin nav.tabs{animation:bootIn .6s ease both!important}#tonight{--ext:calc(14px + env(safe-area-inset-top))}html.boot #v-home,html.boot #v-home *{transition:none!important}@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:block;src:url(fonts/zenmaru-500.woff) format("woff")}@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:block;src:url(fonts/zenmaru-700.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:400;font-display:block;src:url(fonts/noto-400.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:500;font-display:block;src:url(fonts/noto-500.woff) format("woff")}@font-face{font-family:"Noto Sans JP";font-weight:700;font-display:block;src:url(fonts/noto-700.woff) format("woff")}</style>
 <link rel="preload" href="fonts/zenmaru-700.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <style>
 /* Layout: one app shell. Scrolling view per tab (ホーム/サウンド/レシピ/シーン/マイページ), a floating mix bar above a fixed bottom nav, and bottom sheets for details. Night theme with warm wood accents. */
@@ -33,6 +33,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .view.out{display:block;animation:viewOut .2s ease both;position:fixed;left:0;right:0;top:0;pointer-events:none}
 @keyframes viewIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes viewOut{from{opacity:1}to{opacity:0}}
+@keyframes viewFade{from{opacity:0}to{opacity:1}}
+@keyframes bootIn{from{opacity:0}to{opacity:1}}
 .wrap{max-width:460px;margin:0 auto;padding:0 16px}
 .view{display:none;padding:calc(14px + env(safe-area-inset-top)) 0 calc(var(--nav) + 110px + var(--safe-b))}
 .view.on{display:block}
@@ -3499,14 +3501,16 @@ function syncTiles(){for(const k of [...manual])if(!active.has(k))manual.delete(
 const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','シーン','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
 $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'?' class="center"':''}><span class="ic"><svg viewBox="0 0 24 24">${p}</svg></span>${n}</button>`).join('');
 let curTab=null;
-function go(tab){
-  if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}document.documentElement.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>document.documentElement.classList.remove('tabsw'),900);
-  if(tab==='sound'&&curTab){mode='sound';chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='sound')));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display='';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+function go(tab,opt){opt=opt||{};
+  if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}const H=document.documentElement;H.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>H.classList.remove('tabsw'),500);
+  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display=m0==='mix'?'none':'';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+  if(tab==='recipe'&&opt.rmode){rmode=opt.rmode;store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
-  if(prev&&prev!==next){const y=window.scrollY;prev.classList.remove('on');prev.classList.add('out');prev.style.top=(-y)+'px';setTimeout(()=>{prev.classList.remove('out');prev.style.top=''},220)}
-  if(prev!==next){if(prev){next.style.animation='none';next.style.opacity='0'}next.classList.add('on')}
-  if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo({top:0});try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);if(prev&&prev!==next)requestAnimationFrame(()=>requestAnimationFrame(()=>{next.style.opacity='';next.style.animation='viewIn .55s cubic-bezier(.25,.1,.25,1) .16s both'}))}
+  if(prev&&prev!==next){prev.classList.remove('on','out');prev.style.top='';prev.style.animation=''}
+  if(prev!==next){next.style.opacity='';if(prev)next.style.animation='none';next.classList.add('on')}
+  if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);
+  if(prev&&prev!==next){next.querySelectorAll('.fadein').forEach(e=>e.classList.remove('fadein'));void next.offsetWidth;next.style.animation='viewFade .22s ease-out both'}try{window.fabSync&&fabSync()}catch(_){}}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
 
@@ -3534,14 +3538,23 @@ function renderOrbit(){const el=$('#homeOrbit');if(!el)return;const n=OFFICIAL.l
   let sx=null;el.onpointerdown=e=>{sx=e.clientX};el.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){orbSel=(orbSel+(dx<0?1:-1)+n)%n;store.set('orbSel',orbSel);placeOrbit();el._sw=Date.now()}};
   el.addEventListener('click',e=>{if(Date.now()-(el._sw||0)<350){e.stopPropagation();e.preventDefault()}},true);
   fitOrbit();placeOrbit();setTimeout(()=>{fitOrbit();placeOrbit()},350)}
-function orbGap(){const t=$('#tonight'),o=$('#homeOrbit'),k=o&&o.querySelector('.orb-ticks');if(!t||!k||!$('#v-home').classList.contains('on'))return;const cur=parseFloat(o.style.marginTop)||0,d=t.getBoundingClientRect().bottom+14-(o.getBoundingClientRect().top+k.offsetTop),m=Math.max(0,Math.round(cur+d));if(Math.abs(m-cur)>1)o.style.marginTop=m+'px'}
+function orbGap(){const t=$('#tonight'),o=$('#homeOrbit'),k=o&&o.querySelector('.orb-ticks');if(!t||!k||!$('#v-home').classList.contains('on'))return;const cur=parseFloat(o.style.marginTop)||0,hx=$('#hx2'),rf=hx&&hx.offsetHeight?hx:t,d=rf.getBoundingClientRect().bottom+(rf===t?14:8)-(o.getBoundingClientRect().top+k.offsetTop),m=Math.max(0,Math.round(cur+d));if(Math.abs(m-cur)>1)o.style.marginTop=m+'px'}
 function fitOrbit(){const sig=()=>{const o=$('#homeOrbit'),st=$('#homeAni');return o?[o.offsetHeight,o.style.marginTop,st?st.style.getPropertyValue('--stripGap'):'',Math.round(o.getBoundingClientRect().top)].join('|'):''};for(let i=0;i<14;i++){const b=sig();fitOrbit1();if(sig()===b)break}}
 function fitOrbit1(){orbGap();const el=$('#homeOrbit'),hs=$('#hillSep'),nv=document.querySelector('nav.tabs');if(!el||!hs||!nv||!$('#v-home').classList.contains('on'))return;
   const nt=nv.getBoundingClientRect().top,hb=hs.getBoundingClientRect().bottom+document.scrollingElement.scrollTop,cur=el.offsetHeight;
   const st=$('#homeAni'),g0=st?Math.max(0,(parseFloat(st.style.getPropertyValue('--stripGap'))||10)-10):0;
   const h0=Math.max(252,Math.min(480+g0,cur+g0+(nt-2)-hb)),ex0=Math.max(0,(h0-252)*.42),G=Math.round(Math.max(0,Math.min(48,(ex0+6)/1.42*.62,h0-252)));
   const h=Math.round(Math.max(252,h0-G));if(st&&Math.abs(G-g0)>1)st.style.setProperty('--stripGap',(10+G)+'px');if(Math.abs(h-cur)>1){el.style.height=h+'px';placeOrbit()}}
-document.addEventListener('DOMContentLoaded',()=>{try{fitOrbit()}catch(_){}});const __show=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre')))};(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{try{renderHomeExtras();fitOrbit()}catch(_){}});setTimeout(__show,1200);window.addEventListener('load',()=>{fitOrbit();__show();setTimeout(fitOrbit,600);setTimeout(fitOrbit,1500);setTimeout(()=>{document.querySelectorAll('.view.on').forEach(v=>v.style.animation='none');document.documentElement.classList.remove('boot')},1700)});
+document.addEventListener('DOMContentLoaded',()=>{try{fitOrbit()}catch(_){}});
+let __shown=false;
+function __reveal(){if(__shown)return;__shown=true;const H=document.documentElement;try{renderHomeExtras();fitOrbit()}catch(_){}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{H.classList.add('bootin');H.classList.remove('pre');setTimeout(()=>{document.querySelectorAll('.view.on').forEach(v=>v.style.animation='none');H.classList.remove('boot','bootin');try{fitOrbit()}catch(_){}},800)}))}
+function __settle(){if(__settle.on)return;__settle.on=1;let last='',same=0,n=0;const tick=()=>{if(__shown)return;try{renderHomeExtras();fitOrbit()}catch(_){}
+  const o=document.getElementById('homeOrbit'),t=document.getElementById('tonight');const k=[innerHeight,innerWidth,o&&o.offsetTop,o&&o.offsetHeight,t&&t.offsetHeight].join('|');
+  if(k===last)same++;else{same=0;last=k}if(same>=2||++n>12)return __reveal();setTimeout(tick,80)};tick()}
+{const img=()=>new Promise(r=>{const u=(document.querySelector('#tonight image')||{getAttribute(){return ''}}).getAttribute('href');if(!u)return r();const im=new Image();im.onload=im.onerror=()=>r();im.src=u;setTimeout(r,700)});
+ const ld=new Promise(r=>{if(document.readyState==='complete')r();else window.addEventListener('load',()=>r())});
+ Promise.all([ld,(document.fonts&&document.fonts.ready||Promise.resolve())]).then(()=>{try{renderHomeExtras();fitOrbit()}catch(_){}return img()}).then(__settle);setTimeout(__reveal,2200)}
 window.addEventListener('resize',()=>fitOrbit());
 function placeOrbit(){const el=$("#homeOrbit");if(!el)return;const n=OFFICIAL.length;let W=el.clientWidth||358;
   /* 弧：まんなかが上、両端に向かって下がる（∩）。サイズは中心から順に小さく */
@@ -3764,11 +3777,15 @@ const rcLt=(r,i)=>RBG[(r.bg!=null?r.bg:((i||0)%RB_HUE.length))%RBG.length].lt;
 const ICON_KEYS=(()=>{const k=new Set();try{Object.keys(I).forEach(x=>k.add(x))}catch(e){}return [...RICONS.map(x=>'r:'+x[0]),...[...k].map(x=>'i:'+x)]})();
 const rcIcoHTML=(key,col)=>{key=key||'r:moon';if(key.startsWith('i:')){const k=key.slice(2);return `<span class="rci mono" style="color:${col||'#f4efe6'}">${svg(k)}</span>`}
   const p=(RICONS.find(x=>x[0]===key.replace(/^r:/,''))||RICONS[0])[1];return `<span class="rci rline"><svg viewBox="0 0 24 24" style="stroke:${col||'currentColor'}">${p}</svg></span>`};
+const RCOLS=[['あか','#ff7b7b'],['オレンジ','#ffa24d'],['きいろ','#f2d460'],['きみどり','#b4d85a'],['みどり','#52cf8f'],['エメラルド','#2fd3c4'],['みずいろ','#55c4f7'],['あお','#6e9bff'],['むらさき','#a98bff'],['ふじ','#d58cf2'],['ピンク','#ff86bd'],['しろ','#e9e6de']];
+const rcCol=r=>r&&r.col?r.col:(r&&r.bg!=null?RCOLS[r.bg%RCOLS.length][1]:null);
+const rcLook=r=>!!(r&&(r.icon||rcCol(r)));
+const rcEmb=r=>rcLook(r)?`<span class="rcemb" style="--c:${rcCol(r)||'#f0d27a'}">${rcIcoHTML(rcKey(r),'currentColor')}</span>`:'';
 const rcKey=r=>!r.icon?'r:moon':(r.icon.includes(':')?r.icon:'r:'+r.icon);
 const rcArt=(r,i,cls='')=>`<span class="rcart ${cls}${rcLt(r,i)?' lt':''}" style="background:${rcBg(r,i)}">${rcIcoHTML(rcKey(r),rcLt(r,i)?'#2a2440':'#f4efe6')}</span>`;
 const rcSnd=r=>{const u=[...new Map(r.steps.map(s=>byId[s.sid]).filter(Boolean).map(x=>[x.id,x])).values()];return `<span class="rcsnd">${u.slice(0,5).map(x=>icoMini(x)).join('')}${u.length>5?`<em>+${u.length-5}</em>`:''}</span>`};
 function recipeGridCard(r,i){const ic=r.steps.map(s=>byId[s.sid]),u=[...new Map(ic.map(x=>[x.id,x])).values()];
-  return `<button class="rcard rcplain" data-m="${i}"><span class="rctop"><span class="utag">${useOf(r)}</span></span>${moonBadge(r)}<span class="myplay rcplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span>${rcSnd(r)}<b>${r.name}</b><small>${r.steps.length}つの音・約${r.steps.reduce((a,s)=>a+s.min,0)}分</small></button>`}
+  return `<button class="rcard rcplain${rcLook(r)?' haslook':''}" data-m="${i}"${rcLook(r)?` style="--c:${rcCol(r)||'#f0d27a'}"`:''}><span class="rctop">${rcEmb(r)}<span class="utag">${useOf(r)}</span></span>${moonBadge(r)}<span class="myplay rcplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span>${rcSnd(r)}<b>${r.name}</b><small>${r.steps.length}つの音・約${r.steps.reduce((a,s)=>a+s.min,0)}分</small></button>`}
 document.addEventListener('pointerdown',e=>{document.querySelectorAll('.swipewrap.open').forEach(w=>{if(!w.contains(e.target)&&w._close){w._close();e.target.closest('.swipewrap')||(window._swClosed=Date.now())}})},true);
 document.addEventListener('click',e=>{if(Date.now()-(window._swClosed||0)<400&&e.target.closest('[data-m]')){e.stopPropagation();e.preventDefault()}},true);
 
@@ -3798,7 +3815,7 @@ function renderRecipe(){
   const mc=$('#myCount');if(mc){const n=myRecipes.length;mc.innerHTML=premium||unl()?`<b>${n}<i>/${MY_MAX_P}</i></b>`:`<b>${n}<i>/4</i></b><span class="slots">${[0,1,2,3].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span>`}
   const hl=$('#myHL');if(hl)hl.hidden=!myRecipes.length;$('#rmMine .myh').style.display=myRecipes.length?'':'none';
   const el=$('#myRecipes');
-  if(!myRecipes.length){el.innerHTML=`<div class="myempty"><div class="me-art"><span></span><span></span><span></span></div><b>まだレシピがありません</b><p>好きな音をつなげて、今夜の寝落ちコースを<br>つくってみましょう。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>長さを決める</li><li><i>3</i>流す</li></ol></div>`;return}
+  if(!myRecipes.length){{const tb=$('#rTabs');if(tb)tb.innerHTML='';const so=$('#rSort');if(so)so.hidden=true;const bk=$('#rBook');if(bk)bk.innerHTML=''}el.innerHTML=`<div class="myempty"><div class="me-art"><span></span><span></span><span></span></div><b>レシピがありません</b><p>右下の ＋ から、好きな音をつなげて<br>今夜の寝落ちコースをつくれます。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>長さを決める</li><li><i>3</i>流す</li></ol></div>`;return}
   {const bk=$('#rBook');if(bk)bk.innerHTML=''}
   const cats=[...USES,...new Set(myRecipes.map(useOf).filter(u=>!USES.includes(u)&&u!=='未分類')),'未分類'].filter(u=>myRecipes.some(r=>useOf(r)===u));
   const favN=myRecipes.filter(r=>r.fav).length;if(recTab!=='all'&&recTab!=='fav'&&!cats.includes(recTab))recTab='all';if(recTab==='fav'&&!favN)recTab='all';
@@ -3807,7 +3824,7 @@ function renderRecipe(){
   const so=$('#rSort');const canSort=myRecipes.length>=SORT_UNLOCK;so.hidden=!canSort;if(canSort){so.innerHTML=`<svg viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>${RSORT.find(x=>x[0]===recSort)[1]}`;so.onclick=()=>{const k=RSORT.findIndex(x=>x[0]===recSort);recSort=RSORT[(k+1)%RSORT.length][0];store.set('recSort',recSort);renderRecipe()}}
   let items=myRecipes.map((r,i)=>[r,i]).filter(([r])=>recTab==='all'||(recTab==='fav'?r.fav:useOf(r)===recTab));
   if(recSort==='night')items.sort((p,q)=>nightsOf(q[0])-nightsOf(p[0])||q[1]-p[1]);else if(recSort==='last')items.sort((p,q)=>((q[0].log||{}).last||'').localeCompare((p[0].log||{}).last||''));else items.sort((p,q)=>q[1]-p[1]);
-  const li=([r,i])=>`<button class="li myli" data-m="${i}"><div class="grow"><span class="utag liu">${useOf(r)}</span><b>${r.name}</b>${rcSnd(r)}<span><em>${r.steps.length}</em>つの音<i></i>約<em>${r.steps.reduce((a,s)=>a+s.min,0)}</em>分</span></div>${moonBadge(r)}<span class="myplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span></button>`;
+  const li=([r,i])=>`<button class="li myli${rcLook(r)?' haslook':''}" data-m="${i}"${rcLook(r)?` style="--c:${rcCol(r)||'#f0d27a'}"`:''}>${rcEmb(r)}<div class="grow"><span class="utag liu">${useOf(r)}</span><b>${r.name}</b>${rcSnd(r)}<span><em>${r.steps.length}</em>つの音<i></i>約<em>${r.steps.reduce((a,s)=>a+s.min,0)}</em>分</span></div>${moonBadge(r)}<span class="myplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span></button>`;
   el.innerHTML=recView==='grid'?`<div class="rgrid">${items.map(([r,i])=>recipeGridCard(r,i)).join('')}</div>`:`<div class="list">${items.map(li).join('')}</div>`;
   el.querySelectorAll('[data-m]').forEach(b=>{const w=document.createElement('div');w.className='swipewrap'+(b.classList.contains('rcard')?' swcard':'');b.parentNode.insertBefore(w,b);w.appendChild(b);
     const x=document.createElement('button');x.className='swdel';x.setAttribute('aria-label','このレシピを削除');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';w.appendChild(x);
@@ -3847,12 +3864,13 @@ function recipeDetail(r,src,i){
 }
 let draft=null,draftIdx=null;
 const BL3='<svg class="bl3" viewBox="0 0 30 16"><path d="M9 3L4 8l5 5"/><path d="M17 3l-5 5 5 5" opacity=".6"/><path d="M25 3l-5 5 5 5" opacity=".3"/></svg>';
-function pickRcIcon(r){const cur=rcKey(r);openSheet(`<button class="backlink" id="pkBack">${BL3}もどる</button><h2>アイコンを選ぶ</h2><p class="lead">${ICON_KEYS.length}種類から選べます</p><div class="pkicons">${ICON_KEYS.map(k=>`<button data-pk="${k}" aria-pressed="${k===cur}">${rcIcoHTML(k,'#f4efe6')}</button>`).join('')}</div>`,'editor');
+function pickRcIcon(r){const cur=rcKey(r);openSheet(`<button class="backlink" id="pkBack">${BL3}もどる</button><h2>アイコンを選ぶ</h2><p class="lead">任意です。選ばなくても保存できます</p><div class="pkicons">${ICON_KEYS.map(k=>`<button data-pk="${k}" aria-pressed="${k===cur}">${rcIcoHTML(k,'#f4efe6')}</button>`).join('')}</div>`,'editor');
   const back=()=>drawEditor();sheetBack=back;$('#pkBack').onclick=back;document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{r.icon=b.dataset.pk;drawEditor()})}
 function pickRcColor(r){const cur=r.bg!=null?r.bg:((draftIdx==null?myRecipes.length:draftIdx)%RB_HUE.length);const grp=['暗め','深め','明るめ'];
   openSheet(`<button class="backlink" id="pkBack">${BL3}もどる</button><h2>カラーを選ぶ</h2><div class="pkcols" style="margin-top:12px">${RBG.map((c,k)=>`<button data-pc="${k}" aria-pressed="${k===cur}" style="background:${c.bg}" aria-label="カラー${k+1}"></button>`).join('')}</div>`,'editor');
   const back=()=>drawEditor();sheetBack=back;$('#pkBack').onclick=back;document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{r.bg=+b.dataset.pc;drawEditor()})}
-function editRecipe(r,i){draft=r;draftIdx=i;advOpen=false;$('#sheet').scrollTop=0;drawEditor(true)}
+let useOpen=false;
+function editRecipe(r,i){draft=r;draftIdx=i;advOpen=false;useOpen=false;$('#sheet').scrollTop=0;drawEditor(true)}
 let advOpen=false;
 const BG_ICON='<svg viewBox="0 0 24 24"><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.6 4-1"/><path d="M3 19c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.6 4-1" opacity=".5"/><path d="M8 4v6M12 3v8M16 5v4"/></svg>';
 function endSeg(kind,val){return `<div class="endrow"><span>終わったら</span><div class="seg"><button data-${kind}="stop" aria-pressed="${val!=='keep'}">そっと止める</button><button data-${kind}="keep" aria-pressed="${val==='keep'}">朝まで小さく流す</button></div></div>`}
@@ -3867,19 +3885,19 @@ function drawEditor(top){
   const r=draft;const KSB=baseKeep(r),KSM=bgmKeep(r);if(!KSB)ksTab='bgm';else if(!KSM)ksTab='base';const KSK=ksTab==='bgm'?'keepStopM':'keepStop';if(KSM&&!r.keepStopM)r.keepStopM={...(r.keepStop||{m:'dur',min:480})};if(r.base&&!r.baseEnd)r.baseEnd=afterOf(r)==='base'?'keep':'stop';
   const mins=r.steps.reduce((a,s)=>a+s.min,0),keepScroll=top===true?0:typeof top==='number'?top:$('#sheet').scrollTop,has=r.steps.length>0;
   const stepHTML=(s,k)=>{const f=!!byId[s.sid].file,full=advOpen;const stp=`<div class="stepper"><button data-m="${k}" aria-label="短く">−</button><span>${s.min}分</span><button data-p="${k}" aria-label="長く">＋</button></div>`;
-    if(!full)return `<div class="step lite" data-k="${k}"><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${byId[s.sid].missing?' class="nosnd-step"':''}>${byId[s.sid].n}</b>${stp}<button class="x" data-rm="${k}" aria-label="外す">×</button></div></div></div>`;
+    if(!full)return `<div class="step lite" data-k="${k}"><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${byId[s.sid].missing?' class="nosnd-step"':''}>${byId[s.sid].n}</b><div class="stepper solo"><span>${s.min}分</span></div><button class="x" data-rm="${k}" aria-label="外す">×</button></div></div></div>`;
     return `<div class="step" data-k="${k}"><span class="grip" aria-label="つまんで並べかえ">⋮⋮</span><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${byId[s.sid].missing?' class="nosnd-step"':''}>${byId[s.sid].n}</b>${stp}<button class="x" data-rm="${k}" aria-label="外す">×</button></div></div></div>`};
   const saveBtns=`<div class="saverow"><button class="btn ghost big" id="eSave" ${has?'':'disabled'}>保存</button><button class="btn big" id="eSavePlay" ${has?'':'disabled'}>保存して再生</button></div>`;
   const xt=XTN(r);
   const simple=`<h2>かんたん設定</h2>
    <input class="namein" id="rName" enterkeyhint="done" placeholder="レシピの名前（例：雨の日の耳かき）" value="${(r.name||'').replace(/"/g,'&quot;')}">
-   <div class="usepick"><span class="ul">カテゴリー</span><div class="usegrid">${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
+   <div class="usepick${useOpen?' open':''}"><button class="usecur" id="useT" type="button"><span class="ul">カテゴリー</span><b>${(r.use||'').trim()||'えらばない'}</b><i>${useOpen?'とじる':'かえる'}</i></button><div class="usegrid"${useOpen?'':' hidden'}>${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
    ${r.use!==undefined&&r.use!==null&&!USES.includes(r.use)?`<input class="namein usein" id="useOwn" maxlength="10" enterkeyhint="done" placeholder="カテゴリーを入力（例：通勤中、ヨガのあと）" value="${(r.use||'').replace(/"/g,'&quot;')}">`:''}</div>
 
    ${has?`<p class="lead">上から順に流れます・合計 約${mins}分</p>`:''}
    <div id="steps">${r.steps.map(stepHTML).join('')}</div>
    ${has?`<button class="addbig" id="addStep"><span class="plus">＋</span><span><b>次の音を追加</b></span></button>`:`<button class="addbig first" id="addStep"><span class="plus">＋</span><span><b>音を選んで、レシピを組み立てる</b><small>雨・耳かき・焚き火…好きな音を順番に重ねていきます</small></span></button>`}
-   ${has?`<button class="advcard" id="advT"><span class="advic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="advtx"><b>詳細設定</b><small>切り替わり方・バックサウンド・いつまで流すか</small></span><i>›</i></button>`:''}
+   ${has?`<button class="advcard" id="advT"><span class="advic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="advtx"><b>詳細設定</b><small>並べかえ・切り替わり方・バックサウンド・見た目</small></span><i>›</i></button>`:''}
    ${saveBtns}`;
   const detail=`<button class="backlink" id="advBack"><svg class="bl3" viewBox="0 0 30 16"><path d="M9 3L4 8l5 5"/><path d="M17 3l-5 5 5 5" opacity=".6"/><path d="M25 3l-5 5 5 5" opacity=".3"/></svg>かんたん設定に戻る</button><h2>詳細設定</h2>
    <div class="opt"><div class="opt-h">音ごとの設定<small>長さを決められます。左の ⋮⋮ をつまんで上下に動かすと、順番を入れ替えられます</small></div>
@@ -3900,12 +3918,17 @@ function drawEditor(top){
        ${nfSummary(c,mins)}</div>`})():''}
      ${(r[KSK]||{}).m==='clock'?`<label class="ksrow">止める時刻 <input type="time" id="ksAt" value="${r[KSK].at||'06:30'}"></label>`:''}
      ${((r[KSK]||{}).m||'dur')==='dur'?`<div class="row2" style="margin-top:8px">${[60,120,240,360,480].map(m=>`<button class="chip" data-kd="${m}" aria-pressed="${((r[KSK]||{}).min||480)===m}">${m/60}時間</button>`).join('')}</div><p class="note" style="margin:6px 0 0">再生を始めてからの時間です</p>`:''}</div>`:''}
+   <div class="opt lookopt"><div class="opt-h">アイコンとカラー<em class="opt-any">任意</em><small>選ばなくても大丈夫です。選ぶと、レシピ帳で見分けやすくなります</small></div>
+    <div class="lk2"><button class="lk2ic" id="lkIcon" type="button">${r.icon?rcIcoHTML(rcKey(r),rcCol(r)||'#f0d27a'):'<span class="lk2no">なし</span>'}<span class="lk2t"><b>アイコン</b><small>${r.icon?'タップでかえる':'タップでえらぶ'}</small></span><i>›</i></button>${r.icon?'<button class="lk2x" id="lkIconX" type="button">アイコンを外す</button>':''}</div>
+    <div class="colrow"><button data-col="" aria-pressed="${!rcCol(r)}" aria-label="カラーなし" class="none"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>${RCOLS.map(([n,c])=>`<button data-col="${c}" aria-pressed="${rcCol(r)===c}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div></div>
    <div style="margin-top:16px">${saveBtns}</div>`;
   openSheet(advOpen?detail:simple,'editor');
   const S=$('#sheetBody');$('#sheet').scrollTop=keepScroll;
   if($('#rName'))$('#rName').oninput=e=>r.name=e.target.value;
-  if($('#lkIcon'))$('#lkIcon').onclick=()=>pickRcIcon(r);if($('#lkColor'))$('#lkColor').onclick=()=>pickRcColor(r);
-  S.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const u=b.dataset.use;if(u==='__own'){r.use=(r.use!=null&&!USES.includes(r.use))?null:''}else r.use=r.use===u?null:u;drawEditor();if(r.use==='')setTimeout(()=>{const x=$('#useOwn');x&&x.focus()},50)});
+  if($('#lkIcon'))$('#lkIcon').onclick=()=>pickRcIcon(r);if($('#lkIconX'))$('#lkIconX').onclick=()=>{delete r.icon;drawEditor()};
+  S.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{if(b.dataset.col)r.col=b.dataset.col;else delete r.col;delete r.bg;drawEditor()});
+  if($('#useT'))$('#useT').onclick=()=>{useOpen=!useOpen;drawEditor()};
+  S.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const u=b.dataset.use;if(u==='__own'){r.use=(r.use!=null&&!USES.includes(r.use))?null:''}else{r.use=r.use===u?null:u;useOpen=false}drawEditor();if(r.use==='')setTimeout(()=>{const x=$('#useOwn');x&&x.focus()},50)});
   if($('#useOwn'))$('#useOwn').oninput=e=>{r.use=e.target.value};
   S.querySelectorAll('#useOwn,#rName').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();x.blur()}}));
   if(!advOpen){if($('#advT'))$('#advT').onclick=()=>{advOpen=true;drawEditor(true)};if($('#steps')&&r.steps.length>1)enableDrag(r)}
@@ -4255,7 +4278,8 @@ function placeSlides(cur,dy,anim){const sl=pagerSl||(pagerSl=[...document.queryS
 const _pre=new Map();function preloadArt(i){const pi=SRANK[i];for(let q=pi-2;q<=pi+2;q++){const sc=SCENES[SORD[((q%SORD.length)+SORD.length)%SORD.length]];if(!sc)continue;const A=SCENE_ART[sc.name],u=A.base||(A.svg.cfg&&A.svg.cfg.img);if(!u||_pre.has(u))continue;const im=new Image();im.src=u;_pre.set(u,im);im.decode&&im.decode().catch(()=>{})}}
 const pStep=d=>{const N=SORD.length;return SORD[((SRANK[pagerTarget]+d)%N+N)%N]};
 function pagerGo(n){const c=pagerTarget;if(n==null)n=c;if(n===c){placeSlides(c,0,true);return}
-  preloadArt(n);placeSlides(n,0,true);pagerTarget=n;clearTimeout(goT);goT=setTimeout(()=>enterScene(n),440)}
+  preloadArt(n);placeSlides(n,0,true);pagerTarget=n;clearTimeout(goT);goT=setTimeout(()=>enterScene(n),440);if(!pagerGo._f)pagerGo._f=setTimeout(()=>{pagerGo._f=0;if(pagerOpen)try{fillArts(pagerTarget)}catch(_){}},150)}
+let _preAll=0;function preloadAllArt(){if(_preAll)return;_preAll=1;SORD.forEach((i,k)=>setTimeout(()=>{const sc=SCENES[i];if(!sc||!sc.land)return;const u=`scn/land_${sc.land}.jpg?v=10`;if(_pre.has(u))return;const im=new Image();im.src=u;_pre.set(u,im)},400+k*70))}
 let swipeMoved=false;
 function pagerSwipe(pg){if(pg._sw)return;pg._sw=1;let y0=null,x0=0,dy=0,t0=0,raf=0;
   pg.addEventListener('touchstart',e=>{if(e.target.closest('input,.sheet'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;t0=Date.now();swipeMoved=false},{passive:true});
@@ -4278,10 +4302,10 @@ function renderPager(){
   const pg=$('#pager');if(pg.parentNode!==document.body)document.body.appendChild(pg);/* iPhone対策：アニメ中の親の中だと描かれないことがあるので、body直下に出す */pg.hidden=false;pg.className='pager cap';
   pg.innerHTML=SORD.map(i=>{const sc=SCENES[i],A=SCENE_ART[sc.name],lk=sc.locked&&!unl(sc);
    const icons=sceneIcons(i).map(o=>{if(o.ph)return `<div class="sic ph" style="--ic2:${o.col}"><button class="tile" data-ph="${o.a}" aria-pressed="false"><span class="tag" style="--ic2:${o.col}"><span class="dot">${svg(o.icon)}</span><span class="badge soon">候補</span></span><span class="label">${o.ph}</span></button><input type="range" class="tvol" disabled tabindex="-1" style="visibility:hidden"></div>`;const s=byId[o.sid];return `<div class="sic${s.missing?' nosnd':''}" style="--ic2:${iconCol(s)}"><button class="tile${isLocked(s)?' locked':''}" data-ss="${o.sid}" aria-pressed="false"><span class="tag${ICON_FILL[s.icon]?'':' nofill'}" style="--ic2:${iconCol(s)}"><span class="dot">${svg(s.icon)}</span>${isLocked(s)?`<span class="badge lock">${ICON_LOCK}</span>`:''}</span><span class="label">${o.l||dispName(s)}</span></button><input type="range" class="tvol" min="5" max="100" value="${Math.round(svol(o.sid)*100)}" data-tv="${o.sid}" aria-label="${o.l||dispName(s)}の音量"></div>`}).join('');
-   return `<section class="slide${lk?' locked':''}" data-i="${i}"><div class="artbox"></div><div class="shade"></div>
-   <div class="stop"><button class="back" data-act="list" aria-label="シーンの一覧に戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><div class="k">${sc.land?'けしき':'シーン'} ${SRANK[i]+1} / ${SORD.length}</div><button class="sfav" data-sfav="${i}" aria-pressed="${sceneFavs.has(i)}" aria-label="お気に入り">${ICON_HEART}</button><div class="dots">${SORD.map((_,k)=>`<i${k===SRANK[i]?' class="on"':''}></i>`).join('')}</div></div>
+   return `<section class="slide${lk?' locked':''}" data-i="${i}"${sc.land&&!/^(park|sunrise|tide|ufo|senko)$/.test(sc.land)?` style="background:#0b1424 url(scn/land_${sc.land}.jpg?v=10) center/cover no-repeat"`:''}><div class="artbox"></div><div class="shade"></div>
+   <div class="stop"><button class="back" data-act="list" aria-label="シーンの一覧に戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><div class="k">${sc.land?'けしき':'シーン'} ${SRANK[i]+1} / ${SORD.length}</div><div class="dots">${SORD.map((_,k)=>`<i${k===SRANK[i]?' class="on"':''}></i>`).join('')}</div></div>
    ${lk?`<div class="lock"><b>プレミアムのシーン</b><p>${sc.desc}。<br>プレミアムで、このシーンの音をすべて鳴らせます。</p><button class="btn" data-act="buy">プレミアムを見る</button></div>`:''}
-   <div class="sbot"><div class="info"><h2>${sc.name}</h2><p>${A.hint}</p></div>
+   <div class="sbot"><div class="info"><div class="inf-r"><h2>${sc.name}</h2><button class="sfav" data-sfav="${i}" aria-pressed="${sceneFavs.has(i)}" aria-label="お気に入り">${ICON_HEART}</button></div><p>${A.hint}</p></div>
    ${lk?'':`<div class="spanel"><div class="spin"><div class="sicons">${icons}</div><label class="svol"><svg viewBox="0 0 24 24">${RAIL.vol}</svg><input type="range" min="0" max="100" data-act="vol" aria-label="音量"></label>${(SCTL[sc.land]||[]).map(([c,lb])=>`<label class="svol srain"><svg viewBox="0 0 24 24">${c==='a'&&/fire|candle/.test(sc.land)?'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-3 2-4.2 2-6.5 1.2 1 2 2 3 2.2C12 6.5 11 5 12 3z"/>':c==='a'&&sc.land==='snow'?'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>':c==='a'&&sc.land==='forest'?'<path d="M4 9h11a3 3 0 1 0-3-3M3 13h16M5 17h10a3 3 0 1 1-3 3"/>':c==='a'&&(sc.land==='rain'||sc.land==='dawn')?'<path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>':c==='a'?'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>':c==='ripple'?'<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" opacity=".55"/>':'<path d="M12 3.5c-3 4-5.5 7.2-5.5 10.5a5.5 5.5 0 0 0 11 0c0-3.3-2.5-6.5-5.5-10.5z"/>'}</svg><span class="srl">${lb}</span><input type="range" min="0" max="100" data-act="ctl" data-ck="${sc.land}:${c}" aria-label="${lb}"></label>`).join('')}</div></div>`}</div>
    </section>`}).join('');
   pg.querySelectorAll('.slide').forEach(sl=>{const i=+sl.dataset.i;
@@ -4297,8 +4321,8 @@ function renderPager(){
   });
   if(sceneObs){sceneObs.disconnect();sceneObs=null}
   pagerSl=null;pg.querySelectorAll('.slide').forEach(e=>e.style.display='none');pagerSwipe(pg);
-  const target=pagerTarget;const alive=[...sceneOwned].some(k=>active.has(k));fillArts(target);placeSlides(target,0,false);if(sceneIdx===target&&alive){syncScene(target);refresh()}else{sceneIdx=-1;enterScene(target)}
-  capIdle();showGuide();
+  const target=pagerTarget;const alive=[...sceneOwned].some(k=>active.has(k));fillArts(target);placeSlides(target,0,false);if(sceneIdx===target&&alive){syncScene(target);refresh()}else{sceneIdx=-1;requestAnimationFrame(()=>setTimeout(()=>{if(pagerOpen&&pagerTarget===target)enterScene(target)},70))}
+  capIdle();showGuide();try{preloadAllArt()}catch(_){}
 }
 function leaveScenes(){document.querySelectorAll('.guide').forEach(g=>g.remove());clearTimeout(capT);/* keep the scene's sounds playing; the mix bar takes over */document.body.classList.remove('scene-mode');if(sceneObs){sceneObs.disconnect();sceneObs=null}refresh()}
 function enterScene(i){
@@ -4463,15 +4487,15 @@ const planBtnText=()=>{const x=PLANS.find(p=>p.id===planSel);return x.id==='life
 function bindPlans(root){root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{planSel=b.dataset.plan;buy()})}
 function buy(){premium=true;store.set('premium',true);closeSheet();toast('（試作）プレミアムを開放しました');renderActive()}
 function paywall(msg,item){
-  openSheet(`<div class="pwhero"><small>PREMIUM</small><h2>リリース記念</h2><p>いまだけ、買い切りが特別価格です。<br>すべての音・シーン・公式レシピが使えます。</p></div><div class="premium" style="margin-top:4px"><b>プレミアム開放</b><p class="sub" style="margin:6px 0 0">${msg||(item&&item.ids?'このシーンはプレミアムで使えます。':item&&item.steps?'この公式レシピはプレミアムで使えます。':'この音はプレミアムで使えます。')}</p><ul><li>耳元のコアな音と世界観の音</li><li>けしきのシーンすべて（${SCENES.filter(x=>!x.prep).length}個）・公式レシピすべて（${OFFICIAL.length}個）</li><li>マイレシピ${MY_MAX_P}個まで</li></ul>${planHTML()}${item?(adUsed()<AD_MAX?`<button class="btn full adbtn adprime" id="pwAd">広告を見て、${item.ids?'このシーン':item.steps?'このレシピ':'この音'}を今日だけ開放</button><p class="adleft">広告での開放は1日${AD_MAX}つまで（今日はあと${Math.max(0,AD_MAX-adUsed())}つ）</p>`:`<button class="btn full adbtn" disabled>今日の広告での開放は${AD_MAX}つまで使いました</button><p class="adleft">夜中0時を過ぎると、また開放できます</p>`):''}</div><p class="note">試作版のため、実際の支払いや広告は発生しません。</p>`);
-  bindPlans($('#sheetBody'));if($('#pwAd'))$('#pwAd').onclick=()=>watchAd(item);
+  openSheet(`<button class="pwdown" id="pwDown" aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div class="pwhero"><small>PREMIUM</small><h2>リリース記念</h2><p>いまだけ、買い切りが特別価格です。<br>すべての音・シーン・公式レシピが使えます。</p></div><div class="premium" style="margin-top:4px"><b>プレミアム開放</b><p class="sub" style="margin:6px 0 0">${msg||(item&&item.ids?'このシーンはプレミアムで使えます。':item&&item.steps?'この公式レシピはプレミアムで使えます。':'この音はプレミアムで使えます。')}</p><ul><li>耳元のコアな音と世界観の音</li><li>けしきのシーンすべて（${SCENES.filter(x=>!x.prep).length}個）・公式レシピすべて（${OFFICIAL.length}個）</li><li>マイレシピ${MY_MAX_P}個まで</li></ul>${planHTML()}${item?(adUsed()<AD_MAX?`<button class="btn full adbtn adprime" id="pwAd">広告を見て、${item.ids?'このシーン':item.steps?'このレシピ':'この音'}を今日だけ開放</button><p class="adleft">広告での開放は1日${AD_MAX}つまで（今日はあと${Math.max(0,AD_MAX-adUsed())}つ）</p>`:`<button class="btn full adbtn" disabled>今日の広告での開放は${AD_MAX}つまで使いました</button><p class="adleft">夜中0時を過ぎると、また開放できます</p>`):''}</div><p class="note">試作版のため、実際の支払いや広告は発生しません。</p>`);
+  $('#sheet').classList.add('full');$('#pwDown').onclick=closeSheet;bindPlans($('#sheetBody'));if($('#pwAd'))$('#pwAd').onclick=()=>watchAd(item);
 }
 
 /* ---------- mix bar + sheet ---------- */
 let paused=false,timerEnd=0,timerId=null,tickId=null;
 const ICON_PAUSE='<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
 const ICON_PLAY='<path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/>';
-const MP_PLAY='<svg viewBox="0 0 24 24"><path d="M9 5.2v13.6l10.4-6.8z"/></svg>',MP_PAUSE='<svg viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>';
+const MP_PLAY='<svg viewBox="0 0 24 24"><path d="M9 5.2v13.6l10.4-6.8z"/></svg>',MP_PAUSE='<svg class="pz" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>';
 const myPlayIco=i=>rp&&rp.recipe===myRecipes[i]&&!paused?MP_PAUSE:MP_PLAY;
 function syncMyPlay(){document.querySelectorAll('[data-mplay]').forEach(b=>{const i=+b.dataset.mplay,on=rp&&rp.recipe===myRecipes[i]&&!paused;b.classList.toggle('on',!!on);const h=on?MP_PAUSE:MP_PLAY;if(b.innerHTML!==h)b.innerHTML=h})}
 function refresh(){try{syncMyPlay()}catch(_){}
@@ -4528,7 +4552,7 @@ function renderMixes(){const el=$('#soundList');
   const vsw=`<span class="viewsw" role="group" aria-label="並べ方"><button data-mxview="list" aria-pressed="${mixView==='list'}" aria-label="リスト表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-mxview="grid" aria-pressed="${mixView==='grid'}" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button></span>`;
   const hero=`<div class="myhero mxhero"><div class="myhero-t"><small>MY MIXES</small><h3>マイミックス</h3><p>自分だけの、重ねて流す音の組み合わせ</p></div><div class="mycount"><b>${mixes.length}<i>ミックス</i></b></div></div>`;
   el.innerHTML=hero+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">わたしのミックス帳</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
-   :`<div class="myempty" style="margin-top:8px"><b>まだミックスがありません</b><p>サウンドやミュージックで音を重ねて、<br>再生中の画面の「保存」から保存できます。</p></div>`);
+   :`<div class="myempty mxempty" style="margin-top:8px"><div class="mx-art"><span></span><span></span><span></span></div><b>ミックスがありません</b><p>右下の ＋ から音をえらんで重ねると、<br>自分だけのミックスとして保存できます。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>重ねる</li><li><i>3</i>保存する</li></ol></div>`);
   el.querySelectorAll('[data-mxview]').forEach(b=>b.onclick=()=>{mixView=b.dataset.mxview;store.set('mixView',mixView);renderMixes()});
   el.querySelectorAll('[data-mx]').forEach(c=>c.onclick=()=>playMix(mixes[+c.dataset.mx]))}
 const TMV=[...Array(121).keys()];
@@ -4680,7 +4704,7 @@ function openWheelN({title,values,label,cur,done}){openWheel(1,()=>{});const w=$
   const close=()=>{w.classList.remove('show');setTimeout(()=>{w.hidden=true;w.querySelector('.whead b').textContent='長さ'},200)};
   $('#wCancel').onclick=close;w.querySelector('.wbg').onclick=close;$('#wOk').onclick=()=>{const v=values[idx()];close();done(v)}}
 let sheetBack=null;
-function openSheet(html,kind=null){sheetBack=null;$('#sheet').classList.remove('hero');document.documentElement.classList.add('sheet-open');$('#sheetBody').innerHTML=html;sheetKind=kind;$('#sheet').classList.add('show');$('#scrim').classList.add('show');$('#sheet').scrollTop=0}
+function openSheet(html,kind=null){sheetBack=null;$('#sheet').classList.remove('hero','full');document.documentElement.classList.add('sheet-open');$('#sheetBody').innerHTML=html;sheetKind=kind;$('#sheet').classList.add('show');$('#scrim').classList.add('show');$('#sheet').scrollTop=0}
 function closeSheet(){stopPreview();try{jgStop()}catch(_){}document.documentElement.classList.remove('sheet-open');$('#sheet').classList.remove('show');$('#scrim').classList.remove('show');sheetKind=null}
 function goBackOrClose(){const sh=$('#sheet');if(sheetBack){const f=sheetBack;stopPreview();sh.style.transition='none';sh.style.transform='';void sh.offsetHeight;f();requestAnimationFrame(()=>{sh.style.transition=''});return}closeSheet()}
 document.getElementById('scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -4756,7 +4780,7 @@ document.addEventListener('pointerdown',e=>{const f=document.activeElement;if(f&
      else{const [r,gg,b]=p.c;x.fillStyle=`rgb(${r},${gg},${b})`;x.beginPath();x.ellipse(0,0,p.s*.55,p.s,0,0,6.3);x.fill();x.strokeStyle=`rgba(90,50,30,.5)`;x.lineWidth=.6;x.beginPath();x.moveTo(0,-p.s);x.lineTo(0,p.s);x.stroke()}
      x.restore()}
     else if(p.k==='star'){p.x+=p.vx*dt;p.y+=p.vy*dt;const fade=Math.sin(Math.min(1,age)*Math.PI),dx=-p.vx/Math.hypot(p.vx,p.vy)*p.len,dy=-p.vy/Math.hypot(p.vx,p.vy)*p.len;const g=x.createLinearGradient(p.x,p.y,p.x+dx,p.y+dy);g.addColorStop(0,`rgba(255,250,235,${p.a*fade})`);g.addColorStop(1,'rgba(255,250,235,0)');x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+dx,p.y+dy);x.stroke()}}}
-  {const now=performance.now();if(!loop._ot||now-loop._ot>250){loop._ot=now;const sel='.view.on [class*="card"],.view.on .srow,.view.on .oc2,.view.on .cats button,.view.on .duo3 button,.view.on .li,.view.on .track,.view.on .tile .ic,.view.on .tonight,.view.on .btn,.view.on .chip,.view.on .plan,.sheet,.view.on .zrow';loop._occ=[...document.querySelectorAll(sel)].map(e=>{const r=e.getBoundingClientRect();if(r.bottom<0||r.top>H||r.width<8)return null;const br=parseFloat(getComputedStyle(e).borderTopLeftRadius)||0;return [r.left,r.top,r.width,r.height,Math.min(br,r.height/2,r.width/2)]}).filter(Boolean)}
+  {const now=performance.now();if(!loop._ot||now-loop._ot>250){loop._ot=now;const sel='.view.on [class*="card"],.view.on .srow,.view.on .oc2,.view.on .cats button,.view.on .duo3 button,.view.on .li,.view.on .track,.view.on .tile .ic,.view.on .tonight,.view.on .btn,.view.on .chip,.view.on .plan,.sheet,.view.on .zrow';loop._occ=[...document.querySelectorAll(sel)].map(e=>{if(/cards|grid/.test(String(e.className)))return null;/* 入れ物（一覧全体や見出し）は、光の粒を隠さない */const r=e.getBoundingClientRect();if(r.bottom<0||r.top>H||r.width<8)return null;const br=parseFloat(getComputedStyle(e).borderTopLeftRadius)||0;return [r.left,r.top,r.width,r.height,Math.min(br,r.height/2,r.width/2)]}).filter(Boolean)}
    if(loop._occ&&loop._occ.length){x.save();x.globalCompositeOperation='destination-out';x.fillStyle='#000';loop._occ.forEach(([l,t2,w,hh,br])=>{x.beginPath();if(x.roundRect)x.roundRect(l,t2,w,hh,br);else x.rect(l,t2,w,hh);x.fill()});x.restore()}}
   requestAnimationFrame(loop)};requestAnimationFrame(loop)})();
 /* ---------- horizontal rows: drag with mouse, wheel scrolls sideways ---------- */
@@ -4936,9 +4960,9 @@ function tonightIdx(){if(homePick!=null&&SCENES[homePick])return homePick;const 
   const t=store.get('tonightLand',null);if(t&&t.d===todayKey()){const k=SCENES.findIndex(x=>x.name===t.n);if(k>=0&&pool.includes(k))return k}
   const k=pool[Math.floor(Math.random()*pool.length)];store.set('tonightLand',{d:todayKey(),n:SCENES[k].name});return k}
 function renderHomeExtras(){const box=$('#tonight');if(!box)return;const i=tonightIdx(),sc=SCENES[i],A=SCENE_ART[sc.name];
-  const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(145,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-590)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');const __k=i+'|'+HH+'|'+premium,__new=box.dataset.k!==__k||!$('#tonightBtn');box.dataset.k=__k;
+  const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(innerHeight<760?118:145,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-640)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');const __k=i+'|'+HH+'|'+premium,__new=box.dataset.k!==__k||!$('#tonightBtn');box.dataset.k=__k;
   const fy=LAND_FOCUS[sc.land]||.45,bw=box.clientWidth||360,asp=bw/HH,vw=390,vh=Math.min(844,vw/asp),y0=Math.max(0,Math.min(844-vh,fy*844-.5*vh));if(__new)box.innerHTML=`<button class="tonight tland" id="tonightBtn"><svg viewBox="0 ${y0.toFixed(1)} ${vw} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"><image href="scn/land_${sc.land}.jpg?v=10" x="0" y="0" width="390" height="844"/></svg><canvas class="fsc landcv hcv" data-sc="${sc.land}"></canvas><span class="tt"><small>今夜のけしき</small><span class="ttr"><b>${sc.name}</b><span class="go go1 gin" aria-label="この音で眠る"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z" fill="currentColor"/></svg></span></span></span></button>`;
-  $('#tonightBtn').onclick=()=>{go('scene');openPager(i);setTimeout(()=>{if(!SCENES[i].locked)playOhako(i)},350)};
+  $('#tonightBtn').onclick=()=>{if(curTab!=='scene'&&!SCENES[i].prep){const want=SCENES[i].land?'land':'ani';if(smode!==want){smode=want;store.set('smode',smode);applySMode()}preloadArt(i);pagerOpen=true;pagerTarget=i;go('scene')}else{go('scene');openPager(i)}setTimeout(()=>{if(!SCENES[i].locked)playOhako(i)},350)};
   /* 左上の時計・天気・寝たい時間は、いったんなし。上のまんなかに プラン（無料／プレミアム） */
   if(__new)box.insertAdjacentHTML('beforeend',premium?'<button class="hplan pro" id="hPlan"><svg class="hp" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="#f1dc9e" stroke-width="1.9" stroke-linecap="round"/><path d="M6.6 9.2c1.4-2.1 3.3-3 5.4-3s4 .9 5.4 3" fill="none" stroke="#f1dc9e" stroke-width="2.6" stroke-linecap="round"/><rect x="6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="14.6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="3.2" y="14" width="1.8" height="5" rx=".9"/><rect x="19" y="14" width="1.8" height="5" rx=".9"/></svg>PREMIUM</button>':'<button class="hplan" id="hPlan" aria-label="無料プラン。プレミアムを見る"><svg class="hp" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="#f4f1ea" stroke-width="1.9" stroke-linecap="round"/><path d="M6.6 9.2c1.4-2.1 3.3-3 5.4-3s4 .9 5.4 3" fill="none" stroke="#f4f1ea" stroke-width="2.6" stroke-linecap="round"/><rect x="6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="14.6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="3.2" y="14" width="1.8" height="5" rx=".9"/><rect x="19" y="14" width="1.8" height="5" rx=".9"/></svg>FREE<span class="pl"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span></button>');
   $('#hPlan').onclick=e=>{e.stopPropagation();go('me')};placeResume();curveTonight();setTimeout(curveTonight,60);
@@ -7198,14 +7222,6 @@ Z2.bindCards();</script>
 
 <style>
 /* ===== ホームの2つの入口／マイミックス／レシピ帳 ===== */
-.hx2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0;position:relative;z-index:3}
-.hx2 button{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 12px;border-radius:20px;color:var(--text);font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.hx2 button:active{transform:scale(.98)}
-.hx2 .hx-i{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;flex:none}
-.hx2 .hx-i svg{width:20px;height:20px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hx2 .mx .hx-i{background:rgba(143,197,240,.16)} .hx2 .mx svg{stroke:#9fd0f5}
-.hx2 .rc .hx-i{background:rgba(240,210,122,.16)} .hx2 .rc svg{stroke:#f0d27a}
-.hx2 b{font-size:13.5px;letter-spacing:.02em}
 .mxbars{display:flex;align-items:flex-end;gap:4px}
 .mxbars i{flex:1;border-radius:2px;background:#9fd0f5;animation:mxb 2.4s ease-in-out infinite alternate}
 @keyframes mxb{from{height:20%}to{height:100%}}
@@ -7251,9 +7267,6 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 96px)}
 <script>
 (function(){
   const $=s=>document.querySelector(s);
-  function drawHx(){const el=$('#hx2');if(!el||el.firstChild)return;
-    el.innerHTML=`<button class="mx" id="hxMix"><span class="hx-i"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span><b>マイミックス</b></button><button class="rc" id="hxRec"><span class="hx-i"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/></svg></span><b>マイレシピ</b></button>`;
-    $('#hxMix').onclick=()=>{go('sound');setMode('mix')};$('#hxRec').onclick=()=>{go('recipe');setRMode('mine')}}
   /* マイミックス：見出しカード＋波、タップで中身、色なし */
   function mixDetail(i){const m=mixes[i];if(!m)return;
     openSheet(`<p class="lead" style="margin:0 0 8px">マイミックス</p><input class="mxd-name" id="mxdName" type="text" maxlength="30" value="${String(m.name).replace(/"/g,'&quot;')}" aria-label="ミックスの名前"><div class="mxd-l">${m.items.map(x=>byId[x.sid]?`<div>${icoMini(byId[x.sid])}<span>${byId[x.sid].n}</span></div>`:'').join('')}</div><button class="btn full" id="mxdPlay">再生する</button><div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost" id="mxdEdit" style="flex:1">編集する</button><button class="btn delred" id="mxdDel" style="flex:1">削除</button></div>`,'mix');
@@ -7268,10 +7281,167 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 96px)}
   /* マイレシピ：道すじの演出 */
   {const h=document.querySelector('#rmMine .myhero');if(h&&!h.querySelector('.rcflow'))h.insertAdjacentHTML('beforeend','<div class="rcflow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>')}
   /* 右下の＋ */
-  $('#rFab').onclick=()=>{if($('#v-sound').classList.contains('on'))setMode('sound');else $('#newRecipe').click()};
-  function fab(){const mixOn=!!($('#v-sound').classList.contains('on')&&document.querySelector('.modes [data-mode=mix][aria-pressed=true]'));const on=(mixOn||!!($('#v-recipe').classList.contains('on')&&$('#rmMine')&&!$('#rmMine').hidden))&&!document.documentElement.classList.contains('sheet-open')&&!document.body.classList.contains('scene-mode');document.body.classList.toggle('rfab-on',on)}
-  setInterval(fab,300);
-  drawHx();document.addEventListener('DOMContentLoaded',drawHx);
+  $('#rFab').onclick=()=>{if($('#v-sound').classList.contains('on')){setMode('sound');window.scrollTo(0,0)}else $('#newRecipe').click()};
+})();
+</script>
+<style>
+/* ===== ビルド14：切り替え・ホーム・レシピ・＋ボタン・プレミアム ===== */
+/* 再生／一時停止の位置 */
+.myplay svg.pz{transform:none!important}
+/* 音の一覧：軽くする */
+i.lzp{display:none!important}
+.tile.locked .tag{filter:none!important;opacity:.6}
+/* --- ホーム：あいさつ・FREE・けしきの切り替え --- */
+.hgreet{position:absolute;z-index:4;left:18px;top:calc(var(--ext,0px) + 19px);max-width:62%;font:700 17px/1.3 var(--font-display);letter-spacing:.06em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tonight .hplan{left:auto!important;right:14px;transform:none!important}
+#tonight .hplan:active{transform:scale(.96)!important}
+#tonight.short .tonight .tt small{display:none}
+.hrot{position:absolute;z-index:4;right:16px;bottom:20px;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,28,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer}
+.hrot svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.hrot.spin svg{transform:rotate(360deg)}
+.hrot:active{background:rgba(10,14,28,.6)}
+/* --- ホーム：マイミックス｜マイレシピ --- */
+.hx2{display:block;margin:12px 0 0;position:relative;z-index:3}
+.hxpill{display:grid;grid-template-columns:1fr 1fr;height:58px;padding:5px;box-sizing:border-box;border-radius:999px;background:linear-gradient(180deg,rgba(5,8,18,.62),rgba(12,16,30,.5));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hxpill button{display:flex;align-items:center;justify-content:center;gap:9px;height:100%;min-width:0;padding:0 10px;border-radius:999px;border:1px solid transparent;background:none;color:rgba(255,255,255,.84);font:inherit;cursor:pointer;transition:transform .15s ease}
+.hxpill button:active{transform:scale(.97)}
+.hxpill b{font-size:14px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.hxpill svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hxpill .mx svg{opacity:.8}
+.hxpill .rc{color:#fff5d8;background:linear-gradient(180deg,rgba(250,220,140,.46),rgba(214,158,66,.28) 58%,rgba(190,130,44,.3));border-color:rgba(255,230,172,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(150,92,14,.28),0 6px 20px rgba(222,168,76,.3)}
+.hxpill .rc svg{stroke:#ffe7a6}
+.hxnew{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px;padding:0 5px}
+.hxnew button{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:rgba(255,255,255,.82);font:600 12px var(--font-body);letter-spacing:.06em;cursor:pointer}
+.hxnew button:active{transform:scale(.97)}
+.hxnew i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%}
+.hxnew i svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.hxnew .nm i{background:rgba(159,208,245,.2);color:#a9d6f8}
+.hxnew .nr i{background:rgba(240,210,122,.2);color:#f0d27a}
+/* --- 右下の＋：少し小さく、少し上に、色はテーマに合わせる。作成画面はこの上にかぶさる --- */
+.rfab{z-index:15!important;width:50px!important;height:50px!important;bottom:calc(var(--nav) + var(--safe-b) + 44px)!important;background:#f0d27a!important;box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)!important;transition:transform .15s ease}
+.rfab svg{width:20px!important;height:20px!important;stroke:#2b2410!important}
+.rfab.mixc{background:#a9d6f8!important}.rfab.mixc svg{stroke:#10202e!important}
+.rfab:active{transform:scale(.94)}
+body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!important}
+/* --- 空のとき --- */
+.mxempty{background:none!important;border:0!important;padding-top:22px!important}
+.mx-art{position:relative;height:60px;margin-bottom:14px}
+.mx-art span{position:absolute;top:6px;left:50%;width:46px;height:46px;border-radius:50%;border:1px solid rgba(160,205,245,.55);background:rgba(143,197,240,.13)}
+.mx-art span:nth-child(1){margin-left:-52px}.mx-art span:nth-child(2){margin-left:-23px;top:2px;width:52px;height:52px;margin-left:-26px;background:rgba(143,197,240,.2);border-color:rgba(190,222,250,.8)}.mx-art span:nth-child(3){margin-left:6px}
+.mxempty .me-steps i{color:#a9d6f8}
+/* --- プレミアム画面：画面いっぱい、左上のVで下へ --- */
+.sheet.full{top:0;height:100%;max-height:none!important;box-sizing:border-box;border-radius:0!important;padding-top:calc(env(safe-area-inset-top) + 4px)!important}
+.sheet.full .grab{display:none}
+.pwdown{position:sticky;top:0;z-index:6;display:grid;place-items:center;width:44px;height:44px;margin:0 0 6px -6px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(22,26,44,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer}
+.pwdown svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* --- シーン：お気に入りは題名の右 --- */
+.slide .sbot .info .inf-r{display:flex;align-items:center;gap:12px}
+.slide .sbot .info .inf-r h2{flex:1;min-width:0}
+.slide .sbot .info .inf-r .sfav{flex:none;margin-left:auto;width:38px;height:38px}
+.pager:not(.cap) .slide .sbot .info .sfav{pointer-events:none}
+#pager.pager{animation:pgIn .3s ease both}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+/* --- レシピをつくる：かんたんに --- */
+.stepper.solo{background:none!important;padding:0}
+.stepper.solo span{display:inline-block;min-width:56px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700;text-decoration:none!important}
+.usepick .usecur{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.usepick .usecur .ul{display:inline!important;margin:0!important;font:600 12px var(--font-body)!important;color:var(--muted)}
+.usepick .usecur b{flex:1;font-size:14px}
+.usepick .usecur i{font-style:normal;font-size:12px;color:#f0d27a}
+.usepick .usegrid[hidden]{display:none!important}
+.usepick.open .usegrid{margin-top:10px}
+.usepick{margin:14px 0 20px!important}
+.opt-any{font-style:normal;display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.1);color:var(--muted);vertical-align:1px}
+.lk2{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+.lk2ic{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.lk2ic .rci{flex:none;width:26px;height:26px}
+.lk2no{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);font-size:9px;color:var(--muted)}
+.lk2t{flex:1;display:flex;flex-direction:column}.lk2t b{font-size:14px}.lk2t small{font-size:11px;color:var(--muted)}
+.lk2ic>i{font-style:normal;color:var(--muted)}
+.lk2x{flex:none;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:none;color:var(--muted);font:600 12px var(--font-body);cursor:pointer}
+.colrow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 10px;padding:2px}
+.colrow button{aspect-ratio:1;min-width:0;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 70%);box-shadow:inset 0 -3px 6px rgba(0,0,0,.2)}
+.colrow button.none{display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.32);box-shadow:none}
+.colrow button.none svg{width:52%;height:52%;fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linecap:round}
+.colrow button[aria-pressed="true"]{border-color:#fff;border-style:solid;box-shadow:0 0 0 3px rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.2)}
+/* --- レシピ帳：えらんだアイコンとカラー --- */
+.rcemb{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:color-mix(in srgb,var(--c) 72%,#fff);background:radial-gradient(120% 120% at 28% 18%,color-mix(in srgb,var(--c) 38%,transparent),color-mix(in srgb,var(--c) 13%,transparent));border:1px solid color-mix(in srgb,var(--c) 50%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 20px color-mix(in srgb,var(--c) 32%,transparent)}
+.rcemb .rci{width:23px;height:23px}.rcemb .rci svg{stroke-width:1.7}
+#rmMine .rcard.haslook{border-color:color-mix(in srgb,var(--c) 34%,transparent)!important;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 62%),linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.02))!important}
+.rcard.haslook .rctop{flex-direction:column;align-items:flex-start;gap:9px}
+.rcard.haslook .rcemb{width:46px;height:46px;border-radius:15px}.rcard.haslook .rcemb .rci{width:25px;height:25px}
+.li.myli.haslook{border-color:color-mix(in srgb,var(--c) 30%,transparent)!important;background:radial-gradient(90% 140% at 0% 50%,color-mix(in srgb,var(--c) 16%,transparent),transparent 60%),rgba(255,255,255,.03)!important}
+.haslook .utag{background:color-mix(in srgb,var(--c) 16%,transparent)!important;color:color-mix(in srgb,var(--c) 78%,#fff)!important;border-color:color-mix(in srgb,var(--c) 32%,transparent)!important}
+</style>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),H=document.documentElement;
+  /* ---------- あいさつ（時間帯ごとに、いくつもの言い回しから） ---------- */
+  const GREET=[[5,10,['おはようございます','いい朝ですね','よく眠れましたか','今日もゆるやかに','朝の光をどうぞ','ゆっくり起きましょう','新しい一日ですね']],
+    [10,16,['こんにちは','ひと息つきませんか','お昼寝日和ですね','少し休みましょう','いい午後を','肩の力をぬいて','ひと休みしましょう']],
+    [16,19,['おつかれさまです','夕暮れですね','今日もよくがんばりました','そろそろ、ゆるめましょう','おかえりなさい','一日、おつかれさま']],
+    [19,23,['こんばんは','おかえりなさい','今日もおつかれさま','今夜もゆっくりと','いい夜になりますように','眠る準備、はじめましょう','静かな夜を','今夜はどの音にしますか']],
+    [23,27,['夜ふかしですね','そろそろ眠りましょう','静かな夜ですね','おやすみの時間です','今日はここまでにしましょう','ゆっくり目を閉じて','いい夢を']],
+    [3,5,['眠れない夜も大丈夫','もうすぐ夜明けです','静かな時間ですね','ゆっくり呼吸しましょう']]];
+  let gSlot=-1,gText='';
+  function greet(){const h=new Date().getHours(),hh=h<3?h+24:h;let k=GREET.findIndex(g=>hh>=g[0]&&hh<g[1]);if(k<0)k=GREET.findIndex(g=>h>=g[0]&&h<g[1]);if(k<0)k=3;
+    if(k!==gSlot){gSlot=k;const a=GREET[k][2];let last='';try{last=localStorage.getItem('neochi.greetLast')||''}catch(_){}
+      const pool=a.filter(x=>x!==last);gText=pool[Math.floor(Math.random()*pool.length)]||a[0];try{localStorage.setItem('neochi.greetLast',gText)}catch(_){}}
+    return gText}
+  /* ---------- けしきを順番に切り替える ---------- */
+  function rotScene(){const pool=homeLands().filter(i=>premium||!SCENES[i].locked);if(pool.length<2)return;
+    const k=pool.indexOf(tonightIdx()),n=pool[(k+1)%pool.length];const o=$('#tonightBtn'),g=o&&o.cloneNode(true);homePick=n;renderHomeExtras();
+    const t=$('#tonightBtn');if(t){t.classList.add('swap');if(g){g.removeAttribute('id');g.classList.add('ghost');$('#tonight').prepend(g);setTimeout(()=>g.remove(),300)}}
+    const b=$('#hRot');if(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')}
+    const nx=SCENES[pool[(k+2)%pool.length]];if(nx&&nx.land)new Image().src=`scn/land_${nx.land}.jpg?v=10`}
+  const _rhe=renderHomeExtras;
+  renderHomeExtras=function(){_rhe.apply(this,arguments);const box=$('#tonight');if(!box)return;box.classList.toggle('short',innerHeight<760);
+    let g=$('#hGreet');if(!g){box.insertAdjacentHTML('beforeend','<span class="hgreet" id="hGreet"></span>');g=$('#hGreet')}const tx=greet();if(g.textContent!==tx)g.textContent=tx;
+    if(!$('#hRot')){box.insertAdjacentHTML('beforeend','<button class="hrot" id="hRot" aria-label="けしきを切り替える"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 0-2.4 5.9"/><path d="M20 4.5v7h-7"/></svg></button>');
+      $('#hRot').onclick=e=>{e.stopPropagation();rotScene()};
+      const nx=homeLands().filter(i=>premium||!SCENES[i].locked);const k=nx.indexOf(tonightIdx());const s2=SCENES[nx[(k+1)%nx.length]];if(s2&&s2.land)setTimeout(()=>{new Image().src=`scn/land_${s2.land}.jpg?v=10`},1500)}};
+  /* ---------- ホーム：マイミックス｜マイレシピ と ＋ ---------- */
+  function newRecipe(){go('recipe',{rmode:'mine'});setTimeout(()=>{const b=$('#newRecipe');b&&b.click()},60)}
+  function drawHx2(){const el=$('#hx2');if(!el)return;
+    el.innerHTML=`<div class="hxpill"><button class="mx" id="hxMix"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>マイミックス</b></button><button class="rc" id="hxRec"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/></svg><b>マイレシピ</b></button></div><div class="hxnew"><button class="nm" id="hxNewMix"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>ミックス</button><button class="nr" id="hxNewRec"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>レシピ</button></div>`;
+    $('#hxMix').onclick=()=>go('sound',{mode:'mix'});$('#hxRec').onclick=()=>go('recipe',{rmode:'mine'});
+    $('#hxNewMix').onclick=()=>go('sound');$('#hxNewRec').onclick=newRecipe}
+  drawHx2();
+  /* ---------- 右下の＋ ---------- */
+  function fabSync(){const f=$('#rFab');if(!f)return;const mixOn=!!($('#v-sound').classList.contains('on')&&mode==='mix');const recOn=!!($('#v-recipe').classList.contains('on')&&$('#rmMine')&&!$('#rmMine').hidden);
+    f.classList.toggle('mixc',mixOn);document.body.classList.toggle('rfab-on',(mixOn||recOn)&&!document.body.classList.contains('scene-mode')&&!document.body.classList.contains('zen-mode'))}
+  window.fabSync=fabSync;
+  {const a=setMode;setMode=function(){const r=a.apply(this,arguments);fabSync();return r};const b=setRMode;setRMode=function(){const r=b.apply(this,arguments);fabSync();return r}}
+  document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.dataset.rmode));
+  setInterval(fabSync,500);fabSync();
+  /* ---------- 音の一覧：見えるぶんだけ先に出し、残りはあとから ---------- */
+  let lzT=0;const _rs=renderSound,_th=tileHTML;
+  renderSound=function(){clearTimeout(lzT);if(window.scrollY>40)return _rs.apply(this,arguments);
+    let n=0;const rest=[];tileHTML=function(s,o){if((o&&o.picker)||++n<=36)return _th(s,o);rest.push(s);return '<i class="lzp"></i>'};
+    try{_rs.apply(this,arguments)}finally{tileHTML=_th}
+    if(!rest.length)return;const el=$('#soundList'),ph=[...el.querySelectorAll('i.lzp')];let i=0;
+    const step=()=>{const m=Math.min(rest.length,i+60),box=document.createElement('div');box.innerHTML=rest.slice(i,m).map(s=>_th(s)).join('');try{bindTiles(box,toggleSound)}catch(_){}
+      const kids=[...box.children];for(let k=0;k<m-i;k++){const p=ph[i+k];if(!p||!p.parentNode)continue;if(kids[k])p.replaceWith(kids[k]);else p.remove()}i=m;
+      if(i<rest.length)lzT=setTimeout(step,70);else{try{warmVisible(el)}catch(_){}}};
+    lzT=setTimeout(step,280)};
+  /* ---------- スワイプ：左はしから右へ＝戻る／左右＝モードの切り替え ---------- */
+  let g=null;
+  const NO='input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1){g=null;return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),edge:t.clientX<=24,el:e.target,bad:false}},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];g.lx=t.clientX;g.ly=t.clientY;const dx=g.lx-g.x,dy=g.ly-g.y;if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))g.bad=true},{passive:true,capture:true});
+  document.addEventListener('touchend',()=>{const s=g;g=null;if(!s||s.bad)return;const dx=s.lx-s.x,dy=s.ly-s.y;if(Date.now()-s.t>650||Math.abs(dx)<64||Math.abs(dy)>Math.abs(dx)*.55)return;
+    const el=s.el&&s.el.closest?s.el:document.body;if(el.closest('input[type=range]'))return;
+    const sheetOn=H.classList.contains('sheet-open'),zen=document.body.classList.contains('zen-mode');
+    if(s.edge&&dx>0){ /* 戻る */
+      if(sheetOn){try{goBackOrClose()}catch(_){}return}
+      if(zen)return;
+      if(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'){closePager();return}
+      if(curTab&&curTab!=='home')go('home');return}
+    if(sheetOn||zen||el.closest(NO)||(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'))return;
+    if(curTab==='sound'){const M=['sound','music','mix'];const k=M.indexOf(mode);if(k<0)return;const n=k+(dx<0?1:-1);if(n<0||n>=M.length)return;setMode(M[n]);window.scrollTo(0,0)}
+    else if(curTab==='recipe'){const want=dx<0?'mine':'official';if(rmode!==want)setRMode(want)}
+  },{passive:true,capture:true});
 })();
 </script>
 </body>
