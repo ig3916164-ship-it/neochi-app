@@ -7374,17 +7374,28 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 (function(){
   const $=s=>document.querySelector(s),H=document.documentElement;
   /* ---------- あいさつ（時間帯ごとに、いくつもの言い回しから） ---------- */
-  const GREET=[[5,10,['おはようございます','いい朝ですね','よく眠れましたか','今日もゆるやかに','朝の光をどうぞ','ゆっくり起きましょう','新しい一日ですね']],
-    [10,16,['こんにちは','ひと息つきませんか','お昼寝日和ですね','少し休みましょう','いい午後を','肩の力をぬいて','ひと休みしましょう']],
-    [16,19,['おつかれさまです','夕暮れですね','今日もよくがんばりました','そろそろ、ゆるめましょう','おかえりなさい','一日、おつかれさま']],
-    [19,23,['こんばんは','おかえりなさい','今日もおつかれさま','今夜もゆっくりと','いい夜になりますように','眠る準備、はじめましょう','静かな夜を','今夜はどの音にしますか']],
-    [23,27,['夜ふかしですね','そろそろ眠りましょう','静かな夜ですね','おやすみの時間です','今日はここまでにしましょう','ゆっくり目を閉じて','いい夢を']],
-    [3,5,['眠れない夜も大丈夫','もうすぐ夜明けです','静かな時間ですね','ゆっくり呼吸しましょう']]];
+  const GREET=[
+    [5,10,'朝（5〜10時）',['おはようございます','おはよう','いい朝ですね','よく眠れましたか','ぐっすり眠れましたか','今日もゆるやかに','朝の光をどうぞ','ゆっくり起きましょう','新しい一日ですね','今日もいい一日を','目覚めはいかがですか','まずは深呼吸から','いい一日になりますように','今日もマイペースで','すっきり起きられましたか','朝のひと息をどうぞ','無理せずいきましょう','今日もよろしくお願いします','ゆっくり始めましょう','今日はどんな一日にしますか']],
+    [10,16,'昼（10〜16時）',['こんにちは','ひと息つきませんか','お昼寝日和ですね','少し休みましょう','いい午後を','肩の力をぬいて','ひと休みしましょう','おつかれさまです','目を閉じて、5分だけ','休憩も大事な時間です','ちょっと一息','深呼吸、ひとつ','午後もゆるやかに','がんばりすぎていませんか','お昼のひと休みに','頭をからっぽに','少しだけ、目を休めて','のんびりいきましょう','いい音で、ひと休み','仮眠はいかがですか']],
+    [16,19,'夕方（16〜19時）',['おつかれさまです','夕暮れですね','今日もよくがんばりました','そろそろ、ゆるめましょう','おかえりなさい','一日、おつかれさま','今日もおつかれさまでした','夕方ですね、ひと息どうぞ','がんばった一日でしたね','ゆっくり帰りましょう','肩の荷をおろして','ここからは自分の時間','今日はどんな日でしたか','少しずつ、夜の準備を','日が暮れてきましたね','おつかれさま、ひと休み','もうひとふんばりですね','今日もありがとう']],
+    [19,23,'夜（19〜23時）',['こんばんは','おかえりなさい','今日もおつかれさま','今夜もゆっくりと','いい夜になりますように','眠る準備、はじめましょう','静かな夜を','今夜はどの音にしますか','今日も一日おつかれさまでした','ゆっくりしていってください','今夜のレシピをえらびましょう','力をぬいて、ゆるゆると','お風呂あがりのひとときに','今日のことは、また明日','今夜もいい眠りを','よくがんばりました','ほっとひと息','灯りを少し落として','今夜も、ここでひと休み','おやすみ前のひとときに','いい夜ですね','今夜は何を聴きますか']],
+    [23,27,'深夜（23〜3時）',['夜ふかしですね','そろそろ眠りましょう','静かな夜ですね','おやすみの時間です','今日はここまでにしましょう','ゆっくり目を閉じて','いい夢を','おやすみなさい','もう休みましょう','今日もおつかれさまでした','スマホを置いて、音だけに','あとは音にまかせて','まぶたが重くなるまで','考えごとは、また明日','夜はしずかに更けていきます','今夜もいい眠りを','ぐっすり眠れますように','目を閉じるだけでも大丈夫','明日の自分にまかせましょう','おふとんに入りましたか']],
+    [3,5,'夜明け前（3〜5時）',['眠れない夜も大丈夫','もうすぐ夜明けです','静かな時間ですね','ゆっくり呼吸しましょう','目が覚めてしまいましたか','まだ夜は続きます','横になるだけでも休めます','焦らなくて大丈夫','もう少し、眠りましょう','音にまかせて、もう一度','夜明け前のしずけさですね','早起きですね','無理に眠らなくても大丈夫','あたたかくしてくださいね']]];
+  const gOK=()=>new Set(store.get('greetOK',[]));
   let gSlot=-1,gText='';
   function greet(){const h=new Date().getHours(),hh=h<3?h+24:h;let k=GREET.findIndex(g=>hh>=g[0]&&hh<g[1]);if(k<0)k=GREET.findIndex(g=>h>=g[0]&&h<g[1]);if(k<0)k=3;
-    if(k!==gSlot){gSlot=k;const a=GREET[k][2];let last='';try{last=localStorage.getItem('neochi.greetLast')||''}catch(_){}
+    if(k!==gSlot){gSlot=k;const ok=gOK();let a=GREET[k][3].filter(x=>ok.has(k+':'+x));if(!a.length)a=GREET[k][3];let last='';try{last=localStorage.getItem('neochi.greetLast')||''}catch(_){}
       const pool=a.filter(x=>x!==last);gText=pool[Math.floor(Math.random()*pool.length)]||a[0];try{localStorage.setItem('neochi.greetLast',gText)}catch(_){}}
     return gText}
+  /* あいさつのチェックリスト（チェック用）：チェックをつけたもの＝合格だけをホームに出す */
+  window.greetSheet=function(){const ok=gOK(),total=GREET.reduce((n,g)=>n+g[3].length,0);
+    const head=()=>`合格 ${gOK().size} ／ ${total}`;
+    openSheet(`<h2>あいさつの言葉</h2><p class="lead">ホーム左上に出す言葉です。残したいものにチェックをつけてください（チェックあり＝合格、なし＝不合格）。チェックが1つもない時間帯は、全部の中から出ます。</p><div class="grtop"><b id="grCnt">${head()}</b><button class="wfbtn" id="grShare">結果を送る</button></div>${GREET.map((g,k)=>`<h3 class="row-h jgh">${g[2]}</h3><div class="grl">${g[3].map(x=>`<button data-g="${k}:${x}" aria-pressed="${ok.has(k+':'+x)}"><i></i>${x}</button>`).join('')}</div>`).join('')}`,'mix');
+    document.querySelectorAll('.grl [data-g]').forEach(b=>b.onclick=()=>{const set=gOK(),id=b.dataset.g;if(set.has(id))set.delete(id);else set.add(id);store.set('greetOK',[...set]);b.setAttribute('aria-pressed',String(set.has(id)));$('#grCnt').textContent=head();gSlot=-1});
+    $('#grShare').onclick=async()=>{const set=gOK();const t='【ねおちレシピ あいさつの判定】\n'+GREET.map((g,k)=>g[2]+'\n合格：'+(g[3].filter(x=>set.has(k+':'+x)).join('／')||'なし')+'\n不合格：'+(g[3].filter(x=>!set.has(k+':'+x)).join('／')||'なし')).join('\n\n');
+      try{const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;if(S){await S.share({title:'あいさつの判定',text:t});return}if(navigator.share){await navigator.share({title:'あいさつの判定',text:t});return}}catch(e){if(e&&/cancel|abort/i.test(e.name+e.message))return}
+      try{await navigator.clipboard.writeText(t);$('#grShare').textContent='コピーしました'}catch(_){}}};
+  {const jr=document.getElementById('judgeRow');if(jr&&!document.getElementById('greetRow')){jr.insertAdjacentHTML('afterend','<button class="row rowbtn" id="greetRow"><span>あいさつの言葉をえらぶ<br><small>ホーム左上の言葉。チェックをつけたものだけ残します</small></span><i class="chev">›</i></button>');document.getElementById('greetRow').onclick=()=>greetSheet()}}
   /* ---------- けしきを順番に切り替える ---------- */
   function rotScene(){const pool=homeLands().filter(i=>premium||!SCENES[i].locked);if(pool.length<2)return;
     const k=pool.indexOf(tonightIdx()),n=pool[(k+1)%pool.length];const o=$('#tonightBtn'),g=o&&o.cloneNode(true);homePick=n;renderHomeExtras();
@@ -7441,6 +7452,15 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 </script>
 <style>
 /* ===== ビルド16：調整画面に 波形・再生位置・ループ確認 ===== */
+/* --- あいさつのチェックリスト --- */
+.grtop{position:sticky;top:-10px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px;padding:10px 16px;background:var(--bg-2)}
+.grtop b{font-size:14px;font-variant-numeric:tabular-nums}
+.grl{display:flex;flex-direction:column;gap:6px}
+.grl button{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
+.grl button i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
+.grl button[aria-pressed="true"]{border-color:rgba(240,210,122,.5);background:rgba(240,210,122,.1)}
+.grl button[aria-pressed="true"] i{background:#f0d27a;border-color:#f0d27a}
+.grl button[aria-pressed="true"] i::after{content:"";width:9px;height:5px;border-left:2px solid #2b2410;border-bottom:2px solid #2b2410;transform:rotate(-45deg) translate(1px,-1px)}
 /* --- ととのえる（呼吸・集中・仮眠）：下から出て、左上のVで下へ引っこむ --- */
 .zen{opacity:1!important;transform:translate3d(0,100%,0);visibility:hidden;transition:transform .36s cubic-bezier(.2,.8,.2,1),visibility 0s linear .36s!important}
 .zen.show{transform:none;visibility:visible;transition:transform .36s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
