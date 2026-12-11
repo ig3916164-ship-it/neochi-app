@@ -17,7 +17,7 @@ dm.ellipse([mx-mr,my-mr,mx+mr,my+mr],fill=255)
 cx,cy=mx+mr*m['cutX'],my-mr*m['cutY'];dm.ellipse([cx-mr,cy-mr,cx+mr,cy+mr],fill=0)
 im.paste(Image.new('RGB',(N,N),T(m['color'])),(0,0),mask)
 ds=ImageDraw.Draw(im)
-for x,y,r in P['stars']: ds.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=T(P['starColor']))
+for x,y,r in (P['stars'] if P.get('showStars',True) else []): ds.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=T(P['starColor']))
 def cr(p0,p1,p2,p3,n=80):
     o=[]
     for i in range(n+1):
