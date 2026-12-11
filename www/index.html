@@ -1551,6 +1551,28 @@ html.light #homeCats button{background:#f3efe8!important}
 .adjz{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .adjz span{display:flex;flex-direction:column}.adjz b{font-size:13px}.adjz small{font-size:10px;color:var(--muted);line-height:1.35}.adjz em{font-style:normal;font-size:12px;text-align:right;color:var(--muted)}
 .adjtxt{width:100%;min-height:300px;margin-top:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--text);padding:12px;font:12px/1.6 var(--font-body);box-sizing:border-box}
+
+.intro{position:fixed;inset:0;z-index:300;--u:calc(min(100vw,430px)/280);--s:1.5;background:linear-gradient(#09141c,#141f3a);overflow:hidden}
+.intro.out{opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+.intro .sp-gl{position:absolute;left:50%;top:44%;width:calc(520*var(--u));height:calc(520*var(--u));transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(66,84,132,.95),rgba(66,84,132,0));opacity:0;animation:spGlow calc(1s*var(--s)) ease-out both}
+.intro .sp-mk{position:absolute;left:50%;top:44%;width:calc(230*var(--u));height:calc(230*var(--u));transform:translate(-50%,-50%);overflow:visible}
+.intro .sp-ln{fill:none;stroke-linecap:round;stroke-dasharray:820;animation:spDraw calc(.55s*var(--s)) calc(.18s*var(--s)) cubic-bezier(.4,0,.2,1) both}
+.intro .sp-mo{transform-origin:512px 470px;animation:spMoon calc(.45s*var(--s)) cubic-bezier(.2,.8,.2,1) both}
+.intro .sp-nd{transform-box:fill-box;transform-origin:center;animation:spPop calc(.28s*var(--s)) cubic-bezier(.2,1.6,.4,1) both}
+.intro .sp-hl{animation:spHalo calc(.5s*var(--s)) ease-out both}
+.intro .n1{animation-delay:calc(.2s*var(--s))}.intro .n2{animation-delay:calc(.36s*var(--s))}.intro .n3{animation-delay:calc(.52s*var(--s))}.intro .n4{animation-delay:calc(.68s*var(--s))}
+.intro .sp-tt{position:absolute;left:0;right:0;top:calc(44% + 96*var(--u));text-align:center;color:#f3e7c8;animation:spTin calc(.45s*var(--s)) calc(.62s*var(--s)) ease-out both}
+.intro .sp-tj{font:700 calc(16*var(--u))/1.2 var(--font-display);letter-spacing:.14em;padding-left:.14em}
+.intro .sp-te{margin-top:calc(4*var(--u));font:600 calc(8.1*var(--u))/1 var(--font-body);letter-spacing:.42em;padding-left:.42em;color:#c9b88f;opacity:.8}
+.intro .sp-made{position:absolute;left:0;right:0;bottom:calc(34*var(--u) + env(safe-area-inset-bottom)*.5);text-align:center;font:500 calc(10.5*var(--u))/1 var(--font-body);letter-spacing:.16em;color:#8f99b3;animation:spFade calc(.4s*var(--s)) calc(.45s*var(--s)) ease-out both}
+@keyframes spGlow{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:.55;transform:translate(-50%,-50%)}}
+@keyframes spMoon{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes spDraw{from{stroke-dashoffset:820}to{stroke-dashoffset:0}}
+@keyframes spPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+@keyframes spHalo{0%{opacity:0}40%{opacity:1}100%{opacity:.75}}
+@keyframes spTin{from{opacity:0;transform:translateY(6px);letter-spacing:.32em}to{opacity:1;transform:none}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1}.intro .sp-gl{opacity:.55}}
 </style></head>
 <body>
 <script>(function(){var K='neochi.lastUse',GAP=6*3600e3;
@@ -3896,6 +3918,33 @@ function bgCard(kind,r){const isB=kind==='base',id=isB?r.base:r.bgm,end=isB?r.ba
   return `<div class="bgc"><div class="bgc-h">${isB?`<span class="bgi">${BG_ICON}</span><b>環境音</b>`:`<span class="bgi">${ICON_NOTE}</span><b>BGM</b>`}</div>
    <button class="bgpick" id="${isB?'pickBase':'pickBgm'}"><span>${id?byId[id].n:'なし'}</span><i>›</i></button>
    ${id?`<div class="bgend"><span class="bgend-l">レシピが終わったら</span><div class="seg"><button data-${k}="stop" aria-pressed="${end!=='keep'}">止める</button><button data-${k}="keep" aria-pressed="${end==='keep'}">流し続ける</button></div></div>`:''}</div>`}
+
+/* 詳細設定の図：音の切り替わり方と、レシピが終わったあと */
+const _esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function xtFig(xt,cross,r){const A=r&&r.steps[0]?byId[r.steps[0].sid].n:'前の音',B=r&&r.steps[1]?byId[r.steps[1].sid].n:'次の音';
+  const w={4:34,8:58,15:96}[cross]||58,m=160,T=22,Bt=78,L=14,R=306;let pa,pb;
+  if(xt==='cut'){pa=`${L},${Bt} ${L},${T} ${m},${T} ${m},${Bt}`;pb=`${m},${Bt} ${m},${T} ${R},${T} ${R},${Bt}`}
+  else if(xt==='overlap'){pa=`${L},${Bt} ${L},${T} ${m-w/2},${T} ${m+w/2},${Bt}`;pb=`${m-w/2},${Bt} ${m+w/2},${T} ${R},${T} ${R},${Bt}`}
+  else{const g=22;pa=`${L},${Bt} ${L},${T} ${m-g/2-w},${T} ${m-g/2},${Bt}`;pb=`${m+g/2},${Bt} ${m+g/2+w},${T} ${R},${T} ${R},${Bt}`}
+  const cap={cut:'前の音が止まった瞬間に、次の音が鳴りはじめます',overlap:'前の音が小さくなるのと同時に、次の音が大きくなります（いちばん自然です）',gap:'前の音が消えて、ひと呼吸の静けさのあとに次の音がはじまります'}[xt];
+  return `<figure class="xfig" aria-label="${_esc(cap)}"><svg viewBox="0 0 320 104" aria-hidden="true">
+   <line x1="${L}" y1="${Bt}" x2="${R}" y2="${Bt}" class="ax"/>
+   <polygon points="${pa}" class="pa"/><polygon points="${pb}" class="pb"/>
+   <text x="${L+6}" y="${T+16}" class="ta">${_esc(A)}</text><text x="${R-6}" y="${T+16}" class="tb" text-anchor="end">${_esc(B)}</text>
+   ${xt==='gap'?`<text x="${m}" y="${Bt-6}" class="tg" text-anchor="middle">しずか</text>`:''}
+   <text x="${L}" y="96" class="tx">音の大きさ ↑　時間 →</text>
+   <g class="ph"><line x1="${L}" y1="14" x2="${L}" y2="${Bt}"/><circle cx="${L}" cy="14" r="3.2"/></g></svg>
+   <figcaption>${cap}</figcaption></figure>`}
+function endFig(r){const rows=[];if(r.base)rows.push(['環境音',r.baseEnd==='keep']);if(r.bgm)rows.push(['BGM',r.bgmEnd==='keep']);
+  const H=34+rows.length*22;let y=34,body='';
+  rows.forEach(([n,k])=>{body+=`<text x="8" y="${y+8}" class="ln">${n}</text><rect x="52" y="${y}" width="${k?236:124}" height="10" rx="5" class="bgk"/>${k?`<path d="M298 ${y-1} a6 6 0 1 0 6 9 a5 5 0 1 1 -6 -9z" class="mn"/>`:`<text x="184" y="${y+8.5}" class="et">ここで止まる</text>`}`;y+=22});
+  const any=rows.some(x=>x[1]),all=rows.every(x=>x[1]);
+  const cap=all?'レシピが終わっても、小さく朝まで流れ続けます':any?'流し続けるものだけ、レシピのあとも小さく流れます':'レシピが終わると、いっしょに止まります';
+  return `<figure class="efig"><svg viewBox="0 0 320 ${H}" aria-hidden="true">
+   <text x="8" y="22" class="ln">レシピ</text><rect x="52" y="12" width="124" height="14" rx="7" class="rc"/>
+   <line x1="176" y1="6" x2="176" y2="${H-4}" class="ed"/><text x="180" y="12" class="tx">おわり</text><text x="312" y="12" class="tx" text-anchor="end">朝</text>
+   ${body}<g class="ph"><line x1="52" y1="8" x2="52" y2="${H-6}"/></g></svg>
+   <figcaption>${cap}</figcaption></figure>`}
 let edScroll=0,ksTab='base';
 function drawEditor(top){
   const r=draft;const KSB=baseKeep(r),KSM=bgmKeep(r);if(!KSB)ksTab='bgm';else if(!KSM)ksTab='base';const KSK=ksTab==='bgm'?'keepStopM':'keepStop';if(KSM&&!r.keepStopM)r.keepStopM={...(r.keepStop||{m:'dur',min:480})};if(r.base&&!r.baseEnd)r.baseEnd=afterOf(r)==='base'?'keep':'stop';
@@ -3907,23 +3956,24 @@ function drawEditor(top){
   const xt=XTN(r);
   const simple=`<h2>かんたん設定</h2>
    <input class="namein" id="rName" enterkeyhint="done" placeholder="レシピの名前（例：雨の日の耳かき）" value="${(r.name||'').replace(/"/g,'&quot;')}">
-   <div class="usepick${useOpen?' open':''}"><button class="usecur" id="useT" type="button"><span class="ul">カテゴリー</span><b>${(r.use||'').trim()||'えらばない'}</b><i>${useOpen?'とじる':'かえる'}</i></button><div class="usegrid"${useOpen?'':' hidden'}>${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
+   <div class="usepick${useOpen?' open':''}"><button class="usecur" id="useT" type="button">${(r.use||'').trim()?'<span class="ul">カテゴリー</span><b>'+(r.use||'').trim().replace(/</g,'&lt;')+'</b>':'<b class="uph">カテゴリー選択</b>'}<i>${useOpen?'とじる':'ひらく'}</i></button><div class="usegrid"${useOpen?'':' hidden'}>${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
    ${r.use!==undefined&&r.use!==null&&!USES.includes(r.use)?`<input class="namein usein" id="useOwn" maxlength="10" enterkeyhint="done" placeholder="カテゴリーを入力（例：通勤中、ヨガのあと）" value="${(r.use||'').replace(/"/g,'&quot;')}">`:''}</div>
 
    ${has?`<p class="lead">上から順に流れます・合計 約${mins}分</p>`:''}
    <div id="steps">${r.steps.map(stepHTML).join('')}</div>
    ${has?`<button class="addbig" id="addStep"><span class="plus">＋</span><span><b>次の音を追加</b></span></button>`:`<button class="addbig first" id="addStep"><span class="plus">＋</span><span><b>音を選んで、レシピを組み立てる</b><small>雨・耳かき・焚き火…好きな音を順番に重ねていきます</small></span></button>`}
-   ${has?`<button class="advcard" id="advT"><span class="advic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="advtx"><b>詳細設定</b><small>並べかえ・切り替わり方・バックサウンド・見た目</small></span><i>›</i></button>`:''}
+   ${has?`<button class="advcard" id="advT"><span class="advic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="advtx"><b>詳細設定</b><small>並べかえ・切り替わり方・バックサウンド</small></span><i>›</i></button>`:''}
    ${saveBtns}`;
   const detail=`<button class="backlink" id="advBack"><svg class="bl3" viewBox="0 0 30 16"><path d="M9 3L4 8l5 5"/><path d="M17 3l-5 5 5 5" opacity=".6"/><path d="M25 3l-5 5 5 5" opacity=".3"/></svg>かんたん設定に戻る</button><h2>詳細設定</h2>
    <div class="opt"><div class="opt-h">音ごとの設定<small>長さを決められます。左の ⋮⋮ をつまんで上下に動かすと、順番を入れ替えられます</small></div>
    <div id="steps">${r.steps.map(stepHTML).join('')}</div>
    ${has?`<button class="addbig" id="addStep"><span class="plus">＋</span><span><b>次の音を追加</b></span></button>`:`<button class="addbig first" id="addStep"><span class="plus">＋</span><span><b>音を選んで、レシピを組み立てる</b><small>雨・耳かき・焚き火…好きな音を順番に重ねていきます</small></span></button>`}</div>
    <div class="opt"><div class="opt-h">音の切り替わり方<small>${XT_DESC[xt]}</small></div>
-     <div class="seg wide xt">${XT.map(([x,n])=>`<button data-xt="${x}" aria-pressed="${xt===x}">${n}</button>`).join('')}</div>
-     ${xt!=='cut'?`<div class="opt-h" style="margin-top:10px"><small>小さくなる・大きくなるのにかける時間</small></div><div class="seg wide">${XF.map(([x,n])=>`<button data-x="${x}" aria-pressed="${(r.cross||8)===x}">${n}</button>`).join('')}</div>`:''}</div>
+     <div class="seg wide xt">${XT.map(([x,n])=>`<button data-xt="${x}" aria-pressed="${xt===x}">${n}${x==='overlap'?'<em class="rec">おすすめ</em>':''}</button>`).join('')}</div>
+     ${xtFig(xt,r.cross||8,r)}
+     ${xt!=='cut'?`<div class="opt-h" style="margin-top:10px"><small>小さくなる・大きくなるのにかける時間</small></div><div class="seg wide">${XF.map(([x,n])=>`<button data-x="${x}" aria-pressed="${(r.cross||8)===x}">${n}${x===8?'<em class="rec">おすすめ</em>':''}</button>`).join('')}</div>`:''}</div>
    <div class="opt"><div class="opt-h">バックサウンド</div>
-     <div class="bg2">${bgCard('base',r)}${bgCard('bgm',r)}</div></div>
+     <div class="bg2">${bgCard('base',r)}${bgCard('bgm',r)}</div>${(r.base||r.bgm)?endFig(r):''}</div>
    ${toMorning(r)?`<div class="opt bgkeep"><div class="bk-head"><svg class="bk-arw" viewBox="0 0 28 28"><path d="M5 2v9a9 9 0 0 0 9 9h10"/><path d="M19 15l5 5-5 5"/></svg><div class="opt-h">いつまで流す？<small>上で選んだ${KSB&&KSM?'環境音・BGM':KSM?'BGM':'環境音'}を止めるタイミング</small></div></div>
      ${KSB&&KSM?`<div class="kstab" role="tablist"><button data-kst="base" aria-pressed="${ksTab==='base'}"><span class="kd">${BG_ICON}</span>環境音<em>${keepStopLabel({keepStop:r.keepStop})}</em></button><button data-kst="bgm" aria-pressed="${ksTab==='bgm'}"><span class="kd">${ICON_NOTE}</span>BGM<em>${keepStopLabel({keepStop:r.keepStopM})}</em></button></div>`:''}
      <div class="seg wide">${[['dur','時間で止める'],['clock','時刻で止める'],['fade','そっと止める']].map(([m,n])=>`<button data-ks="${m}" aria-pressed="${((r[KSK]||{}).m||'dur')===m}">${n}</button>`).join('')}</div>
@@ -3934,9 +3984,6 @@ function drawEditor(top){
        ${nfSummary(c,mins)}</div>`})():''}
      ${(r[KSK]||{}).m==='clock'?`<label class="ksrow">止める時刻 <input type="time" id="ksAt" value="${r[KSK].at||'06:30'}"></label>`:''}
      ${((r[KSK]||{}).m||'dur')==='dur'?`<div class="row2" style="margin-top:8px">${[60,120,240,360,480].map(m=>`<button class="chip" data-kd="${m}" aria-pressed="${((r[KSK]||{}).min||480)===m}">${m/60}時間</button>`).join('')}</div><p class="note" style="margin:6px 0 0">再生を始めてからの時間です</p>`:''}</div>`:''}
-   <div class="opt lookopt"><div class="opt-h">アイコンとカラー<em class="opt-any">任意</em><small>選ばなくても大丈夫です。選ぶと、レシピ帳で見分けやすくなります</small></div>
-    <div class="lk2"><button class="lk2ic" id="lkIcon" type="button">${r.icon?rcIcoHTML(rcKey(r),rcCol(r)||'#f0d27a'):'<span class="lk2no">なし</span>'}<span class="lk2t"><b>アイコン</b><small>${r.icon?'タップでかえる':'タップでえらぶ'}</small></span><i>›</i></button>${r.icon?'<button class="lk2x" id="lkIconX" type="button">アイコンを外す</button>':''}</div>
-    <div class="colrow"><button data-col="" aria-pressed="${!rcCol(r)}" aria-label="カラーなし" class="none"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>${RCOLS.map(([n,c])=>`<button data-col="${c}" aria-pressed="${rcCol(r)===c}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div></div>
    <div style="margin-top:16px">${saveBtns}</div>`;
   openSheet(advOpen?detail:simple,'editor');
   const S=$('#sheetBody');$('#sheet').scrollTop=keepScroll;
@@ -7489,27 +7536,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .nzc button{border:0;background:none;color:#ffc56e;font:700 12px var(--font-body);padding:5px 4px 5px 11px;cursor:pointer}
 .nzc button+button{padding:5px 10px 5px 4px;color:rgba(255,255,255,.55)}
 /* 導入画面 */
-.intro{position:fixed;inset:0;z-index:300;--u:calc(min(100vw,430px)/280);--s:1.5;background:linear-gradient(#09141c,#141f3a);overflow:hidden}
-.intro.out{opacity:0;pointer-events:none;transition:opacity .45s ease-in}
-.intro .sp-gl{position:absolute;left:50%;top:44%;width:calc(520*var(--u));height:calc(520*var(--u));transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(66,84,132,.95),rgba(66,84,132,0));opacity:0;animation:spGlow calc(1s*var(--s)) ease-out both}
-.intro .sp-mk{position:absolute;left:50%;top:44%;width:calc(230*var(--u));height:calc(230*var(--u));transform:translate(-50%,-50%);overflow:visible}
-.intro .sp-ln{fill:none;stroke-linecap:round;stroke-dasharray:820;animation:spDraw calc(.55s*var(--s)) calc(.18s*var(--s)) cubic-bezier(.4,0,.2,1) both}
-.intro .sp-mo{transform-origin:512px 470px;animation:spMoon calc(.45s*var(--s)) cubic-bezier(.2,.8,.2,1) both}
-.intro .sp-nd{transform-box:fill-box;transform-origin:center;animation:spPop calc(.28s*var(--s)) cubic-bezier(.2,1.6,.4,1) both}
-.intro .sp-hl{animation:spHalo calc(.5s*var(--s)) ease-out both}
-.intro .n1{animation-delay:calc(.2s*var(--s))}.intro .n2{animation-delay:calc(.36s*var(--s))}.intro .n3{animation-delay:calc(.52s*var(--s))}.intro .n4{animation-delay:calc(.68s*var(--s))}
-.intro .sp-tt{position:absolute;left:0;right:0;top:calc(44% + 96*var(--u));text-align:center;color:#f3e7c8;animation:spTin calc(.45s*var(--s)) calc(.62s*var(--s)) ease-out both}
-.intro .sp-tj{font:700 calc(16*var(--u))/1.2 var(--font-display);letter-spacing:.14em;padding-left:.14em}
-.intro .sp-te{margin-top:calc(4*var(--u));font:600 calc(8.1*var(--u))/1 var(--font-body);letter-spacing:.42em;padding-left:.42em;color:#c9b88f;opacity:.8}
-.intro .sp-made{position:absolute;left:0;right:0;bottom:calc(34*var(--u) + env(safe-area-inset-bottom)*.5);text-align:center;font:500 calc(10.5*var(--u))/1 var(--font-body);letter-spacing:.16em;color:#8f99b3;animation:spFade calc(.4s*var(--s)) calc(.45s*var(--s)) ease-out both}
-@keyframes spGlow{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:.55;transform:translate(-50%,-50%)}}
-@keyframes spMoon{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-@keyframes spDraw{from{stroke-dashoffset:820}to{stroke-dashoffset:0}}
-@keyframes spPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
-@keyframes spHalo{0%{opacity:0}40%{opacity:1}100%{opacity:.75}}
-@keyframes spTin{from{opacity:0;transform:translateY(6px);letter-spacing:.32em}to{opacity:1;transform:none}}
-@keyframes spFade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1}.intro .sp-gl{opacity:.55}}
+
 @keyframes inUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes inLine{to{stroke-dashoffset:0}}
 @keyframes inDot{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -7626,6 +7653,29 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 /* チェック用：Pixabay由来の音（赤＝ほぼ確実、オレンジ＝たぶん） */
 .tile[data-sid="x_r_roof2"] .tag,.tile[data-sid="p4"] .tag,.tile[data-sid="p5"] .tag,.tile[data-sid="p7"] .tag,.tile[data-sid="p9"] .tag,.tile[data-sid="p13"] .tag,.tile[data-sid="s32"] .tag,.tile[data-sid="p3"] .tag,.tile[data-sid="p2"] .tag,.tile[data-sid="p17"] .tag,.tile[data-sid="s69"] .tag,.tile[data-sid="s76"] .tag,.tile[data-sid="s81"] .tag,.tile[data-sid="s82"] .tag,.tile[data-sid="s87"] .tag,.tile[data-sid="p16"] .tag,.tile[data-sid="s99"] .tag,.tile[data-sid="s148"] .tag,.tile[data-sid="x_r_win3"] .tag{background:rgba(220,60,60,.38)!important;border-color:rgba(255,110,110,.8)!important}
 .tile[data-sid="s141"] .tag,.tile[data-sid="s65"] .tag,.tile[data-sid="s95"] .tag,.tile[data-sid="s108"] .tag,.tile[data-sid="x_r_city2"] .tag,.tile[data-sid="s33"] .tag,.tile[data-sid="s43"] .tag,.tile[data-sid="qfs239565"] .tag{background:rgba(230,140,40,.34)!important;border-color:rgba(255,180,90,.8)!important}
+</style>
+
+<style>
+.usepick .usecur b.uph{color:var(--muted);font-weight:600}
+.seg button .rec{display:block;margin-top:2px;font:700 9.5px/1.2 var(--font-body);font-style:normal;color:#f0d27a;letter-spacing:.04em}
+.seg button[aria-pressed="true"] .rec{color:inherit;opacity:.85}
+.xfig,.efig{margin:12px 0 0;padding:10px 10px 8px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.xfig svg,.efig svg{display:block;width:100%;height:auto;overflow:visible}
+.xfig figcaption,.efig figcaption{margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.xfig .ax{stroke:rgba(255,255,255,.18);stroke-width:1}
+.xfig .pa{fill:rgba(240,210,122,.32);stroke:#f0d27a;stroke-width:1.6;stroke-linejoin:round}
+.xfig .pb{fill:rgba(170,190,240,.26);stroke:#b9c8f2;stroke-width:1.6;stroke-linejoin:round}
+.xfig .ta,.xfig .tb{font:700 10.5px var(--font-body);fill:#f3e7c8}.xfig .tb{fill:#dbe3fb}
+.xfig .tg{font:600 9.5px var(--font-body);fill:var(--muted)}
+.xfig .tx{font:500 9px var(--font-body);fill:rgba(255,255,255,.38)}
+.xfig .ph,.efig .ph{stroke:#fff;stroke-width:1.2;fill:#fff;opacity:.7;animation:figPh 4.5s linear infinite}
+.efig .ph{animation-name:figPhE}
+@keyframes figPh{0%{transform:translateX(0);opacity:0}6%{opacity:.75}92%{opacity:.75}100%{transform:translateX(292px);opacity:0}}
+@keyframes figPhE{0%{transform:translateX(0);opacity:0}6%{opacity:.75}92%{opacity:.75}100%{transform:translateX(246px);opacity:0}}
+.efig .rc{fill:rgba(240,210,122,.85)}.efig .ln{font:700 10px var(--font-body);fill:#cfd6ea}.efig .tx{font:500 9px var(--font-body);fill:rgba(255,255,255,.45)}
+.efig .bgk{fill:rgba(170,190,240,.45)}.efig .et{font:600 9.5px var(--font-body);fill:#dbe3fb}
+.efig .ed{stroke:rgba(255,255,255,.25);stroke-dasharray:2 3}.efig .mn{fill:#f6e8c4}
+@media (prefers-reduced-motion:reduce){.xfig .ph,.efig .ph{animation:none;opacity:0}}
 </style>
 </body>
 </html>
