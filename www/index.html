@@ -5247,13 +5247,13 @@ document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.da
 
 <script>
 /* 文章入力中は、キーボードのすぐ上の右側にチェックを出す。押すとキーボードを閉じる（右下は改行のまま） */
-function kbDone(el){if(!el)return;
+function kbDone(el){if(!el)return;if(!kbDone._h0)kbDone._h0=window.innerHeight;
   /* キーボードのすぐ上・右端にチェックを置く。
      キーボードの高さが取れる環境ではそれを使い、取れない環境（アプリ内の枠など）では、iPhoneの日本語キーボードの高さ（約336pt）で位置を決める */
   let b=$('#kbDone');if(!b){document.body.insertAdjacentHTML('beforeend','<div class="kbbar" id="kbDone"><button aria-label="キーボードを閉じる"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>完了</button></div>');b=$('#kbDone');
     b.addEventListener('pointerdown',e=>e.preventDefault());b.querySelector('button').onclick=()=>{document.activeElement&&document.activeElement.blur()}}
   const place=()=>{const vv=window.visualViewport,ih=window.innerHeight;let kbTop;
-    if(vv&&vv.height<ih*.85)kbTop=vv.offsetTop+vv.height;else kbTop=ih-Math.min(345,Math.round((screen.height||844)*.405));
+    if(ih<(kbDone._h0||ih)*.85)kbTop=ih;else if(vv&&vv.height<ih*.85)kbTop=vv.offsetTop+vv.height;else kbTop=ih-Math.min(345,Math.round((screen.height||844)*.405));
     b.style.top=(kbTop-44)+'px'};
   el.addEventListener('focus',()=>{place();b.classList.add('show');setTimeout(place,350);setTimeout(place,700)});el.addEventListener('blur',()=>b.classList.remove('show'));
   if(window.visualViewport&&!kbDone._vv){kbDone._vv=1;visualViewport.addEventListener('resize',()=>{if(b.classList.contains('show'))place()})}}
@@ -7590,13 +7590,31 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 })();
 </script>
 <script>
-(function(){const sh=document.getElementById('sheet');if(!sh)return;let pad=0;
-  const kb=()=>{const v=window.visualViewport;const k=v?Math.max(0,window.innerHeight-v.height-v.offsetTop):0;return k>80?k:Math.round(window.innerHeight*.42)};
-  const lift=el=>{const k=kb();if(!pad){pad=1;sh.style.setProperty('--kbpad',k+'px');sh.classList.add('kb')}else sh.style.setProperty('--kbpad',k+'px');
-    const r=el.getBoundingClientRect(),limit=window.innerHeight-k-24;if(r.bottom>limit||r.top<sh.getBoundingClientRect().top+40)sh.scrollTop+=r.bottom-limit+10};
-  sh.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input[type=text],input[type=search],input:not([type]),textarea'))return;[60,350,700].forEach(t=>setTimeout(()=>{if(document.activeElement===el)lift(el)},t))});
-  sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(a&&sh.contains(a)&&a.matches('input,textarea'))return;pad=0;sh.classList.remove('kb')},120));
+/* キーボードが出たら、シートの下端をキーボードのすぐ上に合わせ、打っている欄をその中で見える位置まで上げる */
+(function(){const sh=document.getElementById('sheet');if(!sh)return;
+  let H0=window.innerHeight,kbH=0,cur=null;
+  window.addEventListener('keyboardWillShow',e=>{kbH=(e&&e.keyboardHeight)||kbH;if(cur)setTimeout(()=>fit(cur),30)});
+  window.addEventListener('keyboardDidShow',e=>{kbH=(e&&e.keyboardHeight)||kbH;if(cur)fit(cur)});
+  window.addEventListener('resize',()=>{if(!cur)H0=Math.max(H0,window.innerHeight)});
+  const cover=()=>{const ih=window.innerHeight,v=window.visualViewport;
+    if(ih<H0*.85)return 0;                        /* 画面そのものが縮んでいる（キーボードの分だけアプリが縮む設定） */
+    if(v&&v.height<ih*.9)return Math.max(0,ih-(v.offsetTop+v.height));
+    return kbH||Math.round(ih*.42)};
+  const fit=el=>{if(!el||document.activeElement!==el)return;const k=cover(),ih=window.innerHeight;
+    sh.style.bottom=k+'px';sh.style.maxHeight=Math.max(220,ih-k-28)+'px';
+    requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),sr=sh.getBoundingClientRect();
+      if(r.bottom>sr.bottom-14)sh.scrollTop+=r.bottom-(sr.bottom-14)+6;else if(r.top<sr.top+10)sh.scrollTop-=sr.top+10-r.top})};
+  const isTxt=el=>el&&el.matches&&el.matches('input[type=text],input[type=search],input:not([type]),textarea');
+  sh.addEventListener('focusin',e=>{const el=e.target;if(!isTxt(el))return;cur=el;sh.classList.add('kbfit');[0,120,350,700].forEach(t=>setTimeout(()=>fit(el),t))});
+  sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(isTxt(a)&&sh.contains(a))return;cur=null;sh.classList.remove('kbfit');sh.style.bottom='';sh.style.maxHeight=''},150));
+  if(window.visualViewport){const u=()=>{if(cur)fit(cur)};visualViewport.addEventListener('resize',u);visualViewport.addEventListener('scroll',u)}
 })();
 </script>
+<style>.sheet.kbfit{transition:transform .3s,bottom .2s,max-height .2s;padding-bottom:16px!important}</style>
+<style>
+/* チェック用：Pixabay由来の音（赤＝ほぼ確実、オレンジ＝たぶん） */
+.tile[data-sid="x_r_roof2"] .tag,.tile[data-sid="p4"] .tag,.tile[data-sid="p5"] .tag,.tile[data-sid="p7"] .tag,.tile[data-sid="p9"] .tag,.tile[data-sid="p13"] .tag,.tile[data-sid="s32"] .tag,.tile[data-sid="p3"] .tag,.tile[data-sid="p2"] .tag,.tile[data-sid="p17"] .tag,.tile[data-sid="s69"] .tag,.tile[data-sid="s76"] .tag,.tile[data-sid="s81"] .tag,.tile[data-sid="s82"] .tag,.tile[data-sid="s87"] .tag,.tile[data-sid="p16"] .tag,.tile[data-sid="s99"] .tag,.tile[data-sid="s148"] .tag,.tile[data-sid="x_r_win3"] .tag{background:rgba(220,60,60,.38)!important;border-color:rgba(255,110,110,.8)!important}
+.tile[data-sid="s141"] .tag,.tile[data-sid="s65"] .tag,.tile[data-sid="s95"] .tag,.tile[data-sid="s108"] .tag,.tile[data-sid="x_r_city2"] .tag,.tile[data-sid="s33"] .tag,.tile[data-sid="s43"] .tag,.tile[data-sid="qfs239565"] .tag{background:rgba(230,140,40,.34)!important;border-color:rgba(255,180,90,.8)!important}
+</style>
 </body>
 </html>
