@@ -1554,10 +1554,10 @@ html.light #homeCats button{background:#f3efe8!important}
 </style></head>
 <body>
 <script>(function(){var K='neochi.lastUse',GAP=6*3600e3;
-  var HTML='<div class="in-c"><svg viewBox="0 0 168 168"><defs><mask id="inM"><rect width="168" height="168" fill="#fff"/><circle cx="102" cy="58" r="42" fill="#000"/></mask></defs><circle class="im" cx="84" cy="70" r="42" fill="#f6e8c4" mask="url(#inM)"/><path class="il" d="M28 108 Q44 131 58 135 Q78 141 98 135 Q118 128 134 118"/><circle class="in n1" cx="28" cy="108" r="8"/><circle class="in n2" cx="58" cy="135" r="5.5"/><circle class="in n3" cx="98" cy="135" r="6.5"/><circle class="in n4" cx="134" cy="118" r="5"/></svg><b>ねおちレシピ</b><small>音をつないで、眠りへ</small></div>';
-  function show(){if(document.getElementById('intro'))return;var el=document.createElement('div');el.id='intro';el.className='intro';el.innerHTML=HTML;document.body.appendChild(el);var done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},750)}el.addEventListener('click',end);setTimeout(end,3000)}
+  var HTML='<div class="sp-gl"></div><svg class="sp-mk" viewBox="0 0 1024 1024" aria-hidden="true"><defs><mask id="spM"><rect width="1024" height="1024" fill="#fff"/><circle cx="625" cy="375" r="215" fill="#000"/></mask><filter id="spB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter><filter id="spS" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs><g class="sp-mo"><g mask="url(#spM)"><circle cx="512" cy="470" r="250" fill="#f6e8c4"/></g></g><path class="sp-ln" d="M160 690 C 320 600, 460 800, 620 710 S 820 600, 870 630" stroke="#111b30" stroke-width="44" pathLength="820"/><path class="sp-ln" d="M160 690 C 320 600, 460 800, 620 710 S 820 600, 870 630" stroke="#f0d27a" stroke-width="26" pathLength="820" filter="url(#spS)" opacity=".4"/><path class="sp-ln" d="M160 690 C 320 600, 460 800, 620 710 S 820 600, 870 630" stroke="#f0d27a" stroke-width="16" pathLength="820"/><circle class="sp-hl n1" cx="160" cy="690" r="62" fill="#ffe296" filter="url(#spB)"/><circle class="sp-hl n2" cx="401" cy="704" r="50" fill="#ffe296" filter="url(#spB)"/><circle class="sp-hl n3" cx="641" cy="698" r="48" fill="#ffe296" filter="url(#spB)"/><circle class="sp-hl n4" cx="870" cy="630" r="46" fill="#ffe296" filter="url(#spB)"/><g class="sp-nd n1"><circle cx="160" cy="690" r="40" fill="#111b30"/><circle cx="160" cy="690" r="28" fill="#faecbe"/></g><g class="sp-nd n2"><circle cx="401" cy="704" r="34" fill="#111b30"/><circle cx="401" cy="704" r="22" fill="#faecbe"/></g><g class="sp-nd n3"><circle cx="641" cy="698" r="33" fill="#111b30"/><circle cx="641" cy="698" r="21" fill="#faecbe"/></g><g class="sp-nd n4"><circle cx="870" cy="630" r="32" fill="#111b30"/><circle cx="870" cy="630" r="20" fill="#faecbe"/></g></svg><div class="sp-tt"><div class="sp-tj">ねおちレシピ</div><div class="sp-te">NEOCHI RECIPE</div></div><div class="sp-made">made by おうち</div>';
+  function show(){if(document.getElementById('intro'))return;var el=document.createElement('div');el.id='intro';el.className='intro';el.innerHTML=HTML;document.body.appendChild(el);var done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},480)}el.addEventListener('click',end);setTimeout(end,1725)}
   function last(){try{return +localStorage.getItem(K)||0}catch(e){return 0}}function mark(){try{localStorage.setItem(K,Date.now())}catch(e){}}
-  if(Date.now()-last()>GAP)show();mark();
+  show();mark();
   document.addEventListener('visibilitychange',function(){if(document.hidden){mark();return}if(Date.now()-last()>GAP)show();mark()});setInterval(function(){if(!document.hidden)mark()},60000);
 })();</script>
 
@@ -7489,16 +7489,27 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .nzc button{border:0;background:none;color:#ffc56e;font:700 12px var(--font-body);padding:5px 4px 5px 11px;cursor:pointer}
 .nzc button+button{padding:5px 10px 5px 4px;color:rgba(255,255,255,.55)}
 /* 導入画面 */
-.intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(90% 60% at 50% 38%,#1b2748,#0b111f 72%);transition:opacity .7s ease}
-.intro.out{opacity:0;pointer-events:none}
-.intro .in-c{display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateY(-4vh)}
-.intro svg{width:168px;height:168px;overflow:visible}
-.intro .im{opacity:0;animation:inUp .9s ease .15s both}
-.intro .il{fill:none;stroke:#f0d27a;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:170;stroke-dashoffset:170;animation:inLine 1.3s ease .55s forwards}
-.intro .in{fill:#0f1730;stroke:#f0d27a;stroke-width:2.2;opacity:0;animation:inDot .4s ease both}
-.intro .in.n1{fill:#fbecbe;animation-delay:.6s}.intro .in.n2{animation-delay:.95s}.intro .in.n3{animation-delay:1.3s}.intro .in.n4{animation-delay:1.65s}
-.intro b{margin-top:10px;font:700 24px var(--font-display);letter-spacing:.14em;color:#fff;opacity:0;animation:inUp .8s ease .5s both}
-.intro small{font:500 12.5px var(--font-body);letter-spacing:.2em;color:rgba(255,255,255,.62);opacity:0;animation:inUp .8s ease .8s both}
+.intro{position:fixed;inset:0;z-index:300;--u:calc(min(100vw,430px)/280);--s:1.5;background:linear-gradient(#09141c,#141f3a);overflow:hidden}
+.intro.out{opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+.intro .sp-gl{position:absolute;left:50%;top:44%;width:calc(520*var(--u));height:calc(520*var(--u));transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(66,84,132,.95),rgba(66,84,132,0));opacity:0;animation:spGlow calc(1s*var(--s)) ease-out both}
+.intro .sp-mk{position:absolute;left:50%;top:44%;width:calc(230*var(--u));height:calc(230*var(--u));transform:translate(-50%,-50%);overflow:visible}
+.intro .sp-ln{fill:none;stroke-linecap:round;stroke-dasharray:820;animation:spDraw calc(.55s*var(--s)) calc(.18s*var(--s)) cubic-bezier(.4,0,.2,1) both}
+.intro .sp-mo{transform-origin:512px 470px;animation:spMoon calc(.45s*var(--s)) cubic-bezier(.2,.8,.2,1) both}
+.intro .sp-nd{transform-box:fill-box;transform-origin:center;animation:spPop calc(.28s*var(--s)) cubic-bezier(.2,1.6,.4,1) both}
+.intro .sp-hl{animation:spHalo calc(.5s*var(--s)) ease-out both}
+.intro .n1{animation-delay:calc(.2s*var(--s))}.intro .n2{animation-delay:calc(.36s*var(--s))}.intro .n3{animation-delay:calc(.52s*var(--s))}.intro .n4{animation-delay:calc(.68s*var(--s))}
+.intro .sp-tt{position:absolute;left:0;right:0;top:calc(44% + 96*var(--u));text-align:center;color:#f3e7c8;animation:spTin calc(.45s*var(--s)) calc(.62s*var(--s)) ease-out both}
+.intro .sp-tj{font:700 calc(16*var(--u))/1.2 var(--font-display);letter-spacing:.14em;padding-left:.14em}
+.intro .sp-te{margin-top:calc(4*var(--u));font:600 calc(8.1*var(--u))/1 var(--font-body);letter-spacing:.42em;padding-left:.42em;color:#c9b88f;opacity:.8}
+.intro .sp-made{position:absolute;left:0;right:0;bottom:calc(34*var(--u) + env(safe-area-inset-bottom)*.5);text-align:center;font:500 calc(10.5*var(--u))/1 var(--font-body);letter-spacing:.16em;color:#8f99b3;animation:spFade calc(.4s*var(--s)) calc(.45s*var(--s)) ease-out both}
+@keyframes spGlow{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:.55;transform:translate(-50%,-50%)}}
+@keyframes spMoon{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes spDraw{from{stroke-dashoffset:820}to{stroke-dashoffset:0}}
+@keyframes spPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+@keyframes spHalo{0%{opacity:0}40%{opacity:1}100%{opacity:.75}}
+@keyframes spTin{from{opacity:0;transform:translateY(6px);letter-spacing:.32em}to{opacity:1;transform:none}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1}.intro .sp-gl{opacity:.55}}
 @keyframes inUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes inLine{to{stroke-dashoffset:0}}
 @keyframes inDot{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
