@@ -1558,7 +1558,7 @@ html.light #homeCats button{background:#f3efe8!important}
   function show(){if(document.getElementById('intro'))return;var el=document.createElement('div');el.id='intro';el.className='intro';el.innerHTML=HTML;document.body.appendChild(el);var done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},480)}el.addEventListener('click',end);setTimeout(end,1725)}
   function last(){try{return +localStorage.getItem(K)||0}catch(e){return 0}}function mark(){try{localStorage.setItem(K,Date.now())}catch(e){}}
   show();mark();
-  document.addEventListener('visibilitychange',function(){if(document.hidden){mark();return}if(Date.now()-last()>GAP)show();mark()});setInterval(function(){if(!document.hidden)mark()},60000);
+  document.addEventListener('visibilitychange',function(){mark()});/* 戻ってきたときは出さない（起動し直したときだけ） */setInterval(function(){if(!document.hidden)mark()},60000);
 })();</script>
 
 <!-- ホーム -->
