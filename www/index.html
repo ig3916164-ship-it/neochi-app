@@ -4000,7 +4000,7 @@ function drawEditor(top){
        <button class="nfmore${open?' up':''}" id="nfMore" aria-expanded="${open}">${pi<0?'こまかく決めています':'こまかく決める'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
        ${open?`<div class="nfdet" data-fx="nfo">
        <div class="nfrow"><span>下げはじめ<small class="nfsub">再生から</small></span><div class="row2">${[[15,'15分'],[30,'30分'],[60,'1時間'],[120,'2時間'],[180,'3時間']].map(([v,n])=>`<button class="chip" data-nf="start:${v}" aria-pressed="${c.start===v&&!c.custom}">${n}</button>`).join('')}<button class="chip nfcus" data-nfw="start" aria-pressed="${!!c.custom}">${c.custom?nfHM(c.start):'＋'}</button></div></div>
-       <div class="nfrow"><span>下げる間隔</span><div class="row2">${[[1,'1分'],[5,'5分'],[10,'10分'],[15,'15分'],[30,'30分'],[60,'1時間']].map(([v,n])=>`<button class="chip" data-nf="every:${v}" aria-pressed="${c.every===v&&!c.customE}">${n}</button>`).join('')}<button class="chip nfcus" data-nfw="every" aria-pressed="${!!c.customE}">${c.customE?nfHM(c.every):'＋'}</button></div></div>
+       <div class="nfrow"><span>下げる間隔</span><div class="row2">${[[1,'1分'],[5,'5分'],[10,'10分'],[15,'15分'],[30,'30分']].map(([v,n])=>`<button class="chip" data-nf="every:${v}" aria-pressed="${c.every===v&&!c.customE}">${n}</button>`).join('')}<button class="chip nfcus" data-nfw="every" aria-pressed="${!!c.customE||![1,5,10,15,30].includes(c.every)}">${c.customE||![1,5,10,15,30].includes(c.every)?nfHM(c.every):'＋'}</button></div></div>
        <div class="nfrow"><span>一度に下げる量</span><div class="row2">${[[1,'1段'],[2,'2段'],[3,'3段'],[4,'4段'],[5,'5段']].map(([v,n])=>`<button class="chip" data-nf="step:${v}" aria-pressed="${c.step===v}">${n}</button>`).join('')}</div></div></div>`:''}</div>`})():(()=>{const k=r[KSK]||{},ck=k.m==='clock';return `<div class="kdwrap" data-fx="ks"><div class="row2 kdrow">${[60,120,240,360,480].map(m=>`<button class="chip" data-kd="${m}" aria-pressed="${!ck&&(k.min||480)===m}">${m/60}時間</button>`).join('')}<label class="chip kclock" aria-pressed="${ck}"><span id="ksAtL">${ck?(k.at||'06:30')+'まで':'＋'}</span><input type="time" id="ksAt" value="${k.at||'06:30'}" aria-label="止める時刻を決める"></label></div><p class="note" id="ksNote" style="margin:8px 0 0">${ck?'この時刻になったら止まります':'再生を始めてからの時間です。＋で、止める時刻を決められます'}</p></div>`})()}</div>`:''}
    <div style="margin-top:16px">${saveBtns}</div>`;
   openSheet(advOpen?detail:simple,'editor');
@@ -4989,6 +4989,7 @@ const start=(location.hash||'').slice(1);go(['home','sound','recipe','scene','me
 .nfh{display:block;font-size:12px;letter-spacing:.06em;color:var(--mint);margin-bottom:8px}
 .nfrow{margin:8px 0}.nfrow>span{display:block;font-size:11.5px;opacity:.75;margin-bottom:5px}
 .nfrow .row2{flex-wrap:wrap;gap:6px}.nfrow .chip{padding:6px 10px;font-size:12px}
+@media(max-width:380px){.nfrow .row2{gap:5px}.nfrow .chip{padding:6px 8px}}
 .nfgraph{display:block;width:100%;height:42px;margin-top:10px}
 </style>
 
