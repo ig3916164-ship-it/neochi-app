@@ -64,7 +64,7 @@ if 'neochiAudio' not in s:
     )
     s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
     assert n == 1, 'class not found'
-    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        neochiAudio()\n        neochiGuard()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
+    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        application.applicationSupportsShakeToEdit = false  // 振ると出る「取り消す」を出さない\n        neochiAudio()\n        neochiGuard()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
     assert n == 1, 'didFinishLaunching not found'
     for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
         extra = '\n        neochiWebView()' if fn == 'applicationDidBecomeActive' else ''
