@@ -3564,7 +3564,7 @@ $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'
 let curTab=null;
 function go(tab,opt){opt=opt||{};
   if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}const H=document.documentElement;H.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>H.classList.remove('tabsw'),500);
-  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display=m0==='mix'?'none':'';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display=m0==='mix'?'none':'';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
   if(tab==='recipe'&&opt.rmode){rmode=opt.rmode;store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
@@ -3694,8 +3694,8 @@ const matchQ=(s,q)=>{if(!q)return true;q=normQ(q);return searchTokens(s).some(t=
 const SECCHIP={rain:'雨',water:'水辺',wind:'森・風',fire:'火'};
 const chipMatch=(s,c)=>c==='all'||c==='free'||(c==='fav'?favs.has(s.id):SECCHIP[c]?s.sec===SECCHIP[c]:s.c===c);
 function filterSounds(){return SOUNDS.filter(s=>!s.bgm&&chipMatch(s,chip)&&matchQ(s,query))}
-document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function setMode(m){const sl=$('#soundList');if(sl&&m!==mode){sl.classList.remove('fadein');void sl.offsetWidth;sl.classList.add('fadein')}mode=m;if(m==='fav')chip='fav';else if(chip==='fav')chip='all';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===chip)));document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setMode(m){const sl=$('#soundList');if(sl&&m!==mode){sl.classList.remove('fadein');void sl.offsetWidth;sl.classList.add('fadein')}mode=m;if(m==='fav')chip='fav';else if(chip==='fav')chip='all';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===chip)));document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   $('#chips').style.display=m!=='sound'?'none':'';$('#mchips').style.display=m==='music'?'':'none';{const qf=$('#qForm');if(qf)qf.style.display=m==='mix'?'none':''}$('#q').placeholder=m==='music'?'ピアノ、オルゴール、カフェを検索…':m==='story'?'物語、動物を検索…':'雨、焚き火、耳かきを検索…';
   $('#soundSub').hidden=true;renderSound()}
 let musicUse=store.get('musicUse')||'睡眠用';
