@@ -4810,7 +4810,8 @@ function openSheet(html,kind=null){sheetBack=null;$('#sheet').classList.remove('
 function closeSheet(){stopPreview();try{jgStop()}catch(_){}document.documentElement.classList.remove('sheet-open');$('#sheet').classList.remove('show');$('#scrim').classList.remove('show');sheetKind=null}
 function goBackOrClose(){const sh=$('#sheet');if(sheetBack){const f=sheetBack;stopPreview();sh.style.transition='none';sh.style.transform='';void sh.offsetHeight;f();requestAnimationFrame(()=>{sh.style.transition=''});return}closeSheet()}
 document.getElementById('scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-$('#scrim').onclick=()=>{if(sheetKind==='pick')goBackOrClose();else closeSheet()};
+let scrimDn=0;$('#scrim').addEventListener('pointerdown',()=>{scrimDn=Date.now()});
+$('#scrim').onclick=()=>{if(Date.now()-scrimDn>1500)return;/* 押し始めが暗い所でなければ閉じない（キーボードで画面がずれた時の誤タップ対策） */if(sheetKind==='pick')goBackOrClose();else closeSheet()};
 let toastT;function toast(m){if(!/まで|できません|ありません/.test(m))return;const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2000)}
 function renderActive(){const v=document.querySelector('.view.on').id.slice(2);renderTab(v)}
 
@@ -4836,6 +4837,7 @@ document.addEventListener('pointerdown',e=>{const f=document.activeElement;if(f&
  sh.addEventListener('touchstart',e=>{const t=e.touches[0];const onGrab=e.target.closest('.grab');fromTop=onGrab||sh.scrollTop<=0;if(!fromTop||e.target.closest('input[type=range]'))return;y0=t.clientY;dy=0},{passive:true});
  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&sh.scrollTop<=0){sh.classList.add('dragging');sh.style.transform=`translateY(${dy}px)`;e.preventDefault()}else if(dy<0){y0=null;sh.classList.remove('dragging');sh.style.transform=''}},{passive:false});
  const end=()=>{if(y0==null)return;y0=null;const d=dy;dy=0;
+  if(Date.now()-(window._focusAt||0)<1200){sh.classList.remove('dragging');sh.style.transform='';return}/* 入力欄をタップした直後は下スワイプで閉じない */
   if(d>90&&sheetBack){sh.classList.remove('dragging');sh.style.transition='transform .22s ease-in';sh.style.transform='translateY(105%)';setTimeout(()=>{sh.style.transition='none';goBackOrClose();sh.style.transform='translateY(105%)';requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition='transform .32s cubic-bezier(.2,.8,.2,1)';sh.style.transform='';setTimeout(()=>{sh.style.transition=''},340)}))},220);return}
   sh.classList.remove('dragging');sh.style.transform='';if(d>90){goBackOrClose()}};
  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
@@ -5685,12 +5687,14 @@ html.light .pl-t b{color:#2b2420}
   const isText=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/range|checkbox|radio|button|submit|time|date|datetime-local|month|week|color|file/.test(el.type)));
   /* 入力欄に触れたら、ページを動かさずにフォーカスする（iOSが勝手にスクロールしないように） */
   window.addEventListener('pointerdown',e=>{const t=e.target;
-    if(isText(t)){if(document.activeElement!==t){e.preventDefault();hold(t);t.focus({preventScroll:true});
+    if(isText(t)){if(document.activeElement!==t){e.preventDefault();window._focusTap={t,at:Date.now()};window._focusAt=Date.now();hold(t);t.focus({preventScroll:true});
       if(t.setSelectionRange&&t.value){const n=t.value.length;try{t.setSelectionRange(n,n)}catch(_){}}}return}
     const a=document.activeElement;
     /* キーボードが出ている間に、入力欄の外をタップ → キーボードを閉じるだけ（下にあるボタン等は反応させない） */
     if(isText(a)&&!t.closest('.kbbar,[data-kbpass],select')){e.preventDefault();e.stopImmediatePropagation();a.blur();window._kbSwallow=Date.now()}
   },true);
+  /* 入力欄をタップした直後は、キーボードが出て画面がずれるので、指を離した位置にある別の物（シートの外の暗い所・ボタン）を押したことにしない */
+  window.addEventListener('click',e=>{const f=window._focusTap;if(!f||Date.now()-f.at>900)return;if(e.target===f.t||(f.t.contains&&f.t.contains(e.target)))return;window._focusTap=null;e.preventDefault();e.stopImmediatePropagation()},true);
   ['click','pointerup','touchend','mousedown','mouseup'].forEach(ev=>window.addEventListener(ev,e=>{if(Date.now()-(window._kbSwallow||0)<450&&!e.target.closest('.kbbar')){if(ev==='click'){e.preventDefault()}e.stopImmediatePropagation()}},true));
   /* フォーカス直後に、iOSがずらしたスクロール位置を元に戻す */
   function hold(tg){const sh=$('#sheet'),inSh=!!(tg&&sh&&sh.contains(tg)),pos=[[document.scrollingElement,document.scrollingElement.scrollTop],inSh?null:[sh,sh?sh.scrollTop:0],[$('#zen'),$('#zen')?$('#zen').scrollTop:0]].filter(x=>x&&x[0]);
