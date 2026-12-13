@@ -5671,7 +5671,7 @@ html.light .pl-t b{color:#2b2420}
   const isText=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/range|checkbox|radio|button|submit|time|date|datetime-local|month|week|color|file/.test(el.type)));
   /* 入力欄に触れたら、ページを動かさずにフォーカスする（iOSが勝手にスクロールしないように） */
   window.addEventListener('pointerdown',e=>{const t=e.target;
-    if(isText(t)){if(document.activeElement!==t){e.preventDefault();hold();t.focus({preventScroll:true});
+    if(isText(t)){if(document.activeElement!==t){e.preventDefault();hold(t);t.focus({preventScroll:true});
       if(t.setSelectionRange&&t.value){const n=t.value.length;try{t.setSelectionRange(n,n)}catch(_){}}}return}
     const a=document.activeElement;
     /* キーボードが出ている間に、入力欄の外をタップ → キーボードを閉じるだけ（下にあるボタン等は反応させない） */
@@ -5679,7 +5679,7 @@ html.light .pl-t b{color:#2b2420}
   },true);
   ['click','pointerup','touchend','mousedown','mouseup'].forEach(ev=>window.addEventListener(ev,e=>{if(Date.now()-(window._kbSwallow||0)<450&&!e.target.closest('.kbbar')){if(ev==='click'){e.preventDefault()}e.stopImmediatePropagation()}},true));
   /* フォーカス直後に、iOSがずらしたスクロール位置を元に戻す */
-  function hold(){const sh=$('#sheet'),pos=[[document.scrollingElement,document.scrollingElement.scrollTop],[sh,sh?sh.scrollTop:0],[$('#zen'),$('#zen')?$('#zen').scrollTop:0]].filter(x=>x[0]);
+  function hold(tg){const sh=$('#sheet'),inSh=!!(tg&&sh&&sh.contains(tg)),pos=[[document.scrollingElement,document.scrollingElement.scrollTop],inSh?null:[sh,sh?sh.scrollTop:0],[$('#zen'),$('#zen')?$('#zen').scrollTop:0]].filter(x=>x&&x[0]);
     const t0=Date.now();const fix=()=>{pos.forEach(([el,y])=>{if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y});if(window.scrollY&&document.documentElement.classList.contains('sheet-open'))window.scrollTo(0,0);if(Date.now()-t0<700)requestAnimationFrame(fix)};requestAnimationFrame(fix)}
 })();
 </script>
@@ -7662,17 +7662,24 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     if(ih<H0*.85)return 0;                        /* 画面そのものが縮んでいる（キーボードの分だけアプリが縮む設定） */
     if(v&&v.height<ih*.9)return Math.max(0,ih-(v.offsetTop+v.height));
     return kbH||Math.round(ih*.42)};
+  let lastY=0,touchT=0,ownT=0;
   const fit=el=>{if(!el||document.activeElement!==el)return;const k=cover(),ih=window.innerHeight;
-    sh.style.bottom=k+'px';sh.style.maxHeight=Math.max(220,ih-k-28)+'px';
-    requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),sr=sh.getBoundingClientRect();
-      if(r.bottom>sr.bottom-14)sh.scrollTop+=r.bottom-(sr.bottom-14)+6;else if(r.top<sr.top+10)sh.scrollTop-=sr.top+10-r.top})};
+    const bt=k+'px',mh=Math.max(220,ih-k-28)+'px';if(sh.style.bottom!==bt)sh.style.bottom=bt;if(sh.style.maxHeight!==mh)sh.style.maxHeight=mh;
+    requestAnimationFrame(()=>{if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),sr=sh.getBoundingClientRect();ownT=Date.now();
+      if(r.bottom>sr.bottom-14)sh.scrollTop+=r.bottom-(sr.bottom-14)+6;else if(r.top<sr.top+10)sh.scrollTop-=sr.top+10-r.top;lastY=sh.scrollTop})};
+  /* 打っている最中に、指で動かしていないのにシートが勝手に巻き戻ったら元の位置へ戻す */
+  ['touchstart','touchmove','touchend','wheel'].forEach(ev=>sh.addEventListener(ev,()=>{touchT=Date.now()},{passive:true}));
+  sh.addEventListener('scroll',()=>{if(!cur)return;const now=Date.now(),y=sh.scrollTop;if(now-touchT<600||now-ownT<250){lastY=y;return}
+    if(Math.abs(y-lastY)>40){ownT=now;sh.scrollTop=lastY;fit(cur)}else lastY=y},{passive:true});
+  sh.addEventListener('input',e=>{if(cur&&e.target===cur){const y=lastY;requestAnimationFrame(()=>{if(cur&&Date.now()-touchT>600&&Math.abs(sh.scrollTop-y)>40){ownT=Date.now();sh.scrollTop=y}fit(cur)})}});
+  window.addEventListener('scroll',()=>{if(cur&&(window.scrollY||document.scrollingElement.scrollTop)){window.scrollTo(0,0)}},{passive:true});
   const isTxt=el=>el&&el.matches&&el.matches('input[type=text],input[type=search],input:not([type]),textarea');
-  sh.addEventListener('focusin',e=>{const el=e.target;if(!isTxt(el))return;cur=el;sh.classList.add('kbfit');[0,120,350,700].forEach(t=>setTimeout(()=>fit(el),t))});
+  sh.addEventListener('focusin',e=>{const el=e.target;if(!isTxt(el))return;cur=el;lastY=sh.scrollTop;ownT=Date.now();sh.classList.add('kbfit');[60,350,700].forEach(t=>setTimeout(()=>fit(el),t))});
   sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(isTxt(a)&&sh.contains(a))return;cur=null;sh.classList.remove('kbfit');sh.style.bottom='';sh.style.maxHeight=''},150));
   if(window.visualViewport){const u=()=>{if(cur)fit(cur)};visualViewport.addEventListener('resize',u);visualViewport.addEventListener('scroll',u)}
 })();
 </script>
-<style>.sheet.kbfit{transition:transform .3s,bottom .2s,max-height .2s;padding-bottom:16px!important}</style>
+<style>.sheet.kbfit{transition:transform .3s;padding-bottom:16px!important}</style>
 <style>
 /* チェック用：Pixabay由来の音（赤＝ほぼ確実、オレンジ＝たぶん） */
 .tile[data-sid="x_r_roof2"] .tag,.tile[data-sid="p4"] .tag,.tile[data-sid="p5"] .tag,.tile[data-sid="p7"] .tag,.tile[data-sid="p9"] .tag,.tile[data-sid="p13"] .tag,.tile[data-sid="s32"] .tag,.tile[data-sid="p3"] .tag,.tile[data-sid="p2"] .tag,.tile[data-sid="p17"] .tag,.tile[data-sid="s69"] .tag,.tile[data-sid="s76"] .tag,.tile[data-sid="s81"] .tag,.tile[data-sid="s82"] .tag,.tile[data-sid="s87"] .tag,.tile[data-sid="p16"] .tag,.tile[data-sid="s99"] .tag,.tile[data-sid="s148"] .tag,.tile[data-sid="x_r_win3"] .tag{background:rgba(220,60,60,.38)!important;border-color:rgba(255,110,110,.8)!important}
