@@ -5680,7 +5680,7 @@ html.light .pl-t b{color:#2b2420}
   ['click','pointerup','touchend','mousedown','mouseup'].forEach(ev=>window.addEventListener(ev,e=>{if(Date.now()-(window._kbSwallow||0)<450&&!e.target.closest('.kbbar')){if(ev==='click'){e.preventDefault()}e.stopImmediatePropagation()}},true));
   /* フォーカス直後に、iOSがずらしたスクロール位置を元に戻す */
   function hold(tg){const sh=$('#sheet'),inSh=!!(tg&&sh&&sh.contains(tg)),pos=[[document.scrollingElement,document.scrollingElement.scrollTop],inSh?null:[sh,sh?sh.scrollTop:0],[$('#zen'),$('#zen')?$('#zen').scrollTop:0]].filter(x=>x&&x[0]);
-    const t0=Date.now();const fix=()=>{pos.forEach(([el,y])=>{if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y});if(window.scrollY&&document.documentElement.classList.contains('sheet-open'))window.scrollTo(0,0);if(Date.now()-t0<700)requestAnimationFrame(fix)};requestAnimationFrame(fix)}
+    const t0=Date.now();const fix=()=>{pos.forEach(([el,y])=>{if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y});if(Date.now()-t0<700)requestAnimationFrame(fix)};requestAnimationFrame(fix)}
 })();
 </script>
 <style>/* ===== ととのえる v2 ===== */
@@ -7672,10 +7672,11 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   sh.addEventListener('scroll',()=>{if(!cur)return;const now=Date.now(),y=sh.scrollTop;if(now-touchT<600||now-ownT<250){lastY=y;return}
     if(Math.abs(y-lastY)>40){ownT=now;sh.scrollTop=lastY;fit(cur)}else lastY=y},{passive:true});
   sh.addEventListener('input',e=>{if(cur&&e.target===cur){const y=lastY;requestAnimationFrame(()=>{if(cur&&Date.now()-touchT>600&&Math.abs(sh.scrollTop-y)>40){ownT=Date.now();sh.scrollTop=y}fit(cur)})}});
-  window.addEventListener('scroll',()=>{if(cur&&(window.scrollY||document.scrollingElement.scrollTop)){window.scrollTo(0,0)}},{passive:true});
+  let docY=0;const SE=()=>document.scrollingElement||document.documentElement;
+  window.addEventListener('scroll',()=>{if(cur&&Math.abs(SE().scrollTop-docY)>1)SE().scrollTop=docY},{passive:true});
   const isTxt=el=>el&&el.matches&&el.matches('input[type=text],input[type=search],input:not([type]),textarea');
-  sh.addEventListener('focusin',e=>{const el=e.target;if(!isTxt(el))return;cur=el;lastY=sh.scrollTop;ownT=Date.now();sh.classList.add('kbfit');[60,350,700].forEach(t=>setTimeout(()=>fit(el),t))});
-  sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(isTxt(a)&&sh.contains(a))return;cur=null;sh.classList.remove('kbfit');sh.style.bottom='';sh.style.maxHeight=''},150));
+  sh.addEventListener('focusin',e=>{const el=e.target;if(!isTxt(el))return;if(!cur)docY=SE().scrollTop;cur=el;lastY=sh.scrollTop;ownT=Date.now();sh.classList.add('kbfit');[60,350,700].forEach(t=>setTimeout(()=>fit(el),t))});
+  sh.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(isTxt(a)&&sh.contains(a))return;cur=null;sh.classList.remove('kbfit');sh.style.bottom='';sh.style.maxHeight='';const y=docY;[0,120,400].forEach(d=>setTimeout(()=>{if(!cur&&Math.abs(SE().scrollTop-y)>1&&document.documentElement.classList.contains('sheet-open'))SE().scrollTop=y},d))},150));
   if(window.visualViewport){const u=()=>{if(cur)fit(cur)};visualViewport.addEventListener('resize',u);visualViewport.addEventListener('scroll',u)}
 })();
 </script>
