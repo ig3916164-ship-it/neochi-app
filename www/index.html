@@ -396,6 +396,7 @@ nav.tabs button.center svg{width:24px;height:24px}
 .step .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;margin-top:6px}
 .step .body{flex:1;min-width:0}
 .step .top{display:flex;align-items:center;gap:8px}
+.withrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.withrow .wchip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border-radius:10px;padding:3px 4px 3px 6px;font-size:12px;max-width:100%}.withrow .wchip em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.withrow .wchip button{width:24px;height:24px;border:0;background:none;color:var(--muted);font-size:14px}.withrow .wadd{border:1px dashed rgba(255,255,255,.22);background:none;color:var(--muted);border-radius:10px;padding:5px 10px;font-size:12px}.withrow .wpro{font-style:normal;font-size:9.5px;font-weight:700;margin-left:5px;padding:1px 5px;border-radius:6px;background:linear-gradient(135deg,#f3d58a,#c9a04f);color:#2a2008;vertical-align:1px}
 .step .top b{flex:1;font-size:13.5px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step .bottom{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .stepper{display:inline-flex;align-items:center;background:var(--bg-2);border-radius:10px}
@@ -3434,6 +3435,9 @@ function stopSound(sid,fade=1.2){
 
 /* ---------- recipe player ---------- */
 let rp=null; // {recipe, idx, timers[], fast, endAt, plan, t0}
+/* 同時に流す音（プレミアム）：step.with に重ねる音を最大2つ */
+const WITH_MAX=2;const withOf=s=>(s&&Array.isArray(s.with)?s.with:[]).filter(w=>w&&byId[w]&&w!==s.sid);
+const withTxt=s=>withOf(s).map(w=>' ＋ '+byId[w].n).join('');
 const manual=new Set(); // sounds the user turned on from the サウンド tab
 const isManualOn=sid=>manual.has(sid)&&active.has(sid);
 const stopIfFree=(sid,f)=>{if(!manual.has(sid))stopSound(sid,f)};
@@ -3472,6 +3476,7 @@ function playRecipe(r,fast=false){
     const fx=xt==='cut'?.08:Math.min(X,len/3);
     const fin=i===0?(hasBg?Math.min(fast?5:15,len/2):Math.min(3,len/3)):fx;
     rp.ev.push({i,sid:s.sid,ear:'C',vol:s.vol||1,rate:s.rate||1,start:t,len,fin,fx,stopAt:xt==='gap'?t+len-fx:t+len});
+    if(unl())withOf(s).forEach(w=>rp.ev.push({i,sid:w,ear:'C',vol:(s.vol||1)*.85,rate:s.rate||1,start:t,len,fin,fx,stopAt:xt==='gap'?t+len-fx:t+len}));
     t=xt==='overlap'?t+len-(last?0:fx*.6):xt==='gap'?t+len+(last?0:gap):t+len;
   });
   rp.total=t;
@@ -3668,7 +3673,7 @@ function renderCats(){const el=$('#homeCats');if(!el)return;el.innerHTML=['sound
     if(k==='scene'){go('scene');return}if(k==='kei'){keiSheet();return}if(k==='mix'){go('sound');setMode('mix');return}if(k==='mine'){go('recipe');setRMode('mine');return}
     go('sound');if(k==='music'||k==='story')setMode(k);else if(k==='fav'){setMode('sound');chip='fav';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='fav')));renderSound()}})}
 function placeResume(){const box=$('#tonight');if(!box)return;const o=$('#hRes');if(o)o.remove();box.classList.remove('hasres');return;
-  const r=lastMix.recipe,ids=(r?[r.base,...r.steps.map(s=>s.sid)]:lastMix.ids||[]).filter(i=>i&&byId[i]);if(!r&&!ids.length)return;
+  const r=lastMix.recipe,ids=(r?[r.base,...r.steps.flatMap(s=>[s.sid,...withOf(s)])]:lastMix.ids||[]).filter(i=>i&&byId[i]);if(!r&&!ids.length)return;
   const nm=r?r.name:(byId[ids[0]].n+(ids.length>1?`＋${ids.length-1}`:''));box.insertAdjacentHTML('beforeend',`<button class="hres" id="hRes" aria-label="前回の続きから再生"><i><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></i><span class="hr-t"><small>前回の続き</small><b>${nm}</b></span></button>`);box.classList.add('hasres');
   $('#hRes').onclick=e=>{e.stopPropagation();if(lastMix.recipe)playRecipe(lastMix.recipe);else{stopAll(true);lastMix.ids.forEach(i=>{if(!isLocked(byId[i]))startSound(i)});syncTiles();refresh()}}}
 /* けしきの下の境目：左は低く平ら、右へなめらかに上がるカーブ */
@@ -3927,7 +3932,7 @@ function recipeDetail(r,src,i){
   const mins=r.steps.reduce((a,s)=>a+s.min,0);
   const art=src==='o'&&OC_ART[i];const tuneBtn='';const tags=src==='o'?(OC_TAGS[r.name]||[]):[];
   openSheet(`${art?`<div class="rd-art"><img src="${art}" alt="">${tuneBtn}</div>`:''}<div class="${art?'rd-body':''}"><h2>${r.name}</h2>${src==='m'&&r.desc?`<p class="lead">${r.desc}</p>`:''}${src==='m'?recLog(r):''}<div class="rd-meta"><span class="pill fill">${r.steps.length}つの音</span><span class="pill fill">約${mins}分</span>${r.base?`<span class="pill line">環境音：${byId[r.base].n}</span>`:''}${r.bgm?`<span class="pill line">BGM：${MUSIC_JA[r.bgm]||byId[r.bgm].n}</span>`:''}</div>${tags.length?`<div class="rd-tags">${tags.map(t=>`<span>#${t}</span>`).join('')}</div>`:''}
-   <ol class="steps-compact">${r.steps.map((s,k)=>`<li>${litMini(byId[s.sid])}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}</b><span>${s.min}分</span></li>`).join('')}</ol>
+   <ol class="steps-compact">${r.steps.map((s,k)=>`<li>${litMini(byId[s.sid])}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}${withTxt(s)}</b><span>${s.min}分</span></li>`).join('')}</ol>
    <div class="sticky-acts"><button class="btn full" id="rPlay">${r.locked&&!unl(r)?'プレミアム開放':'再生する'}</button>
    ${src==='m'?'<button class="btn ghost full" id="rEdit" style="margin-top:8px">編集する</button>':'<button class="btn ghost full" id="rCopy" style="margin-top:8px">自分用にコピーして編集</button>'}
    ${src==='m'?'<button class="textlink" id="rDel" style="margin:10px auto 0;display:block">このレシピを削除する</button>':''}</div></div>`);
@@ -3980,9 +3985,10 @@ let edScroll=0,ksTab='base';
 function drawEditor(top){
   const r=draft;const KSB=baseKeep(r),KSM=bgmKeep(r);if(!KSB)ksTab='bgm';else if(!KSM)ksTab='base';const KSK=ksTab==='bgm'?'keepStopM':'keepStop';if(KSM&&!r.keepStopM)r.keepStopM={...(r.keepStop||{m:'dur',min:480})};if(r.base&&!r.baseEnd)r.baseEnd=afterOf(r)==='base'?'keep':'stop';
   const mins=r.steps.reduce((a,s)=>a+s.min,0),keepScroll=top===true?0:typeof top==='number'?top:$('#sheet').scrollTop,has=r.steps.length>0;
+  const withHTML=(s,k)=>{const w=withOf(s);return `<div class="withrow">${w.map((x,j)=>`<span class="wchip">${icoMini(byId[x],'sm')}<em>＋ ${byId[x].n}</em><button data-wrm="${k}:${j}" aria-label="重ねる音を外す">×</button></span>`).join('')}${w.length<WITH_MAX?`<button class="wadd" data-wadd="${k}">＋ 同時に流す音${unl()?'':'<i class="wpro">PRO</i>'}</button>`:''}</div>`};
   const stepHTML=(s,k)=>{const f=!!byId[s.sid].file,full=advOpen;const stp=`<div class="stepper"><button data-m="${k}" aria-label="短く">−</button><span>${s.min}分</span><button data-p="${k}" aria-label="長く">＋</button></div>`;
-    if(!full)return `<div class="step lite" data-k="${k}"><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}</b><div class="stepper solo"><span>${s.min}分</span></div><button class="x" data-rm="${k}" aria-label="外す">×</button></div></div></div>`;
-    return `<div class="step" data-k="${k}"><span class="grip" aria-label="つまんで並べかえ">⋮⋮</span><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}</b>${stp}<button class="x" data-rm="${k}" aria-label="外す">×</button></div></div></div>`};
+    if(!full)return `<div class="step lite" data-k="${k}"><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}</b><div class="stepper solo"><span>${s.min}分</span></div><button class="x" data-rm="${k}" aria-label="外す">×</button></div>${withHTML(s,k)}</div></div>`;
+    return `<div class="step" data-k="${k}"><span class="grip" aria-label="つまんで並べかえ">⋮⋮</span><span class="num">${k+1}</span><div class="body"><div class="top">${icoMini(byId[s.sid],'sm')}<b${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${byId[s.sid].n}</b>${stp}<button class="x" data-rm="${k}" aria-label="外す">×</button></div>${withHTML(s,k)}</div></div>`};
   const saveBtns=`<div class="saverow"><button class="btn ghost big" id="eSave" ${has?'':'disabled'}>保存</button><button class="btn big" id="eSavePlay" ${has?'':'disabled'}>保存して再生</button></div>`;
   const xt=XTN(r);
   const simple=`<h2>かんたん設定</h2>
@@ -4051,6 +4057,9 @@ function drawEditor(top){
   S.querySelectorAll('[data-nfw]').forEach(b=>b.onclick=()=>{const k=b.dataset.nfw,c={...NF_DEF,...r[KSK]},max=k==='start'?600:180;
     openWheelN({title:k==='start'?'下げはじめ':'下げる間隔',values:Array.from({length:max},(_,i)=>i+1),label:nfHM,cur:c[k],done:v=>{r[KSK]={...c,m:'fade',[k]:v,[k==='start'?'custom':'customE']:true};nfOpen=true;edFx='nf';drawEditor()}})});
   S.querySelectorAll('[data-kst]').forEach(b=>b.onclick=()=>{ksTab=b.dataset.kst;drawEditor()});
+  S.querySelectorAll('[data-wadd]').forEach(b=>b.onclick=()=>{const s=r.steps[+b.dataset.wadd];if(!unl()){paywall('2つ以上の音を同時に流せるのは、プレミアム版の機能です。');return}
+    pickSound(sid=>{if(!sid)return;if(sid===s.sid||withOf(s).includes(sid)){toast('同じ音はすでに入っています');return}s.with=[...withOf(s),sid].slice(0,WITH_MAX);drawEditor()},'同時に流す音')});
+  S.querySelectorAll('[data-wrm]').forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.wrm.split(':').map(Number);const s=r.steps[k];s.with=withOf(s).filter((_,x)=>x!==j);if(!s.with.length)delete s.with;drawEditor()});
   if($('#shuffle'))$('#shuffle').onclick=()=>{r.steps.sort(()=>Math.random()-.5);drawEditor();toast('順番を並べかえました')};
   if($('#addStep'))$('#addStep').onclick=()=>(r.steps.length>=(unl()?STEP_MAX_P:STEP_MAX))?(unl()?toast(`1つのレシピに入れられる音は${STEP_MAX_P}つまでです`):paywall(`無料版では、1つのレシピに音を${STEP_MAX}つまで入れられます。`)):pickChain(r.steps.length,sids=>{sids.forEach(sid=>r.steps.push({sid,min:2,ear:'C'}));drawEditor()});
   if($('#pickBgm'))$('#pickBgm').onclick=()=>pickMusic(mid=>{r.bgm=mid;if(mid&&!r.bgmEnd)r.bgmEnd='stop';drawEditor()});
@@ -4671,7 +4680,7 @@ function drawMix(keep){
   const ids=[...active.keys()].filter(i=>!(rp&&(byId[i].bgm||i===rp.base)));
   const tl=timerEnd?Math.max(0,Math.ceil((timerEnd-Date.now())/60000)):0;
   const body=`<div class="mixhead"><h2>${rp?rp.recipe.name:'現在のミックス'}</h2><div class="mxbtns"><button class="mixplay mxi" id="mixPlay" aria-label="${paused?'再生':'一時停止'}"><svg viewBox="0 0 24 24">${paused?ICON_PLAY:ICON_PAUSE}</svg></button><button class="mxi${timerEnd?' on':''}" id="mixTimer" aria-label="タイマー"><svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>${timerEnd?`<em>${tl}</em>`:''}</button>${rp?'':`<button class="mxi" id="mixShare" aria-label="このミックスを共有"><svg viewBox="0 0 24 24" class="ln"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button>`}</div></div>${rp?'':'<p class="lead">音ごとの音量を変えられます。</p>'}
-   ${rp?`<div class="rprog sheetprog" id="sheetProg">${progHTML()}</div><ol class="rsteps">${rp.recipe.steps.map((s,k)=>`<li class="${k<rp.idx?'done':k===rp.idx?'cur':''}" data-jump="${k}" role="button" tabindex="0"><span${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${k+1}. ${byId[s.sid].n}</span><span>${s.min}分</span></li>`).join('')}</ol><h3 class="row-h" style="margin:16px 0 4px">いま鳴っている音</h3>`:''}
+   ${rp?`<div class="rprog sheetprog" id="sheetProg">${progHTML()}</div><ol class="rsteps">${rp.recipe.steps.map((s,k)=>`<li class="${k<rp.idx?'done':k===rp.idx?'cur':''}" data-jump="${k}" role="button" tabindex="0"><span${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${k+1}. ${byId[s.sid].n}${unl()?withTxt(s):''}</span><span>${s.min}分</span></li>`).join('')}</ol><h3 class="row-h" style="margin:16px 0 4px">いま鳴っている音</h3>`:''}
    <div id="mixItems">${ids.map(sid=>{const a=active.get(sid);return `<div class="item">${litMini(byId[sid])}<div class="nm">${byId[sid].n}</div><input type="range" min="0" max="100" value="${Math.round((rp?a.vol:uiOf(sid,a))*100)}" data-v="${sid}" aria-label="${byId[sid].n}の音量"><button class="adjb" data-adj="${sid}" aria-label="${byId[sid].n}を調整"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="x" data-x="${sid}" aria-label="外す">×</button></div>`}).join('')||'<div class="empty">いま鳴っている音はありません。</div>'}</div>
    ${rp?`<h3 class="row-h" style="margin:18px 0 6px">バックサウンド <small>再生したまま変えられます</small></h3>
    <div class="bg2">${rp?`<div class="bgc"><div class="bgc-h"><span class="bgi">${BG_ICON}</span><b>環境音</b></div><button class="bgpick" id="liveBase"><span>${rp.base?byId[rp.base].n:'なし'}</span><i>›</i></button>${rp.base&&active.has(rp.base)?`<input type="range" min="0" max="100" value="${Math.round(active.get(rp.base).vol*100)}" data-v="${rp.base}" aria-label="環境音の音量"><button class="textlink" id="baseNo" style="margin:4px 0 0">環境音をなしにする</button>`:''}</div>`:''}
