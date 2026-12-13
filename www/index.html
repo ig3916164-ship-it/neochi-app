@@ -5694,6 +5694,8 @@ html.light .pl-t b{color:#2b2420}
     if(isText(a)&&!t.closest('.kbbar,[data-kbpass],select')){e.preventDefault();e.stopImmediatePropagation();a.blur();window._kbSwallow=Date.now()}
   },true);
   /* 入力欄をタップした直後は、キーボードが出て画面がずれるので、指を離した位置にある別の物（シートの外の暗い所・ボタン）を押したことにしない */
+  /* 入力欄に触れた指を離すとき：フォーカスは押した瞬間に済んでいるので、iOSの「離した位置へのタップ」を出さない（キーボードが出た直後に引っ込むのを防ぐ） */
+  window.addEventListener('touchend',e=>{const f=window._focusTap;if(!f||Date.now()-f.at>1500)return;if(e.target===f.t||(f.t.contains&&f.t.contains(e.target))){if(e.cancelable)e.preventDefault();if(document.activeElement!==f.t){try{f.t.focus({preventScroll:true})}catch(_){}}}},{capture:true,passive:false});
   window.addEventListener('click',e=>{const f=window._focusTap;if(!f||Date.now()-f.at>900)return;if(e.target===f.t||(f.t.contains&&f.t.contains(e.target)))return;window._focusTap=null;e.preventDefault();e.stopImmediatePropagation()},true);
   ['click','pointerup','touchend','mousedown','mouseup'].forEach(ev=>window.addEventListener(ev,e=>{if(Date.now()-(window._kbSwallow||0)<450&&!e.target.closest('.kbbar')){if(ev==='click'){e.preventDefault()}e.stopImmediatePropagation()}},true));
   /* フォーカス直後に、iOSがずらしたスクロール位置を元に戻す */
