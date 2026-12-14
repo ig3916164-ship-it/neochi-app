@@ -3402,7 +3402,9 @@ function fadeOut(p,sec){const now=ctx.currentTime;const f=p.value;try{p.cancelSc
 
 /* ===== 音の調整（チェック用）：距離・ノイズ・音量。音ごとに保存して、鳴らすたびに反映 ===== */
 let ADJ=store.get('adj',{});const ADJ_DEF={d:'near',saa:0,goo:0,boon:0,kiin:0,g:0};
-const adjOf=sid=>{const b=byId[sid];return Object.assign({},ADJ_DEF,b&&b.bgm?{d:'std'}:{},b&&b.d?{d:b.d}:{},ADJ[sid]||{})};
+/* ミュージックは音量+10dBを新しい標準にした（12/14）。前に上げていた分はそのぶん差し引く */
+try{if(!store.get('bgm10',false)){Object.keys(ADJ).forEach(k=>{if(/^m([1-9]|1[0-9]|2[0-2])$/.test(k)&&ADJ[k]&&typeof ADJ[k].g==='number'){ADJ[k].g=Math.max(-10,ADJ[k].g-10)}});store.set('adj',ADJ);store.set('bgm10',true)}}catch(_){}
+const adjOf=sid=>{const b=byId[sid];const o=Object.assign({},ADJ_DEF,b&&b.bgm?{d:'std'}:{},b&&b.d?{d:b.d}:{},ADJ[sid]||{});if(b&&b.bgm)o.d='std';return o};
 function mkAdj(){const c=ctx,F=t=>{const f=c.createBiquadFilter();f.type=t;return f};
   const hp=F('highpass');hp.frequency.value=10;hp.Q.value=.707;
   const hum=[50,60,100,120,150,180].map(f=>{const q=F('peaking');q.frequency.value=f;q.Q.value=14;q.gain.value=0;return q});
@@ -3437,11 +3439,11 @@ function adjSheet(sid){const s=byId[sid],a=adjOf(sid),X=ADJ[sid]||{};if(a.d==='f
   const fine=(k,n,d,def)=>{const v=a[k]==null?def:a[k];return `<label class="adjz"><span><b>${n}</b><small>${d}</small></span><input type="range" min="0" max="10" value="${v}" data-z="${k}"><em>${v}</em></label>`};
   const seg=(id,key,val)=>`<div class="segb" id="${id}">${[['on','◎ つける'],['off','× つけない']].map(([k,n])=>`<button data-k="${key}" data-j="${k}" aria-pressed="${val===k}">${n}</button>`).join('')}</div>`;
   openSheet(`<button class="backlink" id="adjBack">${BL3}もどる</button><div class="adjhd">${litMini(s)}<div><h2>${s.n}</h2><p class="lead" style="margin:2px 0 0">音の調整（チェック用）</p></div></div><div class="wfsec" id="adjWfSec"></div>
-   <h3 class="row-h" style="margin:18px 0 8px">距離</h3><div class="segb" id="adjD">${[['near','耳元'],['std','標準'],['brain','脳内']].map(([k,n])=>`<button data-d="${k}" aria-pressed="${a.d===k}">${n}</button>`).join('')}</div>
+   <div ${s.bgm?'hidden':''}><h3 class="row-h" style="margin:18px 0 8px">距離</h3><div class="segb" id="adjD">${[['near','耳元'],['std','標準'],['brain','脳内']].map(([k,n])=>`<button data-d="${k}" aria-pressed="${a.d===k}">${n}</button>`).join('')}</div>
    <div id="adjFineN" ${a.d==='near'?'':'hidden'}><h3 class="row-h" style="margin:14px 0 4px">耳元の調整</h3>${fine('nq','近さ','耳のすぐそばに寄せる強さ',5)}${fine('nb','ふくらみ','低い音の厚み',5)}</div>
    <div id="adjFineB" ${a.d==='brain'?'':'hidden'}><h3 class="row-h" style="margin:14px 0 4px">脳内の調整</h3>${fine('bq','深さ','頭のまんなかに寄せる強さ',5)}${fine('bm','こもり','高い音をやわらげる',5)}</div>
    <h3 class="row-h" style="margin:18px 0 8px">耳元をつける？ <small>あとで判定</small></h3>${seg('adjJ','j',X.j||'')}
-   <h3 class="row-h" style="margin:14px 0 8px">脳内をつける？ <small>あとで判定</small></h3>${seg('adjJB','jb',X.jb||'')}
+   <h3 class="row-h" style="margin:14px 0 8px">脳内をつける？ <small>あとで判定</small></h3>${seg('adjJB','jb',X.jb||'')}</div>
    <h3 class="row-h" style="margin:18px 0 4px">ノイズを抑える</h3>${Z.map(([k,n,d])=>`<label class="adjz"><span><b>${n}</b><small>${d}</small></span><input type="range" min="0" max="20" value="${a[k]}" data-z="${k}"><em>${a[k]}</em></label>`).join('')}
    <h3 class="row-h" style="margin:18px 0 4px">音量</h3><div class="adjvol"><button id="adjVm" aria-label="音量を下げる">−</button><b id="adjVv">${a.g>0?'+':''}${a.g}</b><button id="adjVp" aria-label="音量を上げる">＋</button></div><label class="adjz"><span><b>大きさ</b><small>-10〜+15dB</small></span><input type="range" min="-10" max="15" value="${a.g}" data-z="g" id="adjVr"><em>${a.g>0?'+':''}${a.g}</em></label>
    <h3 class="row-h" style="margin:18px 0 8px">最終判定 <small>この音をアプリに残す？</small></h3><div class="segb" id="adjV">${[['ok','合格'],['ng','不合格（ボツ）']].map(([k,n])=>`<button data-k="v" data-j="${k}" class="${k==='ng'?'ng':''}" aria-pressed="${X.v===k}">${n}</button>`).join('')}</div>
@@ -7609,6 +7611,8 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     f.classList.toggle('mixc',mixOn);document.body.classList.toggle('rfab-on',(mixOn||recOn)&&!document.body.classList.contains('scene-mode')&&!document.body.classList.contains('zen-mode'))}
   window.fabSync=fabSync;
   {const a=setMode;setMode=function(){const r=a.apply(this,arguments);fabSync();return r};const b=setRMode;setRMode=function(){const r=b.apply(this,arguments);fabSync();return r}}
+  /* サウンド／ミュージック／マイミックス：スクロール位置をそれぞれ別に覚える（片方をスクロールしても、もう片方は動かない） */
+  {const SP={};const sc=()=>{const v=$('#v-sound');return v&&/(auto|scroll)/.test(getComputedStyle(v).overflowY)?v:(document.scrollingElement||document.documentElement)};const c=setMode;setMode=function(m){const prev=mode,el=sc();if(prev!==m)SP[prev]=el.scrollTop;const r=c.apply(this,arguments);if(prev!==m){const t=SP[m]||0;const put=()=>{const e=sc();e.scrollTop=Math.min(t,e.scrollHeight)};put();requestAnimationFrame(put);setTimeout(put,120)}return r}}
   document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.dataset.rmode));
   setInterval(fabSync,500);fabSync();
