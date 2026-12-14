@@ -14,8 +14,10 @@ document.write('<style>html,body{margin:0;height:100%;background:radial-gradient
 .nwr button[data-v=ok][aria-pressed=true]{background:#6fdc9a!important;color:#10261a!important;border-color:#6fdc9a!important}.nwr button[data-v=ng][aria-pressed=true]{background:#ff8a8a!important;color:#2a0d0d!important;border-color:#ff8a8a!important}.nwr button.jgp.on{background:#ffa24d;color:#1b1206}
 .dtag{display:inline-block;font-size:10px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:rgba(255,255,255,.12);color:#c9cfe2}.dtag.ok{background:#6fdc9a;color:#0f3d26}.dtag.ng{background:#ff7b86;color:#3a0d12}#odD button[data-d=ok][aria-pressed=true]{background:#6fdc9a!important;color:#0f3d26!important}#odD button[data-d=ng][aria-pressed=true]{background:#ff7b86!important;color:#3a0d12!important}
 .pvb{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--mint) 55%,transparent);background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint);font-size:12px;margin-left:4px;display:inline-flex;align-items:center;justify-content:center;padding:0}.pvb::before{content:'▶';margin-left:2px}.pvb.pvon{background:var(--mint);color:#1b1a14}.pvb.pvon::before{content:'■';margin-left:0}
-html.paper body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.55;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.18),transparent 60%),radial-gradient(90% 70% at 85% 80%,rgba(0,0,0,.06),transparent 65%)}
-html.paper.light body::before{opacity:.75}
+html.paper body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--tex) center top/512px 512px repeat}
+html.paper .tile .tag,html.paper.light .tile .tag{background:color-mix(in srgb,#fff 40%,transparent)!important;border:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important}
+html.paper .modes button[aria-pressed=true],html.paper .chip[aria-pressed=true],html.paper .seg button[aria-pressed=true]{background-image:var(--tex)!important;background-size:256px!important;background-blend-mode:multiply!important}
+html.paper .sticky,html.paper .rmodes{background:linear-gradient(color-mix(in srgb,var(--g1) 72%,transparent) calc(100% - 18px),transparent)!important}
 </style>
 <link rel="preload" href="fonts/zenmaru-700.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <style>
@@ -4870,10 +4872,10 @@ new MutationObserver(()=>document.querySelectorAll('input[type=range]').forEach(
 const THEMES=[
  {id:'mountain',n:'オリジナル',free:1,g:['#14182a','#191e30','#1e2537','#252c40'],a:'#e2d28a'},
  {id:'light',n:'ライト',free:1,light:1,g:['#eef0f4','#e6e9ef','#dde1e9','#d3d8e2'],a:'#4f6fb0',t:'#232838'},
- {id:'washi',n:'和紙とみどり',free:1,light:1,paper:1,g:['#eee8dc','#e8e1d3','#e1d9c9','#d9d0be'],a:'#3f6b63',t:'#2b3835'},
- {id:'kinari',n:'きなりとキャラメル',free:1,light:1,paper:1,g:['#efe9de','#e9e2d5','#e2dacb','#dbd1bf'],a:'#b9844a',t:'#3a2f24'},
- {id:'craft',n:'クラフトモノトーン',free:1,light:1,paper:1,g:['#f1f0ed','#ebeae6','#e4e3df','#dcdbd6'],a:'#7f8b96',t:'#47484c'},
- {id:'moss',n:'みどりの夜',free:1,paper:1,st:1,g:['#2c4a45','#33524c','#3a5a54','#41625c'],a:'#e2c88e',t:'#f1ece0'},
+ {id:'washi',n:'ベージュ×みどり',free:1,light:1,paper:'beige',g:['#e7dfd0','#e5dccd','#e2d9c9','#dfd5c4'],a:'#4f6f69',t:'#2f3a37'},
+ {id:'kinari',n:'ベージュ×オレンジ',free:1,light:1,paper:'beige',g:['#e7dfd0','#e5dccd','#e2d9c9','#dfd5c4'],a:'#c58d57',t:'#3a2f24'},
+ {id:'craft',n:'クラフトモノトーン',free:1,light:1,paper:'grey',g:['#ecebe7','#eae9e5','#e7e6e2','#e4e3df'],a:'#7f8b96',t:'#47484c'},
+ {id:'moss',n:'みどりの夜',free:1,paper:'green',st:1,g:['#3e5c56','#3c5a54','#3a5852','#385650'],a:'#e2c88e',t:'#f1ece0'},
  {id:'deepsea',n:'ダーク',free:1,g:['#0d0d0e','#131314','#19191b','#202022'],a:'#cfd3da',t:'#ecebe8'},
  {id:'starry',n:'星空',g:['#05070f','#090d1a','#0e1325','#141a31'],a:'#dfe6f5',st:1},
  {id:'sunny',n:'夜明け前',g:['#16182e','#1d1f3a','#252746','#2e3053'],a:'#a9c7f0'},
@@ -4896,10 +4898,10 @@ function duoColors(t){const a=_hx(t.a),base=_hx(t.g[3]),r=document.documentEleme
   set('breath',a);set('focus',_hue(a,-32))}
 function applyTheme(id){const t=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement.style;
   ['--g1','--g2','--g3','--g4'].forEach((k,i)=>r.setProperty(k,t.g[i]));r.setProperty('--mint',t.a);r.setProperty('--glowA',`color-mix(in srgb,${t.a} 9%,transparent)`);r.setProperty('--glowB',`color-mix(in srgb,${t.a} 5%,transparent)`);r.setProperty('--text',t.t||'#f2f1f4');
-  document.documentElement.classList.toggle('stars',!!t.st);document.documentElement.classList.toggle('paper',!!t.paper);document.documentElement.classList.toggle('light',!!t.light);if(window._themeSwitching){if(t.light)store.set('fx',false);else if(!store.get('fxUserOff',false))store.set('fx',true)}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.g[0]}
+  document.documentElement.classList.toggle('stars',!!t.st);document.documentElement.classList.toggle('paper',!!t.paper);if(t.paper)r.setProperty('--tex',`url(tex/${t.paper}.jpg)`);document.documentElement.classList.toggle('light',!!t.light);if(window._themeSwitching){if(t.light)store.set('fx',false);else if(!store.get('fxUserOff',false))store.set('fx',true)}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.g[0]}
 let themeId=store.get('theme','mountain');if(!(THEMES.find(x=>x.id===themeId)||{}).free&&!unl())themeId='mountain';applyTheme(themeId);
 function syncThemeSw(){}
-function themeGrid(){return `<h2 class="sec">テーマ</h2><div class="themes">${THEMES.map(t=>`<button class="thm" data-th="${t.id}" aria-pressed="${t.id===themeId}"><span class="pv" style="background:linear-gradient(180deg,${t.g[0]},${t.g[1]} 45%,${t.g[2]} 75%,${t.g[3]})"><i style="background:${t.a}"></i><b style="background:${t.a};opacity:.85"></b>${t.free?'<span class="free">無料</span>':premium?'':`<span class="lk">${ICON_LOCK}</span>`}</span>${t.n}</button>`).join('')}</div>`}
+function themeGrid(){return `<h2 class="sec">テーマ</h2><div class="themes">${THEMES.map(t=>`<button class="thm" data-th="${t.id}" aria-pressed="${t.id===themeId}"><span class="pv" style="background:${t.paper?`url(tex/${t.paper}.jpg) center/160px,`:''}linear-gradient(180deg,${t.g[0]},${t.g[1]} 45%,${t.g[2]} 75%,${t.g[3]})"><i style="background:${t.a}"></i><b style="background:${t.a};opacity:.85"></b>${t.free?'<span class="free">無料</span>':premium?'':`<span class="lk">${ICON_LOCK}</span>`}</span>${t.n}</button>`).join('')}</div>`}
 function openThemes(){openSheet(themeGrid().replace('<h2 class="sec">テーマ</h2>','<h2>テーマ</h2><p class="lead">夜に使いやすい、落ち着いた色だけを集めました</p>'),'theme');bindThemes()}
 function bindThemes(){document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const t=THEMES.find(x=>x.id===b.dataset.th);if(!t.free&&!unl()){paywall('このテーマはプレミアムで使えます。');return}themeId=t.id;store.set('theme',t.id);window._themeSwitching=1;applyTheme(t.id);syncThemeSw();window._themeSwitching=0;if(t.light)toast('ライトでは背景の光の粒をオフにしました（設定で戻せます）');document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const tr=$('#themeRow');if(tr)tr.querySelector('small').textContent=t.n;if(sheetKind==='theme')setTimeout(closeSheet,180)})}
 /* 何分かを選ぶホイール（くるくる回して選ぶ） */
