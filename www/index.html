@@ -107,7 +107,18 @@ h3.row-h small{font:400 12px var(--font-body);color:var(--muted)}
 .tile.rdl .tag::after{content:'';position:absolute;right:-3px;top:-3px;width:17px;height:17px;border-radius:50%;background:#26304d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cfe0ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v11M7 11l5 5 5-5M6 20h12'/%3E%3C/svg%3E") center/11px no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .tile.rdl .dot{opacity:.75}
 .pkrow small b{color:var(--text);font-weight:600}.pkbtns{display:flex;gap:6px;flex:none}.pkbtn{font:inherit;font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text) 22%,transparent);background:transparent;color:var(--text)}.pkbtn.go{background:#3d5bd9;border-color:#3d5bd9;color:#fff}.pkbtn:disabled{opacity:.45}
-.rpct{position:absolute;inset:-3px;border-radius:inherit;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:conic-gradient(rgba(140,180,255,.55) calc(var(--p,0)*1%),rgba(0,0,0,.35) 0);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
+/* ダウンロード中：数字は出さず、タイルの中に光がゆっくり満ちていく（水位のように下から） */
+.rring{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.rring .lv{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,6)*1%);background:linear-gradient(to top,color-mix(in srgb,var(--aurora) 42%,transparent),color-mix(in srgb,var(--aurora) 18%,transparent));transition:height .8s cubic-bezier(.3,.7,.2,1)}
+.rring .lv::before{content:'';position:absolute;left:0;top:-7px;width:200%;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5V8H0Z' fill='%238fb8ff' fill-opacity='.42'/%3E%3C/svg%3E") repeat-x 0 0/50% 100%;animation:rfWave 2.6s linear infinite}
+@keyframes rfWave{to{transform:translateX(-50%)}}
+.tile.rdling .tag .dot{position:relative;z-index:1;animation:rdBreath 2.2s ease-in-out infinite}
+@keyframes rdBreath{0%,100%{opacity:.5}50%{opacity:.85}}
+.rring.fin .lv{height:100%}
+.rring.fin{animation:rdFin .9s ease-out .35s forwards}
+@keyframes rdFin{to{opacity:0}}
+.tile.rdone .tag .dot{position:relative;z-index:1;animation:rdPop .8s ease-out .2s both}
+@keyframes rdPop{0%{transform:scale(1)}45%{transform:scale(1.08);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--aurora) 70%,transparent))}100%{transform:scale(1)}}
 .badge.fav svg{width:10px;height:10px;fill:var(--pink);stroke:var(--pink)}
 .label{min-height:2.7em;text-align:center;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile:focus-visible .tag{outline:2px solid var(--amber);outline-offset:3px}
@@ -1679,16 +1690,20 @@ html.light #homeCats button{background:#f3efe8!important}
     <button class="row rowbtn" id="newJudgeRow"><span>今回の新しい音を判定 <b style="color:#ffa24d">NEW</b><br><small>このテスト版で入った・直した音だけ。合格／不合格をつけて送る</small></span><i class="chev">›</i></button>
     <button class="row rowbtn" id="offRow"><span>公式レシピをつくる（仮）<br><small>公開中・準備中・提案のレシピを直して、まとめて送る</small></span><i class="chev">›</i></button>
     <button class="row rowbtn" id="judgeRow" hidden><span>耳元の距離をまとめて判定<br><small>全部の音を聴いて ◎／× をつけ、まとめて送る</small></span><i class="chev">›</i></button>
+    <div class="row"><span>広告のテスト<br><small>「広告を見て開放」を押したときの動き</small></span><span class="adseg" id="adSeg"><button data-am="test">テスト広告</button><button data-am="none">届かない</button></span></div>
+    <button class="row rowbtn" id="guideRow"><span>はじめての案内をもう一度見る<br><small>ダウンロードの案内とレシピの使い方</small></span><i class="chev">›</i></button>
     <button class="row rowbtn" id="dlogRow"><span>動作ログを送る<br><small>音が鳴らないなど、おかしいときに押して送ってください</small></span><i class="chev">›</i></button>
   </div>
   <h3 class="row-h">そのほか</h3>
   <div class="set">
     <button class="row rowbtn" id="reviewRow"><span>このアプリをレビューする<br><small>App Storeで感想を書く</small></span><i class="chev">›</i></button>
     <button class="row rowbtn" id="feedbackRow"><span>ご意見・ご要望を送る<br><small>メールで開発者に届きます</small></span><i class="chev">›</i></button>
+    <button class="row rowbtn" data-legal="terms"><span>利用規約</span><i class="chev">›</i></button>
+    <button class="row rowbtn" data-legal="privacy"><span>プライバシーポリシー</span><i class="chev">›</i></button>
     <button class="row rowbtn" id="creditRow"><span>クレジット・ライセンス<br><small>使わせていただいている音素材</small></span><i class="chev">›</i></button>
     <div class="row"><span>バージョン</span><small>1.0 試作</small></div>
   </div>
-  <p class="note">試作版のため、購入ボタンを押しても実際の支払いは発生しません。</p>
+  <p class="note">テスト版のため、購入ボタンを押しても実際の支払いは発生しません。広告はGoogleのテスト用広告です。</p>
 </div></section>
 
 <!-- mix bar -->
@@ -3366,11 +3381,88 @@ function rFetch(p){const k=rKey(p);if(RDL[k])return RDL[k].p;const o={pct:0};
 function rUrl(p){const k=rKey(p);if(RURL[k])return Promise.resolve(RURL[k]);
   return rIdb('readonly',s=>s.get(k)).catch(()=>null).then(b=>b||rFetch(p)).then(b=>{const u=URL.createObjectURL(b);RURL[k]=u;return u})}
 function rDel(p){const k=rKey(p);if(RURL[k]){try{URL.revokeObjectURL(RURL[k])}catch(_){}delete RURL[k]}RHAS.delete(k);delete PKU['r:'+p];return rIdb('readwrite',s=>s.delete(k)).catch(()=>{})}
-/* タイルに「未ダウンロード」「ダウンロード中○%」を出す */
+/* タイルに「未ダウンロード」「ダウンロード中」を出す（数字は出さず、ふちの光の線で進み具合） */
+const RRING='<i class="lv"></i>';
 function rSync(){try{document.querySelectorAll('.tile[data-sid],.tile[data-ss]').forEach(b=>{const s=byId[b.dataset.sid||b.dataset.ss];if(!s||!s.file||!s.file.startsWith('r:'))return;const k=rKey(s.file.slice(2)),dl=RDL[k],has=RHAS.has(k);
-    b.classList.toggle('rdl',rReady&&!has&&!dl);b.classList.toggle('rdling',!!dl);const tag=b.querySelector('.tag');if(!tag)return;let e=tag.querySelector('.rpct');
-    if(dl){if(!e){e=document.createElement('span');e.className='rpct';tag.appendChild(e)}e.style.setProperty('--p',Math.round((dl.pct||0)*100));e.textContent=Math.round((dl.pct||0)*100)+'%'}else if(e)e.remove()});
+    b.classList.toggle('rdl',rReady&&!has&&!dl);b.classList.toggle('rdling',!!dl);const tag=b.querySelector('.tag');if(!tag)return;let e=tag.querySelector('.rring');
+    if(dl){if(!e){e=document.createElement('span');e.className='rring';e.innerHTML=RRING;tag.appendChild(e);void e.offsetWidth}e.classList.remove('fin');e.style.setProperty('--p',Math.max(6,Math.round((dl.pct||0)*100)))}
+    else if(e&&!e.dataset.out){if(has){e.dataset.out='1';e.classList.add('fin');b.classList.add('rdone');setTimeout(()=>{e.remove();b.classList.remove('rdone')},1400)}else e.remove()}});
     if(typeof renderPacks==='function')renderPacks()}catch(_){}}
+
+/* ===== はじめての案内（各1回だけ。チェック用からもう一度見られる） ===== */
+const GD_IC='<svg class="ic" viewBox="0 0 24 24"><path d="M4 12h1.5M8 8v8M11.5 5v14M15 9v6M18.5 11v2"/></svg>';
+const GD_DN='<span class="bd"><svg viewBox="0 0 24 24"><path d="M12 5v11M7 11l5 5 5-5M6 20h12"/></svg></span>';
+const GUIDES={
+ dl:[{art:`<div class="gda-row"><span class="gsq">${GD_IC}${GD_DN}</span><em>→</em><span class="gsq ing">${GD_IC}<span class="rring">${RRING}</span></span><em>→</em><span class="gsq ok">${GD_IC}</span></div>`,
+   k:'はじめに',t:'一部の音は、初めて鳴らすときにダウンロードします',d:'ささやきや耳かきなど、右上に小さな矢印がある音は、高音質のまま届けるため最初の1回だけダウンロードします。流れるまで少し待ってください。2回目からはすぐに、ネットがなくても鳴ります。'}],
+ recipe:[{art:'<div class="gda-seq"><b>ブラッシング</b><i></i><b>シャンプー</b><i></i><b>寝息</b></div>',k:'レシピの使い方 1/3',t:'音が、順番に流れていきます',d:'ひとつの音を数分ずつ流して、自然につぎの音へ。最後は小さな音だけが、朝までそっと残ります。'},
+  {art:'<div class="gda-card"><span><small>公式レシピ</small><strong>ヘッドスパで寝落ち</strong></span><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div>',k:'レシピの使い方 2/3',t:'公式レシピは、タップで中身を見る',d:'カードをタップすると、流れる音と長さがわかります。「再生する」で始まり、下のバーからいつでも止められます。'},
+  {art:'<div class="gda-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>',k:'レシピの使い方 3/3',t:'マイレシピは、右下の＋から',d:'好きな音をえらんで、長さを決めるだけ。自分だけの寝落ちコースがつくれます。',ok:'はじめる'}]};
+function showIntro(steps){if(document.querySelector('.gd'))return;let i=0;const o=document.createElement('div');o.className='gd';document.body.appendChild(o);
+  const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),380)};
+  const draw=sw=>{const x=steps[i],last=i===steps.length-1;o.innerHTML=`<div class="gd-card${sw?' sw':''}" role="dialog" aria-modal="true"><div class="gd-art">${x.art||''}</div><small class="gd-k">${x.k||''}</small><h3>${x.t}</h3><p>${x.d}</p>${steps.length>1?`<div class="gd-dots">${steps.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}<button class="btn full gd-next">${last?(x.ok||'わかりました'):'つぎへ'}</button>${!last?'<button class="gd-skip">とじる</button>':''}</div>`;
+    o.querySelector('.gd-next').onclick=()=>{if(!last){i++;draw(true)}else close()};const k=o.querySelector('.gd-skip');if(k)k.onclick=close};
+  o.onclick=e=>{if(e.target===o)close()};draw();requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')))}
+function guideOnce(k){if(store.get('gd_'+k,false)||!GUIDES[k])return;store.set("gd_"+k,true);showIntro(GUIDES[k])}
+function guideFor(tab){if(document.documentElement.classList.contains('sheet-open'))return;if(tab==='sound'&&mode==='sound')guideOnce('dl');else if(tab==='recipe')guideOnce('recipe')}
+
+/* ===== 広告で今日だけ開放：Google AdMob（このテスト版はGoogleのテスト広告）。
+   広告が届かないとき（審査前・電波が悪い・在庫切れ）は、待たせずにそのまま開放する ===== */
+const AD_UNIT_TEST='ca-app-pub-3940256099942544/1712485313';
+const adMode=()=>store.get('adMode','test');/* test=テスト広告を流す / none=広告が届かない場合を試す */
+function admPlugin(){const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;try{return (C.Plugins&&C.Plugins.AdMob)||(C.registerPlugin&&C.registerPlugin('AdMob'))||null}catch(_){return null}}
+let admInitP=null;
+function admInit(A){if(!admInitP)admInitP=A.initialize({initializeForTesting:true}).catch(e=>{admInitP=null;throw e});return admInitP}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runRewardAd(){const A=admPlugin();if(!A||adMode()==='none'){await sleep(1400);return 'nofill'}
+  try{await tmo(admInit(A),6000);await tmo(A.prepareRewardVideoAd({adId:AD_UNIT_TEST,isTesting:true}),10000)}catch(e){dlog('ad load NG '+(e&&e.message));return 'nofill'}
+  return new Promise(res=>{let got=false,done=false,hs=[];const fin=v=>{if(done)return;done=true;hs.forEach(h=>{try{h.remove()}catch(_){}});res(v)};
+    Promise.all([A.addListener('onRewardedVideoAdReward',()=>{got=true}),A.addListener('onRewardedVideoAdDismissed',()=>setTimeout(()=>fin(got?'reward':'closed'),300)),A.addListener('onRewardedVideoAdFailedToShow',()=>fin('nofill'))])
+     .then(x=>{hs=x;return A.showRewardVideoAd()}).then(()=>{got=true}).catch(e=>{dlog('ad show NG '+(e&&e.message));fin('nofill')})})}
+const AD_OK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+async function watchAd(item){if(adUsed()>=AD_MAX){toast(`広告での開放は1日${AD_MAX}つまでです`);return}
+  const what=item.ids?'このシーン':item.steps?'このレシピ':'この音';
+  openSheet(`<div class="adwatch"><div class="adspin"></div><b class="adw-t">広告を準備しています</b><p class="sub">見終わると、${what}が今日だけ開放されます</p></div>`);
+  const r=await runRewardAd();const after=()=>{renderActive();if($('#orbName'))placeOrbit()};
+  if(r==='reward'){adAdd(item);closeSheet();after();toast(`${what}を今日だけ開放しました（夜中の0時まで）`)}
+  else if(r==='nofill'){adAdd(item);after();openSheet(`<div class="adwatch"><div class="adok">${AD_OK}</div><b class="adw-t">今回は広告なしで開放しました</b><p class="sub">広告を用意できなかったため、${what}をそのまま開放しました。<br>夜中の0時まで聴けます。</p><button class="btn full" id="adOkBtn" style="margin-top:14px">聴いてみる</button><p class="adleft">広告での開放は1日${AD_MAX}つまで（今日はあと${Math.max(0,AD_MAX-adUsed())}つ）</p></div>`);$('#adOkBtn').onclick=closeSheet}
+  else{closeSheet();toast('広告を最後まで見ると開放されます。もう一度おためしください（今日はあと'+Math.max(0,AD_MAX-adUsed())+'つまで）')}}
+
+/* ===== プライバシーポリシー・利用規約 ===== */
+const LEGAL_NAME='Yudi Ouchi',LEGAL_MAIL='ouchi.apps@gmail.com';
+const LEGAL={privacy:`<h2>プライバシーポリシー</h2><p>${LEGAL_NAME}（以下「運営者」）は、iPhoneアプリ「ねおちレシピ」（以下「本アプリ」）での利用者の情報の扱いを、以下のとおり定めます。本アプリは会員登録がなく、名前・メールアドレス・電話番号などを入力する機能はありません。</p>
+<h3>1. 本アプリが扱う情報</h3><table><tr><th>情報</th><th>保存される場所</th><th>使う目的</th></tr>
+<tr><td>お気に入り、マイミックス、マイレシピ、音量や距離などの設定</td><td>利用者のiPhoneの中だけ</td><td>アプリの機能を提供するため。運営者には送られません</td></tr>
+<tr><td>ダウンロードした音（サウンドパック）</td><td>利用者のiPhoneの中</td><td>オフラインで再生するため</td></tr>
+<tr><td>音をダウンロードするときの通信の記録（IPアドレス、日時など）</td><td>Cloudflare社のサーバー</td><td>音を配信し、不正なアクセスを防ぐため</td></tr>
+<tr><td>購入・サブスクリプションの記録（購入した商品、期間、アプリ内で自動で作られる識別番号）</td><td>Apple社、RevenueCat社</td><td>購入した内容を正しく反映し、復元するため</td></tr>
+<tr><td>広告の表示と視聴の記録、端末の情報、広告識別子（IDFA。利用者が許可した場合のみ）</td><td>Google社（AdMob）</td><td>広告を表示し、広告で音を開放するため</td></tr>
+<tr><td>アプリの利用状況やクラッシュの記録</td><td>Apple社（利用者が共有を許可した場合のみ）</td><td>不具合の修正と改善のため</td></tr></table>
+<p>クレジットカードなどの支払い情報は、すべてAppleが扱います。運営者が受け取ることはありません。</p>
+<h3>2. 外部サービスについて</h3><p>本アプリは次の外部サービスを使っています。各社での情報の扱いは、それぞれのプライバシーポリシーに従います。</p><ul><li>Apple（App Store、アプリ内課金）：<a href="https://www.apple.com/jp/legal/privacy/">Appleのプライバシーポリシー</a></li><li>RevenueCat（課金の管理）：<a href="https://www.revenuecat.com/privacy/">RevenueCatのプライバシーポリシー</a></li><li>Google AdMob（広告）：<a href="https://policies.google.com/privacy?hl=ja">Googleのプライバシーポリシー</a></li><li>Cloudflare（音の配信）：<a href="https://www.cloudflare.com/ja-jp/privacypolicy/">Cloudflareのプライバシーポリシー</a></li></ul>
+<h3>3. 広告と追跡の許可について</h3><p>本アプリは、広告を見ると有料の音をその日だけ開放する機能のために、Google AdMobを使っています。利用者に合わせた広告を出すための広告識別子（IDFA）は、アプリが表示する確認画面で利用者が許可した場合にだけ使います。許可しない場合も広告は表示されますが、利用者に合わせた内容にはなりません。許可はiPhoneの「設定」→「プライバシーとセキュリティ」→「トラッキング」からいつでも変更できます。</p>
+<h3>4. 第三者への提供</h3><p>運営者は、法令に基づく場合を除き、利用者の情報を上記の外部サービス以外の第三者に提供しません。</p>
+<h3>5. 子どもの利用</h3><p>本アプリは子ども向けに作ったアプリではありません。13歳未満の方の情報を意図して集めることはありません。</p>
+<h3>6. 情報の削除</h3><p>iPhoneの中に保存された設定や音は、本アプリを削除すると消えます。外部サービスに残る記録の扱いは、各社のポリシーに従います。</p>
+<h3>7. このポリシーの変更</h3><p>内容を変える場合は、本アプリ内またはこのページでお知らせします。</p>
+<h3>8. お問い合わせ</h3><p>${LEGAL_MAIL}</p><p class="meta">制定日：（公開日に記入）</p>`,
+terms:`<h2>利用規約</h2><p>この利用規約（以下「本規約」）は、${LEGAL_NAME}（以下「運営者」）が提供するiPhoneアプリ「ねおちレシピ」（以下「本アプリ」）の利用条件を定めます。本アプリを使った時点で、本規約に同意したものとみなします。</p>
+<h3>第1条 有料プラン</h3><ol><li>本アプリには、月額プラン・年額プラン（自動更新）と、買い切りプランがあります。料金と内容は、購入画面に表示します。</li><li>支払いはApple IDに登録された方法で行われ、Appleの利用条件が適用されます。</li><li>月額・年額プランは、期間が終わる24時間前までに解約しない限り、同じ期間・同じ料金で自動的に更新されます。</li><li>解約は、iPhoneの「設定」→ 自分の名前 →「サブスクリプション」から行えます。アプリを削除しても解約にはなりません。</li><li>期間の途中で解約しても、残りの期間の返金はありません。返金の申請はAppleが受け付けます。</li><li>買い切りプランや購入済みのプランは、同じApple IDで「購入を復元」すると再び使えます。</li></ol>
+<h3>第2条 広告で音を開放する機能</h3><ol><li>有料の音は、広告を最後まで見ると、その日の夜中0時まで無料で使えます。</li><li>1日に開放できる数には上限があります。上限と対象の音は、運営者が変えることがあります。</li><li>広告の内容は広告配信会社が決めるもので、運営者は責任を負いません。</li></ol>
+<h3>第3条 禁止事項</h3><p>利用者は、次のことをしてはいけません。</p><ul><li>本アプリの音・画像・文章を取り出して、配布・販売・アップロードすること</li><li>本アプリを改造したり、有料の機能を不正な方法で使ったりすること</li><li>本アプリやサーバーに過剰な負荷をかけること</li><li>法令や公序良俗に反すること</li></ul>
+<h3>第4条 権利</h3><p>本アプリの音・画像・文章などの権利は、運営者または正当な権利者にあります。利用者は、個人で楽しむ範囲でのみ使えます。</p>
+<h3>第5条 安全に使うために</h3><ol><li>本アプリはリラックスと睡眠の環境づくりのためのもので、医療行為ではありません。睡眠や健康の効果を保証しません。</li><li>大きすぎる音量で長時間聞かないでください。</li><li>車の運転中や、周りの音を聞く必要がある場面では使わないでください。</li></ol>
+<h3>第6条 免責</h3><ol><li>運営者は、本アプリに不具合がないこと、いつでも使えることを保証しません。</li><li>本アプリの利用で利用者に損害が出た場合、運営者に故意または重大な過失がある場合を除き、運営者は責任を負いません。</li></ol>
+<h3>第7条 内容の変更・終了</h3><p>運営者は、本アプリの内容を変えたり、提供を終えたりすることがあります。大きな変更は、事前に本アプリ内でお知らせします。</p>
+<h3>第8条 本規約の変更</h3><p>運営者は、必要なときに本規約を変えることがあります。変更後に本アプリを使った場合、変更に同意したものとみなします。</p>
+<h3>第9条 準拠法と裁判所</h3><p>本規約は日本の法律に従います。本アプリについて争いが起きた場合は、運営者の住所地を管轄する地方裁判所を第一審の専属的合意管轄裁判所とします。</p>
+<h3>お問い合わせ</h3><p>${LEGAL_MAIL}</p><p class="meta">制定日：（公開日に記入）</p>`};
+function openLegal(k){const fromPw=!!document.getElementById('pwDown')&&paywall._a;openSheet(`${fromPw?`<button class="backlink" id="lgBack">${BL3}もどる</button>`:''}<div class="legal">${LEGAL[k]}</div>`,'legal');$('#sheet').classList.add('full');
+  if(fromPw){const b=()=>paywall(...fromPw);sheetBack=b;$('#lgBack').onclick=b}
+  $('#sheetBody').querySelectorAll('.legal a').forEach(a=>a.onclick=e=>{e.preventDefault();try{window.open(a.href,'_blank')}catch(_){location.href=a.href}})}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-legal]');if(b){ev.preventDefault();openLegal(b.dataset.legal)}});
+
 const PACKS=[{k:'yonagi',n:'ささやき（ふわ息）',re:/^r:v\/v_/},{k:'kenjitsu',n:'ささやき（くっきり）',re:/^r:v\/k_/},{k:'ear',n:'耳かき・耳元',re:/^r:e\//},{k:'new',n:'新しい音',re:/^r:n\//}];
 const PKBUSY={};
 function packList(pk){return ALLS.filter(s=>!s.missing&&s.file&&pk.re.test(s.file))}
@@ -3783,7 +3875,7 @@ function go(tab,opt){opt=opt||{};
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
   if(prev&&prev!==next){prev.classList.remove('on','out');prev.style.top='';prev.style.animation=''}
   if(prev!==next){next.style.opacity='';if(prev)next.style.animation='none';next.classList.add('on')}
-  document.querySelectorAll('.tonight.swap').forEach(e=>e.classList.remove('swap'));if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);
+  document.querySelectorAll('.tonight.swap').forEach(e=>e.classList.remove('swap'));if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);setTimeout(()=>{try{if(curTab===tab)guideFor(tab)}catch(_){}},500);
   if(prev&&prev!==next){next.querySelectorAll('.fadein').forEach(e=>e.classList.remove('fadein'));void next.offsetWidth;next.style.animation='viewFade .22s ease-out both'}try{window.fabSync&&fabSync()}catch(_){}}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
@@ -4736,9 +4828,11 @@ function renderMe(){
   const jr=$('#judgeRow');if(jr)jr.onclick=()=>judgeAll();
   const njr=$('#newJudgeRow');if(njr)njr.onclick=()=>newJudge();const ofr=$('#offRow');if(ofr)ofr.onclick=()=>{offTab='公開中';offSheet()};
   const dr=$('#dlogRow');if(dr)dr.onclick=async()=>{const t='【ねおちレシピ 動作ログ】\nctx='+(ctx?ctx.state:'なし')+' 再生中='+active.size+' 一時停止='+paused+' bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし')+'\n'+DLOG.slice(-60).join('\n');try{const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;if(S){await S.share({title:'動作ログ',text:t});return}if(navigator.share){await navigator.share({title:'動作ログ',text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t);dr.querySelector('small').textContent='コピーしました。チャットに貼ってください'}catch(e){}};
+  {const g=$('#adSeg');if(g){const sync=()=>g.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.am===adMode())));sync();g.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{store.set('adMode',b.dataset.am);sync()})}
+   const gr=$('#guideRow');if(gr)gr.onclick=()=>{store.set('gd_dl',false);store.set('gd_recipe',false);showIntro([...GUIDES.dl,...GUIDES.recipe])}}
   const fb=$('#feedbackRow');if(fb)fb.onclick=()=>{
     /* 宛先は公開用の窓口アドレスに差し替える（個人のアドレスは入れない） */
-    const TO='feedback@example.com';
+    const TO='ouchi.apps@gmail.com';
     const ua=navigator.userAgent,os=(ua.match(/OS (\d+[_\d]*)/)||[])[1];
     const body=`ご意見・ご要望をお書きください。\n\n\n\n――――――\n（不具合の調査に使います。消しても大丈夫です）\nアプリ：ねおちレシピ 1.0\n端末：${/iPad/.test(ua)?'iPad':/iPhone/.test(ua)?'iPhone':'その他'}${os?' / iOS '+os.replace(/_/g,'.'):''}`;
     location.href=`mailto:${TO}?subject=${encodeURIComponent('【ねおちレシピ】ご意見・ご要望')}&body=${encodeURIComponent(body)}`};
@@ -4783,8 +4877,7 @@ const FX_ICO={glow:'<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.2"/><cir
  star:'<svg viewBox="0 0 24 24"><path d="M17 5l1 2.2 2.3.4-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.4z"/><path d="M14 10L4 20" class="ln" opacity=".6"/></svg>'};
 function openFxKind(){const cur=store.get('fxKind','glow');openSheet(`<h2>粒の種類</h2><p class="lead">背景でそっと降ってきます。光の粒以外はプレミアムです。</p><div class="list">${FXK.map(([k,n,d,free])=>`<button class="li" data-fxk="${k}"><div class="grow"><b>${n}${k===cur?' ✓':''}</b><span>${d}</span></div>${!free&&!unl()?'<span class="pill">プレミアム</span>':''}</button>`).join('')}</div>`,'fxkind');
   document.querySelectorAll('[data-fxk]').forEach(b=>b.onclick=()=>{const k=b.dataset.fxk,f=FXK.find(x=>x[0]===k);if(!f[3]&&!unl()){paywall('この粒はプレミアムで使えます。');return}store.set('fxKind',k);if(!store.get('fx',true)){store.set('fx',true);store.set('fxUserOff',false)}closeSheet();renderMe();toast(`背景を「${f[1]}」にしました`)})}
-function watchAd(item){if(adUsed()>=AD_MAX){toast(`広告での開放は1日${AD_MAX}つまでです`);return}let n=5;const what=item.ids?'このシーン':item.steps?'このレシピ':'この音';openSheet(`<div class="adwatch"><small>広告（試作）</small><div class="scr">ここに広告が流れます</div><b id="adN">5</b><p class="sub">秒後に、${what}が今日だけ開放されます</p></div>`);
-  const t=setInterval(()=>{n--;const e=$('#adN');if(e)e.textContent=n;if(n<=0){clearInterval(t);adAdd(item);closeSheet();toast(`${what}を今日だけ開放しました（夜中の0時まで）`);renderActive();if($('#orbName'))placeOrbit()}},1000)}
+/* watchAd は上（AdMob）へ移動 */
 
 /* ===== 料金プラン：月額・年額・買い切り（無料体験なし） ===== */
 const PLANS=[{id:'month',n:'月額',p:150,unit:'/月',sub:'いつでも解約できます'},
@@ -4796,8 +4889,8 @@ function planHTML(){return `<div class="plans">${PLANS.map(x=>`<button class="pl
 const planBtnText=()=>{const x=PLANS.find(p=>p.id===planSel);return x.id==='life'?`買い切りで開放する ${yen(x.p)}`:`${x.n}で始める ${yen(x.p)}${x.unit}`};
 function bindPlans(root){root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{planSel=b.dataset.plan;buy()})}
 function buy(){premium=true;store.set('premium',true);closeSheet();toast('（試作）プレミアムを開放しました');renderActive()}
-function paywall(msg,item){
-  openSheet(`<button class="pwdown" id="pwDown" aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div class="pwhero"><small>PREMIUM</small><h2>リリース記念</h2><p>いまだけ、買い切りが特別価格です。<br>すべての音・シーン・公式レシピが使えます。</p></div><div class="premium" style="margin-top:4px"><b>プレミアム開放</b><p class="sub" style="margin:6px 0 0">${msg||(item&&item.ids?'このシーンはプレミアムで使えます。':item&&item.steps?'この公式レシピはプレミアムで使えます。':'この音はプレミアムで使えます。')}</p><ul><li>耳元のコアな音と世界観の音</li><li>けしきのシーンすべて（${SCENES.filter(x=>!x.prep).length}個）・公式レシピすべて（${OFFICIAL.length}個）</li><li>マイレシピ${MY_MAX_P}個まで</li></ul>${planHTML()}${item?(adUsed()<AD_MAX?`<button class="btn full adbtn adprime" id="pwAd">広告を見て、${item.ids?'このシーン':item.steps?'このレシピ':'この音'}を今日だけ開放</button><p class="adleft">広告での開放は1日${AD_MAX}つまで（今日はあと${Math.max(0,AD_MAX-adUsed())}つ）</p>`:`<button class="btn full adbtn" disabled>今日の広告での開放は${AD_MAX}つまで使いました</button><p class="adleft">夜中0時を過ぎると、また開放できます</p>`):''}</div><p class="note">試作版のため、実際の支払いや広告は発生しません。</p>`);
+function paywall(msg,item){paywall._a=[msg,item];
+  openSheet(`<button class="pwdown" id="pwDown" aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div class="pwhero"><small>PREMIUM</small><h2>リリース記念</h2><p>いまだけ、買い切りが特別価格です。<br>すべての音・シーン・公式レシピが使えます。</p></div><div class="premium" style="margin-top:4px"><b>プレミアム開放</b><p class="sub" style="margin:6px 0 0">${msg||(item&&item.ids?'このシーンはプレミアムで使えます。':item&&item.steps?'この公式レシピはプレミアムで使えます。':'この音はプレミアムで使えます。')}</p><ul><li>耳元のコアな音と世界観の音</li><li>けしきのシーンすべて（${SCENES.filter(x=>!x.prep).length}個）・公式レシピすべて（${OFFICIAL.length}個）</li><li>マイレシピ${MY_MAX_P}個まで</li></ul>${planHTML()}${item?(adUsed()<AD_MAX?`<button class="btn full adbtn adprime" id="pwAd">広告を見て、${item.ids?'このシーン':item.steps?'このレシピ':'この音'}を今日だけ開放</button><p class="adleft">広告での開放は1日${AD_MAX}つまで（今日はあと${Math.max(0,AD_MAX-adUsed())}つ）</p>`:`<button class="btn full adbtn" disabled>今日の広告での開放は${AD_MAX}つまで使いました</button><p class="adleft">夜中0時を過ぎると、また開放できます</p>`):''}</div><p class="pw-legal"><button data-legal="terms">利用規約</button>・<button data-legal="privacy">プライバシーポリシー</button></p><p class="note">テスト版のため、購入しても実際の支払いは発生しません。広告はGoogleのテスト用広告です。</p>`);
   $('#sheet').classList.add('full');$('#pwDown').onclick=closeSheet;bindPlans($('#sheetBody'));if($('#pwAd'))$('#pwAd').onclick=()=>watchAd(item);
 }
 
@@ -5611,6 +5704,45 @@ document.querySelectorAll('nav [data-tab="recipe"]').forEach(b=>b.addEventListen
 .pricebadge{display:inline-block;margin:10px 0 6px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e8954a;color:#2a1608}
 .adwatch{text-align:center;padding:24px 8px}.adwatch .scr{height:180px;border-radius:16px;background:linear-gradient(135deg,#2a3150,#1a1f35);display:grid;place-items:center;font-size:13px;color:#aab;margin:12px 0}.adwatch b{font:700 28px var(--font-display)}
 .adtoday{margin:10px 0 0;font-size:12.5px;color:#ffd9a8}
+/* はじめての案内（1回だけ） */
+.gd{position:fixed;inset:0;z-index:120;display:grid;place-items:end center;padding:0 14px calc(18px + env(safe-area-inset-bottom));background:rgba(6,10,20,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .35s,backdrop-filter .35s,-webkit-backdrop-filter .35s}
+.gd.on{background:rgba(6,10,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gd-card{width:100%;max-width:420px;border-radius:26px;padding:22px 20px 16px;background:linear-gradient(165deg,color-mix(in srgb,var(--aurora) 14%,var(--g3,#1d2740)),var(--g1,#0f1626) 80%);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--text);transform:translateY(24px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.gd.on .gd-card{transform:none;opacity:1}
+.gd-card.sw{animation:gdSw .35s ease-out}@keyframes gdSw{from{opacity:.2;transform:translateX(14px)}to{opacity:1;transform:none}}
+.gd-k{display:block;font-size:11px;letter-spacing:.12em;color:color-mix(in srgb,var(--aurora) 60%,#fff);font-weight:700;margin-top:14px}
+.gd-card h3{font:700 19px/1.45 var(--font-display);margin:4px 0 6px}
+.gd-card p{font-size:13.5px;line-height:1.75;color:var(--muted);margin:0 0 14px}
+.gd-dots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}.gd-dots i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 22%,transparent);transition:width .3s}.gd-dots i.on{width:18px;background:var(--text)}
+.gd-skip{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font-size:12.5px;padding:6px 12px}
+.gd-art{height:104px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+.gda-row{display:flex;align-items:center;gap:12px}.gda-row em{font-style:normal;color:var(--muted);font-size:13px}
+.gsq{position:relative;width:52px;height:52px;border-radius:26%;background:var(--icon-bg,#f7f4ec);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.gsq svg.ic{width:56%;height:56%;fill:none;stroke:var(--icon-ink,#1e2836);stroke-width:1.7;stroke-linecap:round}
+.gsq .bd{position:absolute;right:-4px;top:-4px;width:17px;height:17px;border-radius:50%;background:#26304d;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.gsq .bd svg{width:11px;height:11px;fill:none;stroke:#cfe0ff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.gsq .ic{position:relative;z-index:1}.gsq.ing .ic{animation:rdBreath 2.2s ease-in-out infinite}.gsq.ing .rring .lv{transition:none;animation:gdFill 3s cubic-bezier(.4,.1,.3,1) infinite}
+@keyframes gdFill{0%{height:8%}80%,100%{height:100%}}
+.gsq.ok{box-shadow:0 0 0 2px color-mix(in srgb,var(--aurora) 50%,transparent),0 0 18px color-mix(in srgb,var(--aurora) 45%,transparent)}
+.gda-seq{display:flex;align-items:center;gap:0}.gda-seq b{font-size:12px;font-weight:700;padding:8px 11px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--muted);animation:gdStep 6s infinite}
+.gda-seq i{width:16px;height:2px;background:color-mix(in srgb,var(--text) 18%,transparent)}
+.gda-seq b:nth-of-type(2){animation-delay:2s}.gda-seq b:nth-of-type(3){animation-delay:4s}
+@keyframes gdStep{0%,30%{background:color-mix(in srgb,var(--amber) 85%,transparent);color:#2a1608}34%,100%{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--muted)}}
+.gda-card{width:230px;border-radius:16px;padding:10px 12px;background:linear-gradient(150deg,color-mix(in srgb,var(--amber) 30%,#2a2340),#1b1d30);display:flex;align-items:center;gap:10px;text-align:left}
+.gda-card span{flex:1}.gda-card small{display:block;font-size:9.5px;color:#ffd9a8;letter-spacing:.06em}.gda-card strong{font-size:13px;color:#fff}
+.gda-card i{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;animation:gdTap 2.4s ease-in-out infinite}.gda-card i svg{width:12px;height:12px;fill:#2a1608;margin-left:2px}
+@keyframes gdTap{0%,60%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{transform:scale(.88)}85%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+.gda-plus{width:54px;height:54px;border-radius:50%;background:var(--amber);display:grid;place-items:center;box-shadow:0 8px 22px color-mix(in srgb,var(--amber) 45%,transparent);animation:gdTap 2.4s ease-in-out infinite}.gda-plus svg{width:22px;height:22px;stroke:#2a1608;stroke-width:2.6;stroke-linecap:round}
+/* 広告の準備中・広告なしで開放 */
+.adspin{width:58px;height:58px;margin:6px auto 16px;position:relative}.adspin::before,.adspin::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.adspin::after{border-color:transparent;border-top-color:color-mix(in srgb,var(--aurora) 60%,#fff);animation:adSpin 1.1s linear infinite;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--aurora) 70%,transparent))}
+@keyframes adSpin{to{transform:rotate(360deg)}}
+.adwatch .adleft{margin:10px 0 0;font-size:11.5px;color:var(--muted)}
+.adwatch .adw-t{display:block;font:700 17px var(--font-display);margin-bottom:6px}
+.adok{width:58px;height:58px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--aurora) 20%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--aurora) 45%,transparent),0 0 24px color-mix(in srgb,var(--aurora) 40%,transparent)}.adok svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.adseg{display:flex;gap:5px;flex:none}.adseg button{font-size:11.5px;white-space:nowrap;padding:6px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text) 20%,transparent);background:none;color:var(--muted)}.adseg button[aria-pressed=true]{background:var(--text);color:var(--bg,#111);border-color:transparent}
+.pw-legal{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0}.pw-legal button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12px;padding:4px}
+.legal h2{font:700 19px var(--font-display);margin:4px 0 4px}.legal h3{font-size:14.5px;margin:18px 0 6px}.legal p,.legal li{font-size:13px;line-height:1.8;color:var(--muted)}.legal ol,.legal ul{padding-left:20px;margin:4px 0}.legal table{width:100%;border-collapse:collapse;font-size:11.5px;color:var(--muted);margin:6px 0}.legal td,.legal th{border:1px solid color-mix(in srgb,var(--text) 14%,transparent);padding:6px;vertical-align:top;text-align:left}.legal a{color:var(--text)}.legal .meta{font-size:12px;color:var(--muted)}
+
 /* ホーム：公式レシピを上へ、タイトルを中身に寄せる */
 #v-home .row-h + .orbit{margin-top:-14px}
 .orbit{height:252px}

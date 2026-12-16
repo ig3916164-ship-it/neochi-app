@@ -18,6 +18,12 @@ pl['ITSAppUsesNonExemptEncryption'] = False          # 輸出コンプライア�
 pl['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
 pl['UIStatusBarStyle'] = 'UIStatusBarStyleLightContent'
 pl['UIViewControllerBasedStatusBarAppearance'] = False
+# 広告（Google AdMob）：テスト版はGoogle公式のテスト用アプリID。本番ではAdMobで発行したIDに差し替える
+pl['GADApplicationIdentifier'] = os.environ.get('ADMOB_APP_ID', 'ca-app-pub-3940256099942544~1458002511')
+sk = pl.get('SKAdNetworkItems', [])
+if not any(x.get('SKAdNetworkIdentifier') == 'cstr6suwn9.skadnetwork' for x in sk):
+    sk.append({'SKAdNetworkIdentifier': 'cstr6suwn9.skadnetwork'})
+pl['SKAdNetworkItems'] = sk
 with open(p, 'wb') as f:
     plistlib.dump(pl, f)
 print('Info.plist patched')
