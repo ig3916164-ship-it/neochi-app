@@ -2,6 +2,52 @@
 """npx cap add ios のあとに実行。iOSプロジェクトに必要な設定を書き込む。"""
 import os, plistlib, re, shutil, glob
 
+# Swiftで直接鳴らす試験（他のアプリと一緒に鳴らせるか）：Web側から postMessage で play / vol / stop を受け取る
+NATIVE_EXT = """
+
+// MARK: - ねおちレシピ：Swiftで直接鳴らす（他のアプリと一緒に鳴らせる）
+extension AppDelegate: WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let d = message.body as? [String: Any], let cmd = d["cmd"] as? String, let id = d["id"] as? String else { return }
+        let vol = Float((d["vol"] as? Double) ?? 0)
+        switch cmd {
+        case "play":
+            guard let path = d["path"] as? String else { return }
+            let url = Bundle.main.bundleURL.appendingPathComponent("public").appendingPathComponent(path)
+            do {
+                let ses = AVAudioSession.sharedInstance()
+                try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                try ses.setActive(true)
+                let p = try AVAudioPlayer(contentsOf: url)
+                p.numberOfLoops = -1
+                p.volume = vol
+                p.prepareToPlay()
+                neochiPlayers[id]?.stop()
+                neochiPlayers[id] = p
+                p.play()
+                neochiNatReply(id, ok: true, msg: "")
+            } catch {
+                neochiNatReply(id, ok: false, msg: String(describing: error))
+            }
+        case "vol":
+            neochiPlayers[id]?.volume = vol
+        case "stop":
+            neochiPlayers[id]?.stop()
+            neochiPlayers[id] = nil
+        default:
+            break
+        }
+    }
+    func neochiNatReply(_ id: String, ok: Bool, msg: String) {
+        let m = msg.replacingOccurrences(of: "\\\\", with: "").replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "\\n", with: " ")
+        DispatchQueue.main.async {
+            (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.evaluateJavaScript("window.__natReply&&window.__natReply('\\(id)',\\(ok),'\\(m)')", completionHandler: nil)
+        }
+    }
+}
+"""
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'ios', 'App', 'App')
 
@@ -56,6 +102,10 @@ if 'neochiAudio' not in s:
         '    }\n'
         '    func neochiWebView() {\n'
         '        DispatchQueue.main.async {\n'
+        '            if !self.neochiMsgOn, let wv = (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView {\n'
+        '                wv.configuration.userContentController.add(self, name: "neochiNative")\n'
+        '                self.neochiMsgOn = true\n'
+        '            }\n'
         '            if let sv = (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.scrollView {\n'
         '                sv.showsVerticalScrollIndicator = false\n'
         '                sv.showsHorizontalScrollIndicator = false\n'
@@ -64,6 +114,8 @@ if 'neochiAudio' not in s:
         '    }\n'
         '    // iPhone本体の音量をアプリ（Web側）へ伝える：音を大きくしたときの雑音おさえに使う\n'
         '    var neochiVolObs: NSKeyValueObservation?\n'
+        '    var neochiPlayers: [String: AVAudioPlayer] = [:]\n'
+        '    var neochiMsgOn = false\n'
         '    func neochiVolWatch() {\n'
         '        neochiVolObs = AVAudioSession.sharedInstance().observe(\\.outputVolume, options: [.initial, .new]) { [weak self] ses, _ in\n'
         '            self?.neochiSendVol(ses.outputVolume)\n'
@@ -77,7 +129,7 @@ if 'neochiAudio' not in s:
         '    @objc func neochiInterrupt(_ n: Notification) {\n'
         '        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,\n'
         '              let t = AVAudioSession.InterruptionType(rawValue: v) else { return }\n'
-        '        if t == .ended { neochiAudio() }\n'
+        '        if t == .ended { neochiAudio(); for p in neochiPlayers.values where !p.isPlaying { p.play() } }\n'
         '    }\n'
     )
     s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
@@ -87,6 +139,9 @@ if 'neochiAudio' not in s:
     for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
         extra = '\n        neochiWebView()\n        neochiSendVol(AVAudioSession.sharedInstance().outputVolume)' if fn == 'applicationDidBecomeActive' else ''
         s = re.sub(r'(func ' + fn + r'\(_ application: UIApplication\) \{)', lambda m: m.group(1) + '\n        neochiAudio()' + extra, s, count=1)
+    if 'import WebKit' not in s:
+        s = s.replace('import Capacitor', 'import Capacitor\nimport WebKit', 1)
+    s += NATIVE_EXT
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
 
