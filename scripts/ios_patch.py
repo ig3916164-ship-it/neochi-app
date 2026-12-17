@@ -62,6 +62,18 @@ if 'neochiAudio' not in s:
         '            }\n'
         '        }\n'
         '    }\n'
+        '    // iPhone本体の音量をアプリ（Web側）へ伝える：音を大きくしたときの雑音おさえに使う\n'
+        '    var neochiVolObs: NSKeyValueObservation?\n'
+        '    func neochiVolWatch() {\n'
+        '        neochiVolObs = AVAudioSession.sharedInstance().observe(\\.outputVolume, options: [.initial, .new]) { [weak self] ses, _ in\n'
+        '            self?.neochiSendVol(ses.outputVolume)\n'
+        '        }\n'
+        '    }\n'
+        '    func neochiSendVol(_ v: Float) {\n'
+        '        DispatchQueue.main.async {\n'
+        '            (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.evaluateJavaScript("window.__sysVol&&window.__sysVol(\\(v))", completionHandler: nil)\n'
+        '        }\n'
+        '    }\n'
         '    @objc func neochiInterrupt(_ n: Notification) {\n'
         '        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,\n'
         '              let t = AVAudioSession.InterruptionType(rawValue: v) else { return }\n'
@@ -70,10 +82,10 @@ if 'neochiAudio' not in s:
     )
     s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
     assert n == 1, 'class not found'
-    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        application.applicationSupportsShakeToEdit = false  // 振ると出る「取り消す」を出さない\n        neochiAudio()\n        neochiGuard()\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
+    s, n = re.subn(r'(didFinishLaunchingWithOptions[^{]*\{)', lambda m: m.group(1) + '\n        application.applicationSupportsShakeToEdit = false  // 振ると出る「取り消す」を出さない\n        neochiAudio()\n        neochiGuard()\n        neochiVolWatch()\n        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.neochiSendVol(AVAudioSession.sharedInstance().outputVolume) }\n        NotificationCenter.default.addObserver(self, selector: #selector(neochiInterrupt(_:)), name: AVAudioSession.interruptionNotification, object: nil)\n', s, count=1)
     assert n == 1, 'didFinishLaunching not found'
     for fn in ['applicationWillResignActive', 'applicationDidEnterBackground', 'applicationDidBecomeActive']:
-        extra = '\n        neochiWebView()' if fn == 'applicationDidBecomeActive' else ''
+        extra = '\n        neochiWebView()\n        neochiSendVol(AVAudioSession.sharedInstance().outputVolume)' if fn == 'applicationDidBecomeActive' else ''
         s = re.sub(r'(func ' + fn + r'\(_ application: UIApplication\) \{)', lambda m: m.group(1) + '\n        neochiAudio()' + extra, s, count=1)
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
