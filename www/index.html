@@ -3567,7 +3567,7 @@ function unlockPool(){if(poolUnlocked)return;poolUnlocked=true;initAudio();if(IS
   POOL.forEach(p=>{if(p.busy)return;p.e.src=url;const pr=p.e.play();if(pr&&pr.then)pr.then(()=>{if(!p.busy){p.e.pause()}}).catch(()=>{})})}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockPool,true));
 function audioHeal(why){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlog('heal('+why+') ctx='+ctx.state);const p=ctx.resume();p&&p.catch&&p.catch(e=>dlog('resume NG '+(e&&e.name)))}
-  if(bgEl&&bgEl.paused&&(active.size||(typeof pv!=='undefined'&&pv))){dlog('heal('+why+') bgEl paused');bgEl.play().catch(e=>dlog('bgEl NG '+(e&&e.name)))}}catch(_){}}
+  if(bgEl&&bgEl.paused&&(active.size||(typeof pv!=='undefined'&&pv))){dlog('heal('+why+') bgEl paused');bgKick('heal',false)}}catch(_){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>audioHeal('tap'),true));
 /* 最後の手段：他のアプリに音を取られて、つなぎ直しても戻らないときは、音の仕組みを丸ごと作り直す（鳴っていた音は鳴らし直す） */
 let _needHard=false,_hardAt=0;
@@ -3576,7 +3576,7 @@ function hardReset(why){try{if(!ctx||Date.now()-_hardAt<3000)return;_hardAt=Date
   for(const k of [...active.keys()]){try{stopSound(k,.02)}catch(_){}}
   try{rp&&rp.st.forEach(clearTimeout)}catch(_){}
   const old=ctx;try{old.onstatechange=null}catch(_){}ctx=null;setTimeout(()=>{try{old.close()}catch(_){}},400);
-  try{if(bgEl){bgEl.pause();bgEl.srcObject=null;bgEl.remove()}}catch(_){}bgEl=null;bgDest=null;
+  try{if(bgEl){bgEl.pause();bgEl.srcObject=null;bgEl.remove()}}catch(_){}bgEl=null;bgDest=null;_bgAt=0;_bgP=null;
   try{if(silentEl)silentEl.pause()}catch(_){}silentEl=null;
   POOL.forEach(p=>{try{p.e.pause();p.e.removeAttribute('src');p.e.load()}catch(_){}});POOL.length=0;poolUnlocked=false;
   initAudio();unlockPool();try{ctx.resume()}catch(_){}
@@ -3589,19 +3589,24 @@ let _hidAt=0;
 /* 他のアプリ（YouTubeなど）に音を取られたあと：何も鳴っていない状態で戻ると、出力用の audio 要素が止まったままになり、
    次にタップした音が無音になっていた。音を始めるたびに出力を確かめ、止まっていたらつなぎ直して再生する */
 let _stale=false,_wdT=0;
+/* 背景用の音の出口（bgEl）をつなぎ直す。続けて2回つなぎ直すと、1回目の再生を2回目が止めてしまう（AbortError）ので、1.5秒以内はやり直さない */
+let _bgAt=0,_bgP=null;function bgKick(why,reset){try{if(!bgEl||!bgDest)return;const now=Date.now();
+  if(now-_bgAt<1500){if(bgEl.paused&&!_bgP){_bgP=bgEl.play();_bgP.then(()=>_bgP=null,e=>{_bgP=null;dlog('bgEl NG '+(e&&e.name))})}return}
+  _bgAt=now;if(reset){try{bgEl.pause()}catch(_){}bgEl.srcObject=null;bgEl.srcObject=bgDest.stream}
+  _bgP=bgEl.play();_bgP.then(()=>{_bgP=null;dlog('bgEl OK('+why+')')},e=>{_bgP=null;dlog('bgEl NG '+(e&&e.name))})}catch(_){}}
 function audioEnsure(){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlog('ensure ctx='+ctx.state);const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}
-  if(bgEl&&bgDest&&bgOn()&&(bgEl.paused||_stale)){dlog('ensure bgEl '+(bgEl.paused?'paused':'stale'));if(_stale){try{bgEl.pause()}catch(_){}bgEl.srcObject=null;bgEl.srcObject=bgDest.stream}bgEl.play().catch(e=>dlog('bgEl NG '+(e&&e.name)))}
+  if(bgEl&&bgDest&&bgOn()&&(bgEl.paused||_stale)){dlog('ensure bgEl '+(bgEl.paused?'paused':'stale'));bgKick('ensure',_stale)}
   _stale=false;if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{})}catch(_){}}
 function audioWatch(){clearTimeout(_wdT);_wdT=setTimeout(()=>{try{if(!ctx||paused||!(active.size||(typeof pv!=='undefined'&&pv)))return;const t0=ctx.currentTime,bad=()=>ctx.state!=='running'||(bgEl&&bgOn()&&bgEl.paused);
     if(bad()){dlog('watch1 ctx='+ctx.state);_stale=true;audioEnsure();audioRebuild('watch')}
-    setTimeout(()=>{try{if(!ctx||paused)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state);_stale=true;audioEnsure();audioRebuild('watch2');const t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&!paused&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1200)}}catch(_){}},900)}catch(_){}},700)}
+    setTimeout(()=>{try{if(!ctx||paused)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state+' 時計+'+(ctx.currentTime-t0).toFixed(2)+'s bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし'));_stale=true;audioEnsure();audioRebuild('watch2');const t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&!paused&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1200)}}catch(_){}},900)}catch(_){}},700)}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,audioWatch,true));
 /* タップした瞬間に鳴らす：指が触れた時点で、その音のファイルを先に読み込んでおく */
 function poolWarm(sid){try{if(!IS_APP||!poolUnlocked)return;const s=byId[sid];if(!s||!s.file||active.has(sid))return;const u=s.file.startsWith('r:')?PKU[s.file]:s.file.startsWith('pk:')?pkFile(s.file):s.file;if(!u)return;
   if(POOL.some(x=>x.src===u))return;const p=POOL.find(x=>!x.busy&&!x.src)||POOL.find(x=>!x.busy);if(!p)return;p.src=u;p.e.src=u;try{p.e.load()}catch(_){}}catch(_){}}
 document.addEventListener('touchstart',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tile[data-sid]');if(t)poolWarm(t.dataset.sid)},{capture:true,passive:true});
 function audioRebuild(why){try{if(!ctx||paused||!(active.size||(typeof pv!=='undefined'&&pv)))return;dlog('rebuild('+why+') ctx='+ctx.state);
-  const go=()=>{try{if(bgEl&&bgDest){try{bgEl.pause()}catch(_){}bgEl.srcObject=null;bgEl.srcObject=bgDest.stream;bgEl.play().catch(e=>dlog('bgEl NG '+(e&&e.name)))}}catch(_){}
+  const go=()=>{try{bgKick('rebuild',true)}catch(_){}
     try{VOICES.forEach(v=>{const e=v.el();if(e&&e.paused&&!(v.pend&&v.pend()))e.play().catch(()=>{})})}catch(_){}};
   if(ctx.state!=='running'){const p=ctx.resume();p&&p.then?p.then(go).catch(go):go()}else go()}catch(_){}}
 document.addEventListener('visibilitychange',()=>{dlog(document.hidden?'hidden':'visible'+(ctx?' ctx='+ctx.state:''));if(document.hidden){_hidAt=Date.now();return}const away=_hidAt?Date.now()-_hidAt:0;if(away>800)_stale=true;setTimeout(()=>{audioHeal('visible');let off=!!window._intr||(ctx&&ctx.state!=='running')||(bgEl&&bgEl.paused);try{VOICES.forEach(v=>{const e=v.el();if(e&&e.paused)off=true})}catch(_){}window._intr=0;if(off&&away>800)audioRebuild('visible')},300);setTimeout(()=>{audioHeal('visible2');setTimeout(()=>{try{if(ctx&&!paused&&!document.hidden&&ctx.state!=='running'){dlog('still '+ctx.state+' → 次のタップで作り直す');_needHard=true;if(active.size)hardReset('visible3')}}catch(_){}},800)},1500)});
