@@ -1942,7 +1942,10 @@ const SPEC={};OLD_SECTIONS.forEach(s=>s.items.forEach(([n,ic,sp])=>{SPEC[n]={ico
 let ctx=null,volGain,sleepGain,noise={},silentEl=null;
 const R=(a,b)=>a+Math.random()*(b-a);
 /* つなぎ目でプツッとしないように：少し長めに作って、最後の0.5秒を頭に重ねてからループさせる。頭はならし用に捨てる */
-function makeNoise(kind,seconds){
+const NZC={};/* 作り直し（hardReset）のたびにノイズを計算し直すと重いので、一度作った中身を使い回す */
+function makeNoise(kind,seconds){const ck=kind+seconds+'_'+ctx.sampleRate;if(NZC[ck]){const b=ctx.createBuffer(2,NZC[ck][0].length,ctx.sampleRate);b.copyToChannel(NZC[ck][0],0);b.copyToChannel(NZC[ck][1],1);return b}
+  const _b=makeNoise0(kind,seconds);try{NZC[ck]=[_b.getChannelData(0).slice(),_b.getChannelData(1).slice()]}catch(_){}return _b}
+function makeNoise0(kind,seconds){
   const len=Math.round(ctx.sampleRate*seconds),X=Math.round(ctx.sampleRate*.5),W=Math.round(ctx.sampleRate*.3),buf=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const out=buf.getChannelData(c),d=new Float32Array(W+len+X);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
     for(let i=0;i<d.length;i++){const w=Math.random()*2-1;
@@ -3570,15 +3573,20 @@ function audioHeal(why){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlo
   if(bgEl&&bgEl.paused&&(active.size||(typeof pv!=='undefined'&&pv))){dlog('heal('+why+') bgEl paused');bgKick('heal',false)}}catch(_){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>audioHeal('tap'),true));
 /* 最後の手段：他のアプリに音を取られて、つなぎ直しても戻らないときは、音の仕組みを丸ごと作り直す（鳴っていた音は鳴らし直す） */
-let _needHard=false,_hardAt=0;
-function hardReset(why){try{if(!ctx||Date.now()-_hardAt<3000)return;_hardAt=Date.now();_needHard=false;dlog('HARD('+why+') ctx='+ctx.state);
+let _needHard=false,_hardAt=0,_hardWarned=0;
+let _hardLog=[];
+function hardReset(why){try{if(!ctx||Date.now()-_hardAt<3000)return;
+  /* 作り直しは2分に3回まで。それ以上は作り直しても治らない状態なので、重くならないよう止めて、開き直しを案内する */
+  const now=Date.now();_hardLog=_hardLog.filter(t=>now-t<120000);if(_hardLog.length>=3&&why!=='fresh'){dlog('HARD skip('+why+') 回数オーバー');if(!_hardWarned){_hardWarned=1;toast('音の調子が悪いようです。アプリを一度閉じて、開き直してください')}return}
+  if(_hardLog.length>=3)return;_hardLog.push(now);
+  _hardAt=now;_needHard=false;dlog('HARD('+why+') ctx='+ctx.state);
   const was=[...active.entries()].map(([k,a])=>[k,a.vol]),bg=bgmId,pos=rp?rpPos():null,base=rp?rp.base:null;
   for(const k of [...active.keys()]){try{stopSound(k,.02)}catch(_){}}
   try{rp&&rp.st.forEach(clearTimeout)}catch(_){}
   const old=ctx;try{old.onstatechange=null}catch(_){}ctx=null;setTimeout(()=>{try{old.close()}catch(_){}},400);
   try{if(bgEl){bgEl.pause();bgEl.srcObject=null;bgEl.remove()}}catch(_){}bgEl=null;bgDest=null;_bgAt=0;_bgP=null;
-  try{if(silentEl)silentEl.pause()}catch(_){}silentEl=null;
-  POOL.forEach(p=>{try{p.e.pause();p.e.removeAttribute('src');p.e.load()}catch(_){}});POOL.length=0;poolUnlocked=false;
+  try{if(silentEl){silentEl.pause();silentEl.removeAttribute('src');silentEl.load()}}catch(_){}silentEl=null;
+  POOL.forEach(p=>{try{p.n&&p.n.disconnect()}catch(_){}try{p.e.pause();p.e.removeAttribute('src');p.e.load();p.e.remove()}catch(_){}p.n=null});POOL.length=0;poolUnlocked=false;
   initAudio();unlockPool();try{ctx.resume()}catch(_){}
   if(rp&&pos!=null){if(base)startSound(base,{vol:.55,fade:.6});if(bg){bgmId=null;toggleBgm(bg,true)}schedSteps(pos,true)}
   else{was.forEach(([k,v])=>{if(k===bg)return;startSound(k,{vol:v==null?1:v,fade:.6})});if(bg){bgmId=null;toggleBgm(bg,true)}}
@@ -3767,7 +3775,9 @@ function adjList(from){const ks=Object.keys(ADJ).filter(k=>byId[k]);const lab={n
    iOS側で音の通り道が止まったままのことがあり、無音になっていた。何も鳴っていないので、音の仕組みを作り直してから鳴らす */
 let _freshNeed=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const away=_hidAt?Date.now()-_hidAt:0;if(away>2500&&!active.size&&!(typeof rp!=='undefined'&&rp))_freshNeed=true});
-function freshIfNeeded(){if(!_freshNeed||!ctx||active.size)return;_freshNeed=false;try{dlog('fresh start');_hardAt=0;hardReset('fresh')}catch(_){}}
+function freshIfNeeded(){if(!_freshNeed||!ctx||active.size)return;_freshNeed=false;try{dlog('fresh start(軽く)');
+  try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(_){}_stale=true;audioEnsure();
+  const t0=ctx.currentTime;setTimeout(()=>{try{if(ctx&&(ctx.state!=='running'||ctx.currentTime<=t0+.05)){_hardAt=0;hardReset('fresh')}}catch(_){}},700)}catch(_){}}
 
 /* ===== 試験：Swiftで直接鳴らす（他のアプリ＝YouTubeなどと一緒に鳴らせるか確かめる）。いまは「田舎の雨」だけ ===== */
 const NAT_IDS=new Set([]);/* 1.1でSwift再生へ移るまで使わない */
