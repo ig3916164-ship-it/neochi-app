@@ -4990,9 +4990,10 @@ function openFxKind(){const cur=store.get('fxKind','glow');openSheet(`<h2>粒の
 /* watchAd は上（AdMob）へ移動 */
 
 /* ===== 料金プラン：月額・年額・買い切り（無料体験なし） ===== */
-const PLANS=[{id:'month',n:'月額',p:150,unit:'/月',sub:'いつでも解約できます'},
- {id:'year',n:'年額',p:900,unit:'/年',sub:'月あたり75円',tag:'50%おトク'},
- {id:'life',n:'買い切り',p:1500,was:5000,unit:'',sub:'ずっと使えます',tag:'リリース記念'}];
+/* App Store Connect 製品ID：jp.ouchi.neochirecipe.premium.monthly / .yearly / .lifetime */
+const PLANS=[{id:'month',pid:'jp.ouchi.neochirecipe.premium.monthly',n:'月額',p:200,unit:'/月',sub:'いつでも解約できます'},
+ {id:'year',pid:'jp.ouchi.neochirecipe.premium.yearly',n:'年額',p:1200,unit:'/年',sub:'月あたり100円',tag:'50%おトク'},
+ {id:'life',pid:'jp.ouchi.neochirecipe.premium.lifetime',n:'買い切り',p:1500,was:3000,unit:'',sub:'ずっと使えます',tag:'リリース記念'}];
 let planSel='life';
 const yen=n=>n.toLocaleString('ja-JP')+'円';
 function planHTML(){return `<div class="plans">${PLANS.map(x=>`<button class="plan${x.id==='life'?' on':''}" data-plan="${x.id}" aria-label="${x.n} ${yen(x.p)}で開放"><span class="pl-t"><b>${x.n}</b><small>${x.sub}</small></span><span class="pl-p">${x.tag?`<em class="pl-tag${x.id==='life'?' hot':''}">${x.tag}</em>`:''}${x.was?`<s>${yen(x.was)}</s><i class="pl-arw">→</i>`:''}<strong>${yen(x.p)}</strong><span class="pl-u">${x.unit}</span></span></button>`).join('')}</div>`}
