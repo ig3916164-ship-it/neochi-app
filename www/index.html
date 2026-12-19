@@ -4408,7 +4408,7 @@ function pickRcIcon(r){const cur=rcKey(r);openSheet(`<button class="backlink" id
 function pickRcColor(r){const cur=r.bg!=null?r.bg:((draftIdx==null?myRecipes.length:draftIdx)%RB_HUE.length);const grp=['暗め','深め','明るめ'];
   openSheet(`<button class="backlink" id="pkBack">${BL3}もどる</button><h2>カラーを選ぶ</h2><div class="pkcols" style="margin-top:12px">${RBG.map((c,k)=>`<button data-pc="${k}" aria-pressed="${k===cur}" style="background:${c.bg}" aria-label="カラー${k+1}"></button>`).join('')}</div>`,'editor');
   const back=()=>drawEditor();sheetBack=back;$('#pkBack').onclick=back;document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{r.bg=+b.dataset.pc;drawEditor()})}
-let useOpen=false;
+let useOpen=false,useAnim=false;
 function editRecipe(r,i){draft=r;draftIdx=i;advOpen=false;useOpen=false;nfOpen=false;$('#sheet').scrollTop=0;drawEditor(true)}
 let advOpen=false;
 const BG_ICON='<svg viewBox="0 0 24 24"><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.6 4-1"/><path d="M3 19c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.6 4-1" opacity=".5"/><path d="M8 4v6M12 3v8M16 5v4"/></svg>';
@@ -4452,7 +4452,7 @@ function drawEditor(top){
   const xt=XTN(r);
   const simple=`<h2>かんたん設定</h2>
    <input class="namein" id="rName" enterkeyhint="done" placeholder="レシピの名前（例：雨の日の耳かき）" value="${(r.name||'').replace(/"/g,'&quot;')}">
-   <div class="usepick${useOpen?' open':''}"><button class="usecur" id="useT" type="button">${(r.use||'').trim()?'<span class="ul">カテゴリー</span><b>'+(r.use||'').trim().replace(/</g,'&lt;')+'</b>':'<b class="uph">カテゴリー選択</b>'}<i class="chev${useOpen?' up':''}" role="img" aria-label="${useOpen?'とじる':'ひらく'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="usegrid"${useOpen?'':' hidden'}>${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
+   <div class="usepick${useOpen?' open':''}${useAnim?' anim':''}"><button class="usecur" id="useT" type="button">${(r.use||'').trim()?'<span class="ul">カテゴリー</span><b>'+(r.use||'').trim().replace(/</g,'&lt;')+'</b>':'<b class="uph">カテゴリー選択</b>'}<i class="chev${useOpen?' up':''}" role="img" aria-label="${useOpen?'とじる':'ひらく'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="usegrid"${useOpen?'':' hidden'}>${USES.map(u=>`<button class="chip" data-use="${u}" aria-pressed="${r.use===u}">${u}</button>`).join('')}<button class="chip addc" data-use="__own" aria-pressed="${r.use!=null&&!USES.includes(r.use)}" aria-label="自分で書く">＋</button></div>
    ${r.use!==undefined&&r.use!==null&&!USES.includes(r.use)?`<input class="namein usein" id="useOwn" maxlength="10" enterkeyhint="done" placeholder="カテゴリーを入力（例：通勤中、ヨガのあと）" value="${(r.use||'').replace(/"/g,'&quot;')}">`:''}</div>
 
    ${has?`<p class="lead">上から順に流れます・合計 約${mins}分</p>`:''}
@@ -4488,7 +4488,7 @@ function drawEditor(top){
   if($('#rName'))$('#rName').oninput=e=>r.name=e.target.value;
   if($('#lkIcon'))$('#lkIcon').onclick=()=>pickRcIcon(r);if($('#lkIconX'))$('#lkIconX').onclick=()=>{delete r.icon;drawEditor()};
   S.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{if(b.dataset.col)r.col=b.dataset.col;else delete r.col;delete r.bg;drawEditor()});
-  if($('#useT'))$('#useT').onclick=()=>{useOpen=!useOpen;drawEditor()};
+  if($('#useT'))$('#useT').onclick=()=>{useOpen=!useOpen;useAnim=useOpen;drawEditor();useAnim=false};
   S.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const u=b.dataset.use;if(u==='__own'){r.use=(r.use!=null&&!USES.includes(r.use))?null:''}else{r.use=r.use===u?null:u;useOpen=false}drawEditor();if(r.use==='')setTimeout(()=>{const x=$('#useOwn');x&&x.focus()},50)});
   if($('#useOwn'))$('#useOwn').oninput=e=>{r.use=e.target.value};
   S.querySelectorAll('#useOwn,#rName').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();x.blur()}}));
@@ -4521,7 +4521,7 @@ function drawEditor(top){
     pickSound(sid=>{if(!sid)return;if(sid===s.sid||withOf(s).includes(sid)){toast('同じ音はすでに入っています');return}s.with=[...withOf(s),sid].slice(0,WITH_MAX);drawEditor()},'同時に流す音')});
   S.querySelectorAll('[data-wrm]').forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.wrm.split(':').map(Number);const s=r.steps[k];s.with=withOf(s).filter((_,x)=>x!==j);if(!s.with.length)delete s.with;drawEditor()});
   if($('#shuffle'))$('#shuffle').onclick=()=>{r.steps.sort(()=>Math.random()-.5);drawEditor();toast('順番を並べかえました')};
-  if($('#addStep'))$('#addStep').onclick=()=>(r.steps.length>=(r._off!=null?30:unl()?STEP_MAX_P:STEP_MAX))?(unl()?toast(`1つのレシピに入れられる音は${STEP_MAX_P}つまでです`):paywall(`無料版では、1つのレシピに音を${STEP_MAX}つまで入れられます。`)):pickChain(r.steps.length,sids=>{sids.forEach(sid=>r.steps.push({sid,min:2,ear:'C'}));drawEditor()});
+  if($('#addStep'))$('#addStep').onclick=()=>(r.steps.length>=(r._off!=null?30:unl()?STEP_MAX_P:STEP_MAX))?(unl()?toast(`1つのレシピに入れられる音は${STEP_MAX_P}つまでです`):paywall(`無料版では、1つのレシピに音を${STEP_MAX}つまで入れられます。`)):pickChain(r.steps,items=>{r.steps=items.map(it=>it.st||{sid:it.sid,min:2,ear:'C'});drawEditor()});
   if($('#pickBgm'))$('#pickBgm').onclick=()=>pickMusic(mid=>{r.bgm=mid;if(mid&&!r.bgmEnd)r.bgmEnd='stop';drawEditor()});
   if($('#pickBase'))$('#pickBase').onclick=()=>pickSound(sid=>{r.base=sid;if(sid&&!r.baseEnd)r.baseEnd='keep';r.after=sid&&r.baseEnd==='keep'?'base':'stop';drawEditor()},'環境音',true);
   const save=()=>{if(r._off!=null){offSaveDraft(r);return}r.name=(r.name||'').trim()||'マイレシピ';r.cls=r.cls||'c2';if(!r.made)r.made=nightKey();if(!r.log)r.log={n:0,p:0,first:null,last:null};if(draftIdx===null){myRecipes.push(r);draftIdx=myRecipes.length-1;if(myRecipes.length===SORT_UNLOCK&&!store.get('sortUnlocked',false)){store.set('sortUnlocked',true);setTimeout(()=>toast('レシピが5つになりました。並べ替えがつかえます'),900)}const u=useOf(r);if(myRecipes.filter(x=>useOf(x)===u).length===1&&myRecipes.length>1)setTimeout(()=>toast(`「${u}」のページが増えました`),900)}else myRecipes[draftIdx]=r;store.set('recipes',myRecipes)};
@@ -4594,42 +4594,49 @@ function pickMusic(cb0,onBack){
 const STEP_MAX=5,STEP_MAX_P=15,MY_MAX=4,MY_MAX_P=50;
 function myLimitHit(){const n=myRecipes.length;if(!unl()&&n>=MY_MAX){paywall(`無料版ではマイレシピを${MY_MAX}つまで保存できます。`);return true}if(unl()&&n>=MY_MAX_P){toast(`マイレシピは${MY_MAX_P}個まで保存できます。使わないレシピを消すと、また作れます`);return true}return false}
 /* 1レシピの音：無料版5つ・プレミアム15まで */
-function pickChain(have,cb,onBack){
-  const max=draft&&draft._off!=null?30:(unl()?STEP_MAX_P:STEP_MAX),room=Math.max(0,max-have);let chain=[],focus=null,curC='all',curQ='';
+function pickChain(init,cb,onBack){
+  const max=draft&&draft._off!=null?30:(unl()?STEP_MAX_P:STEP_MAX);let chain=(init||[]).map(st=>({sid:st.sid,st})),focus=null,curC='all',curQ='';
   const pw=(m,it)=>{stopPreview();paywall(m,it);sheetKind='pick';sheetBack=()=>draw(curC,curQ)};
   if(!onBack)onBack=()=>{drawEditor();};
   pickBack=onBack;
-  const bar=()=>`<div class="pickbar pchainbar" id="pBar"><div class="pch-top"><div class="pchain" id="pChain"></div><span class="pcount" id="pCount"></span></div><div class="pbbtns"><button class="btn ghost" id="pTry" disabled><span id="pTryIc">▶</span> 試聴</button><button class="btn" id="pOk" disabled>この音にする</button></div></div>`;
-  const ARW='<svg class="parw" viewBox="0 0 24 24"><path d="M4 12h14M13 7l5 5-5 5"/></svg>';
+  const ids=()=>chain.map(c=>c.sid);
   const draw=(c='all',q='')=>{curC=c;curQ=q;
     const list=SOUNDS.filter(s=>!s.bgm&&chipMatch(s,c)&&(!q||s.n.includes(q)));
-    openSheet(`<h2>音を選ぶ</h2><p class="pch-lead">聴きたい音をタップ。続けてタップすると、その順番につながります</p><form class="search" style="margin:8px 0 4px" action="javascript:void(0)" onsubmit="this.querySelector('input').blur();return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" enterkeyhint="search" placeholder="音を検索…" value="${q}" autocomplete="off"></form>
+    openSheet(`<div class="pkhead"><div class="pkh1"><button class="pkback" id="pBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>音を選ぶ</h2><span class="pcount" id="pCount"></span></div>
+     <div class="pchain" id="pChain"></div><p class="pch-lead" id="pLead"></p></div>
+     <form class="search" style="margin:12px 0 4px" action="javascript:void(0)" onsubmit="this.querySelector('input').blur();return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" enterkeyhint="search" placeholder="音を検索…" value="${q}" autocomplete="off"></form>
      <div class="chips">${CHIPS.filter(x=>x.id!=='fav').map(x=>`<button class="chip" data-pc="${x.id}" aria-pressed="${x.id===c}">${chipLabel(x)}</button>`).join('')}</div>
      <div class="picker"><div class="grid" style="margin-top:12px">${list.map(s=>tileHTML(s,{picker:true})).join('')}</div></div>
-     <button class="btn ghost full" id="pBack" style="margin-top:16px">戻る</button>${bar()}`,'pick');
+     <div class="pickbar pchainbar" id="pBar"><div class="pbbtns"><button class="btn ghost" id="pTry" disabled><span id="pTryIc">▶</span> 試聴</button><button class="btn" id="pOk" disabled>この音にする</button></div></div>`,'pick');
+    const SH=$('#sheet');SH.classList.add('full','pkfull');
     sheetBack=onBack;const S=$('#sheetBody');
-    const sync=()=>{
-      S.querySelectorAll('.tile[data-sid]').forEach(b=>{const k=chain.indexOf(b.dataset.sid);b.classList.toggle('sel',k>=0);if(k>=0)b.dataset.ord=k+1;else delete b.dataset.ord});
-      $('#pChain').innerHTML=chain.length?chain.map((sid,k)=>`${k?ARW:''}<button class="pci${sid===focus?' on':''}" data-ci="${k}" aria-label="${byId[sid].n}を外す">${icoMini(byId[sid],'sm')}<i>×</i></button>`).join(''):'<span class="pch-empty">音をタップしてください</span>';
-      $('#pCount').textContent=chain.length?`${have+chain.length} / ${max}`:'';
+    const rm=k=>{const sid=chain[k].sid;chain.splice(k,1);if(focus===sid){stopPreview();focus=null}sync()};
+    const sync=(keep)=>{
+      const I=ids();
+      S.querySelectorAll('.tile[data-sid]').forEach(b=>{const k=I.indexOf(b.dataset.sid);b.classList.toggle('sel',k>=0);if(k>=0)b.dataset.ord=k+1;else delete b.dataset.ord});
+      const pc=$('#pChain'),sl=pc.scrollLeft;
+      pc.innerHTML=chain.length?chain.map((it,k)=>`<div class="pci${it.sid===focus?' on':''}" data-ci="${k}" role="button" tabindex="0" aria-label="${byId[it.sid].n}">${icoMini(byId[it.sid],'sm')}<button class="pcx" data-cx="${k}" aria-label="${byId[it.sid].n}を外す"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></div>`).join('<svg class="parw" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'):'<span class="pch-empty"><i></i><i></i><i></i></span>';
+      $('#pLead').textContent=chain.length?'音を押すと試聴できます・長押しで左右に動かすと並べかえ':'聴きたい音をタップすると、ここに順番に並びます';
+      $('#pCount').textContent=`${chain.length} / ${max}`;
       const on=!!focus;$('#pTry').disabled=!on;$('#pOk').disabled=!chain.length;
       const playing=on&&pv&&pv.sid===focus;$('#pTryIc').textContent=playing?'■':'▶';$('#pTry').lastChild.textContent=playing?' 止める':' 試聴';
-      $('#pOk').textContent=chain.length>1?`この${chain.length}つにする`:'この音にする';
-      {const pc=$('#pChain'),items=[...pc.querySelectorAll('.pci')];const blk=e=>{if(pc._d)e.preventDefault()};document.addEventListener('touchmove',blk,{passive:false});
-       items.forEach((el,k)=>{let t=null;el.addEventListener('pointerdown',e=>{const x0=e.clientX;clearTimeout(t);t=setTimeout(()=>{const rects=items.map(i=>i.getBoundingClientRect());pc._d={el,k,x0,rects,to:k,step:rects.length>1?rects[1].left-rects[0].left:40};el.classList.add('lift');try{el.setPointerCapture(e.pointerId)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},300)});
-        el.addEventListener('pointermove',e=>{const d=pc._d;if(!d){if(Math.abs(e.movementX)>4||Math.abs(e.movementY)>4)clearTimeout(t);return}if(d.el!==el)return;const dx=e.clientX-d.x0;el.style.transform=`translateX(${dx}px) scale(1.15)`;const mid=d.rects[k].left+d.rects[k].width/2+dx;let to=k;d.rects.forEach((rc,i)=>{if(i<k&&mid<rc.left+rc.width/2)to=Math.min(to,i);if(i>k&&mid>rc.left+rc.width/2)to=Math.max(to,i)});d.to=to;items.forEach((x,i)=>{if(x===el)return;let sh=0;if(k<to&&i>k&&i<=to)sh=-d.step;if(k>to&&i<k&&i>=to)sh=d.step;x.style.transform=sh?`translateX(${sh}px)`:''})});
-        const up=()=>{clearTimeout(t);const d=pc._d;if(!d||d.el!==el)return;pc._d=null;el._dragT=Date.now();document.removeEventListener('touchmove',blk);if(d.to!==k){const [m]=chain.splice(k,1);chain.splice(d.to,0,m)}sync()};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
-      $('#pChain').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{if(Date.now()-(b._dragT||0)<500)return;const k=+b.dataset.ci,sid=chain[k];chain.splice(k,1);if(focus===sid){stopPreview();focus=chain[chain.length-1]||null}sync()});
-      const pc=$('#pChain');pc.scrollLeft=pc.scrollWidth};
+      {const items=[...pc.querySelectorAll('.pci')];const blk=e=>{if(pc._d)e.preventDefault()};document.addEventListener('touchmove',blk,{passive:false});
+       items.forEach((el,k)=>{let t=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('.pcx'))return;const x0=e.clientX;clearTimeout(t);t=setTimeout(()=>{const rects=items.map(i=>i.getBoundingClientRect());pc._d={el,k,x0,rects,to:k,step:rects.length>1?rects[1].left-rects[0].left:56,sl:pc.scrollLeft};el.classList.add('lift');pc.classList.add('dragging');try{el.setPointerCapture(e.pointerId)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},320)});
+        el.addEventListener('pointermove',e=>{const d=pc._d;if(!d){if(Math.abs(e.movementX)>4||Math.abs(e.movementY)>4)clearTimeout(t);return}if(d.el!==el)return;const dx=e.clientX-d.x0;el.style.transform=`translateX(${dx}px) scale(1.12)`;const mid=d.rects[k].left+d.rects[k].width/2+dx;let to=k;d.rects.forEach((rc,i)=>{if(i<k&&mid<rc.left+rc.width/2)to=Math.min(to,i);if(i>k&&mid>rc.left+rc.width/2)to=Math.max(to,i)});d.to=to;items.forEach((x,i)=>{if(x===el)return;let sh=0;if(k<to&&i>k&&i<=to)sh=-d.step;if(k>to&&i<k&&i>=to)sh=d.step;x.style.transform=sh?`translateX(${sh}px)`:''});
+          const pr=pc.getBoundingClientRect();if(e.clientX<pr.left+30)pc.scrollLeft-=6;else if(e.clientX>pr.right-30)pc.scrollLeft+=6});
+        const up=()=>{clearTimeout(t);const d=pc._d;if(!d||d.el!==el)return;pc._d=null;pc.classList.remove('dragging');el._dragT=Date.now();document.removeEventListener('touchmove',blk);if(d.to!==k){const [m]=chain.splice(k,1);chain.splice(d.to,0,m)}sync(true)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+        el.addEventListener('click',e=>{if(e.target.closest('.pcx'))return;if(Date.now()-(el._dragT||0)<500)return;const sid=chain[k].sid;if(focus===sid){if(pv&&pv.sid===sid)stopPreview();else preview(sid)}else{if(pv)stopPreview();focus=sid}sync(true)});
+        el.oncontextmenu=e=>e.preventDefault()})}
+      pc.querySelectorAll('[data-cx]').forEach(b=>b.onclick=e=>{e.stopPropagation();rm(+b.dataset.cx)});
+      if(keep)pc.scrollLeft=sl;else pc.scrollLeft=pc.scrollWidth};
     S.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>draw(b.dataset.pc,$('#pq').value));
     $('#pq').onchange=e=>draw(c,e.target.value);
     S.querySelectorAll('.tile[data-sid]').forEach(b=>b.onclick=()=>{const s=byId[b.dataset.sid];if(isLocked(s)){pw(undefined,s);return}
-      const k=chain.indexOf(s.id);
-      if(k>=0){chain.splice(k,1);if(focus===s.id){stopPreview();focus=chain[chain.length-1]||null}}
-      else{if(chain.length>=room){unl()?toast(`1つのレシピに入れられる音は${max}つまでです`):pw(`無料版では、1つのレシピに音を${STEP_MAX}つまで入れられます。`);return}
-        chain.push(s.id);if(pv)stopPreview();focus=s.id}
-      sync()});
-    $('#pTry').onclick=()=>{if(!focus)return;if(pv&&pv.sid===focus)stopPreview();else preview(focus);sync()};
+      const k=ids().indexOf(s.id);
+      if(k>=0){rm(k);return}
+      if(chain.length>=max){unl()?toast(`1つのレシピに入れられる音は${max}つまでです`):pw(`無料版では、1つのレシピに音を${STEP_MAX}つまで入れられます。`);return}
+      chain.push({sid:s.id,st:null});if(pv)stopPreview();focus=s.id;sync()});
+    $('#pTry').onclick=()=>{if(!focus)return;if(pv&&pv.sid===focus)stopPreview();else preview(focus);sync(true)};
     $('#pOk').onclick=()=>{stopPreview();if(chain.length)cb(chain.slice())};
     $('#pBack').onclick=()=>{stopPreview();onBack()};
     sync()};
@@ -5282,7 +5289,7 @@ function openWheelN({title,values,label,cur,done}){openWheel(1,()=>{});const w=$
   const close=()=>{w.classList.remove('show');setTimeout(()=>{w.hidden=true;w.querySelector('.whead b').textContent='長さ'},200)};
   $('#wCancel').onclick=close;w.querySelector('.wbg').onclick=close;$('#wOk').onclick=()=>{const v=values[idx()];close();done(v)}}
 let sheetBack=null;
-function openSheet(html,kind=null){sheetBack=null;$('#sheet').classList.remove('hero','full');document.documentElement.classList.add('sheet-open');$('#sheetBody').innerHTML=html;sheetKind=kind;$('#sheet').classList.add('show');$('#scrim').classList.add('show');$('#sheet').scrollTop=0}
+function openSheet(html,kind=null){sheetBack=null;$('#sheet').classList.remove('hero','full','pkfull');document.documentElement.classList.add('sheet-open');$('#sheetBody').innerHTML=html;sheetKind=kind;$('#sheet').classList.add('show');$('#scrim').classList.add('show');$('#sheet').scrollTop=0}
 function closeSheet(){stopPreview();try{jgStop()}catch(_){}document.documentElement.classList.remove('sheet-open');$('#sheet').classList.remove('show');$('#scrim').classList.remove('show');sheetKind=null}
 function goBackOrClose(){const sh=$('#sheet');if(sheetBack){const f=sheetBack;stopPreview();sh.style.transition='none';sh.style.transform='';void sh.offsetHeight;f();requestAnimationFrame(()=>{sh.style.transition=''});return}closeSheet()}
 document.getElementById('scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -8276,6 +8283,33 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .nfpre button[aria-pressed="true"] small,.nfpre button[aria-pressed="true"] .rec{color:#1c2230;opacity:.8}
 .nfmore{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--muted);font:600 12.5px var(--font-body);cursor:pointer}
 .nfdet{border-top:1px solid rgba(255,255,255,.08);padding-top:4px}
+
+/* 音を選ぶ：全画面・上に順番 */
+.sheet.pkfull{padding-top:0!important}
+.sheet.pkfull .pkhead{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--bg-2);box-shadow:0 10px 18px -12px rgba(0,0,0,.6)}
+.pkh1{display:flex;align-items:center;gap:6px;min-height:40px}
+.pkh1 h2{flex:1;margin:0!important;font-size:18px}
+.pkback{width:36px;height:36px;margin-left:-8px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--text)}
+.pkback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pkhead .pcount{font-size:15px;opacity:.9}
+.pkhead .pchain{display:flex;align-items:center;gap:2px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;margin:6px -16px 0;padding:10px 16px 6px;min-height:58px;scroll-padding:16px}
+.pkhead .pchain.dragging{overflow-x:hidden}
+.pkhead .pci{position:relative;flex:none;width:48px;height:48px;padding:0;border-radius:14px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-x;transition:transform .18s;cursor:pointer}
+.pkhead .pci.lift{transition:none;z-index:3;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.pkhead .pci .mini{width:48px!important;height:48px!important;margin:0!important;border-radius:14px}
+.pkhead .pci.on .mini{box-shadow:0 0 0 2px #ffe2b8,0 0 12px rgba(255,214,160,.4)}
+.pkhead .pci .pcx{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(18,23,34,.96);display:grid;place-items:center;padding:0;cursor:pointer}
+.pkhead .pci .pcx::after{content:'';position:absolute;inset:-8px}
+.pkhead .pci .pcx svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.pkhead .pci i{display:none}
+.pkhead .parw{flex:none;width:14px;height:14px;fill:none;stroke:rgba(255,255,255,.35);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin:0 1px}
+.pkhead .pch-empty{display:flex;gap:10px}
+.pkhead .pch-empty i{width:48px;height:48px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.16)}
+.pkhead .pch-lead{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.sheet.pkfull .pickbar{margin-top:16px}
+/* かんたん設定：カテゴリーをふわっと */
+.usepick.anim .usegrid{animation:useIn .6s ease-out .12s both;transform-origin:50% 0}
+@keyframes useIn{from{opacity:0;transform:translateY(-6px) scale(.985);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 </style>
 </body>
 </html>
