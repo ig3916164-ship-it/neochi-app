@@ -3416,7 +3416,7 @@ function earTo(a,ear){
 }
 /* 本物の音源ファイル：<audio>を使い回すプール。最初のタップで全部「鳴らせる状態」にしておく（iPhone対策） */
 const POOL=[];let poolUnlocked=false;
-function poolNew(){const e=new Audio();e.preload='auto';e.setAttribute('playsinline','');const p={e,n:null,busy:false};POOL.push(p);return p}
+function poolNew(){const e=new Audio();e.preload='auto';e.setAttribute('playsinline','');const p={e,n:null,busy:false};POOL.push(p);e.addEventListener('error',()=>{try{rHealEl(p)}catch(_){}});return p}
 const PKC={},PKU={};
 /* ===== ダウンロード式の音（サウンドパック）=====
    file が 'r:v/xxx' の音は、アプリに入れずネット（Cloudflare R2）に置く。初めて鳴らすときにダウンロードして端末に保存（IndexedDB）、2回目からはネットなしで鳴る。
@@ -3427,8 +3427,17 @@ const FLACOK=(()=>{try{return !!document.createElement('audio').canPlayType('aud
 const RVER={"e/r8_shave": "b", "e/r8_brush": "b", "e/r8_mist_n": "b", "e/r8_hand": "b", "e/r8_foam": "b", "e/r8_foam_slow": "b", "e/r8_swab": "b", "e/r8_shower": "b", "e/r8_shampoo": "b", "e/r8_shampoo_f": "b", "e/r8_towel": "b", "e/r8_bamboo": "b", "v/v_fukafuka": "b", "v/v_goshigoshi": "b", "v/v_kochokocho": "b", "v/v_kokkuri": "b", "v/v_konkon": "b", "v/v_korokoro": "b", "v/v_kotokoto": "b", "v/v_mochimochi": "b", "v/v_mofumofu": "b", "v/v_munya": "b", "v/v_nyannyan": "b", "v/v_patapata": "b", "v/v_pokapoka": "b", "v/v_pukapuka": "b", "v/v_punipuni": "b", "v/v_sarasara": "b", "v/v_soyosoyo": "b", "v/v_suusuu": "b", "v/v_suyasuya": "b", "v/v_tekuteku": "b", "v/v_toiki_yonagi": "b", "v/v_toron": "b", "v/v_torotoro": "b", "v/v_uruuru": "b", "v/v_utouto": "b", "v/v_yoshiyoshi": "b"};
 const rKey=p=>p.split('/').pop()+(RVER[p]?'.'+RVER[p]:'')+'.flac';
 const rSize=s=>s&&s.rz?s.rz[0]:0;
-let _rdb=null;const rDB=()=>_rdb||(_rdb=new Promise((res,rej)=>{try{const q=indexedDB.open('neochi-snd',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}));
-function rIdb(mode,fn){return rDB().then(db=>new Promise((res,rej)=>{const t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+let _rdb=null;const rDB=()=>_rdb||(_rdb=new Promise((res,rej)=>{try{const q=indexedDB.open('neochi-snd',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{const db=q.result;/* iPhoneは長くバックグラウンドにいると保存庫との接続が切れることがある。切れたら次に使うときにつなぎ直す */db.onclose=()=>{if(_rdb)dlog('db closed');_rdb=null};db.onversionchange=()=>{try{db.close()}catch(_){}_rdb=null};res(db)};q.onerror=()=>{_rdb=null;rej(q.error)}}catch(e){_rdb=null;rej(e)}}));
+function rIdb1(mode,fn){return rDB().then(db=>new Promise((res,rej)=>{let t;try{t=db.transaction('f',mode)}catch(e){rej(e);return}let q;try{q=fn(t.objectStore('f'))}catch(e){rej(e);return}t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+function rIdb(mode,fn){return rIdb1(mode,fn).catch(e=>{dlog('db retry '+(e&&e.name));const o=_rdb;_rdb=null;try{o&&o.then(d=>{try{d.close()}catch(_){}}).catch(()=>{})}catch(_){}return rIdb1(mode,fn)})}
+/* 戻ってきたときなど：保存庫につなぎ直し、古いblobのURLを捨てる（次に鳴らすとき新しく読み直す） */
+function rReset(why){dlog('reset '+why);_rdb=null;Object.keys(RURL).forEach(k=>{try{URL.revokeObjectURL(RURL[k])}catch(_){}delete RURL[k]});Object.keys(PKU).forEach(k=>{if(k.startsWith('r:'))delete PKU[k]});try{POOL.forEach(p=>{if(!p.busy&&p.src&&String(p.src).startsWith('r:'))p.src=null})}catch(_){}}
+/* 鳴らそうとした音が「再生できない」になったら、その音だけ読み直して1回だけやり直す */
+function rHealEl(p){const src=p.src;if(!src||!String(src).startsWith('r:')||!p.e.error)return;const now=Date.now();if(p._heal&&now-p._heal<8000)return;p._heal=now;dlog('heal '+src.slice(2)+' code'+p.e.error.code);
+  const k=rKey(src.slice(2));if(RURL[k]){try{URL.revokeObjectURL(RURL[k])}catch(_){}delete RURL[k]}delete PKU[src];_rdb=null;
+  pkUrl(src).then(u=>{if(p.src!==src)return;p.e.src=u;if(p.busy)p.e.play().catch(e=>dlog('heal play NG '+(e&&e.name)))}).catch(e=>dlog('heal NG '+(e&&e.message)))}
+let _rHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){_rHid=Date.now();return}if(_rHid&&Date.now()-_rHid>30000)rReset('visible '+Math.round((Date.now()-_rHid)/60000)+'min')});
+addEventListener('pageshow',e=>{if(e.persisted)rReset('pageshow')});
 const RPARTS={"v/v_suyasuya": 2, "v/v_munya": 2, "v/v_mofumofu": 2, "v/v_suusuu": 3, "v/v_toiki_yonagi": 2, "e/r8_shave": 4, "e/r8_brush": 2, "e/r8_hand": 2, "e/r8_foam": 2, "e/r8_foam_slow": 3, "e/r8_swab": 3, "e/r8_shower": 2, "e/r8_shampoo": 4, "e/r8_shampoo_f": 4, "e/r8_towel": 2, "e/r8_bamboo": 2, "v/v_mochimochi": 2, "v/v_utouto": 2};const RHAS=new Set(),RURL={},RDL={};let rReady=false;
 const rValid=()=>{const v=new Set();ALLS.forEach(x=>{if(x.file&&x.file.startsWith('r:'))v.add(rKey(x.file.slice(2)))});return v};
 rIdb('readonly',s=>s.getAllKeys()).then(ks=>{try{const v=rValid();const old=(ks||[]).filter(k=>typeof k==='string'&&k.endsWith('.flac')&&!v.has(k));if(old.length){dlog('古い版を掃除 '+old.length);old.forEach(k=>rIdb('readwrite',s=>s.delete(k)).catch(()=>{}))}}catch(_){}return ks}).then(k=>{(k||[]).forEach(x=>RHAS.add(x));rReady=true;rSync()}).catch(()=>{rReady=true});
@@ -3570,7 +3579,7 @@ function pkBytes(src){const [,n,o,l]=src.split(':').map(Number),url='snd/s'+n+'.
   PKB[src]=p;p.catch(()=>{delete PKB[src]});return p}
 const ABSZ=new Map(),ABMAX=280e6;
 function audioBuf(src){if(ABUF.has(src)){const v=ABUF.get(src);ABUF.delete(src);ABUF.set(src,v);return v}
-  initAudio();const p=(src.startsWith('pk:')?pkBytes(src):src.startsWith('r:')?pkUrl(src).then(u=>fetch(u)).then(r=>r.arrayBuffer()):fetch(src).then(r=>r.arrayBuffer())).then(b=>new Promise((res,rej)=>ctx.decodeAudioData(b.slice(0),res,rej)));
+  initAudio();const p=(src.startsWith('pk:')?pkBytes(src):src.startsWith('r:')?pkUrl(src).then(u=>fetch(u)).then(r=>r.arrayBuffer()).catch(e=>{dlog('buf retry '+src.slice(2));const k=rKey(src.slice(2));if(RURL[k]){try{URL.revokeObjectURL(RURL[k])}catch(_){}delete RURL[k]}delete PKU[src];_rdb=null;return pkUrl(src).then(u=>fetch(u)).then(r=>r.arrayBuffer())}):fetch(src).then(r=>r.arrayBuffer())).then(b=>new Promise((res,rej)=>ctx.decodeAudioData(b.slice(0),res,rej)));
   ABUF.set(src,p);p.catch(()=>ABUF.delete(src));
   /* 長いボイスは1つで数十MBになるので、数ではなく大きさで古いものから捨てる（iPhoneのメモリ不足で読み込みが失敗するのを防ぐ） */
   p.then(b=>{ABSZ.set(src,b.length*b.numberOfChannels*4);let tot=0;ABSZ.forEach(v=>tot+=v);if(tot<=ABMAX)return;
@@ -5318,8 +5327,9 @@ document.addEventListener('pointerdown',e=>{const f=document.activeElement;if(f&
 /* ---------- background fireflies / embers (subtle) ---------- */
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const cv=document.createElement('canvas');cv.id='fx';document.body.prepend(cv);const x=cv.getContext('2d');let W,H,dpr;
- const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)};fit();addEventListener('resize',fit);
- const ps=[];let next=performance.now()+1200,last=performance.now(),kindNow=null;
+ const ps=[];/* 画面の大きさが変わったら描き直す。長くバックグラウンドにいた後、iPhoneが一瞬だけ違う大きさを伝えて、粒が大きく引きのばされることがあるため */
+ const fit=()=>{const w=innerWidth,h=innerHeight;if(w<60||h<60)return;dpr=Math.min(2,devicePixelRatio||1);W=w;H=h;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);ps.length=0};fit();addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,60)});
+ let next=performance.now()+1200,last=performance.now(),kindNow=null;
  /* 背景の粒の種類：どれも主張は弱め。光の粒以外はプレミアム */
  const KIND=()=>{let k=store.get('fxKind','glow');if(k==='rain')k='rain2';return (k!=='glow'&&!unl())?'glow':k};
  const CFG={glow:{max:9,gap:[1500,4500]},rain:{max:26,gap:[90,260]},rain2:{max:70,gap:[25,70]},snow:{max:22,gap:[350,900]},petal:{max:10,gap:[900,2200]},leaf:{max:8,gap:[1200,2600]},star:{max:2,gap:[5000,11000]}};
@@ -5333,7 +5343,7 @@ document.addEventListener('pointerdown',e=>{const f=document.activeElement;if(f&
   else if(k==='leaf'){p={k,x:R(0,W),y:-12,vy:R(20,34),vx:R(-8,8),amp:R(14,30),f:R(.25,.55),ph:R(0,6.3),rot:R(0,6.3),vr:R(-1.6,1.6),s:R(4,6.5),c:[[214,140,80],[196,112,72],[222,178,92]][Math.floor(R(0,3))],a:R(.2,.34),life:60000}}
   else if(k==='star'){p={k,x:R(W*.2,W*1.1),y:R(-10,H*.35),vx:-R(260,380),vy:R(110,170),len:R(50,90),a:R(.35,.55),life:1600}}
   p.born=t;ps.push(p);next=t+R(c.gap[0],c.gap[1])};
- const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const k=KIND();if(k!==kindNow){kindNow=k;ps.length=0;next=t+300}
+ const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(Math.abs(innerWidth-W)>1||Math.abs(innerHeight-H)>1||cv.width!==Math.round(W*dpr))fit();const k=KIND();if(k!==kindNow){kindNow=k;ps.length=0;next=t+300}
   if(!store.get('fx',true)||document.documentElement.classList.contains('light')&&false){x.clearRect(0,0,W,H);ps.length=0;requestAnimationFrame(loop);return}
   if(!document.hidden){if(t>next&&ps.length<CFG[k].max)spawn(t);
    x.clearRect(0,0,W,H);
