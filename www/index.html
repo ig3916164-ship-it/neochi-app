@@ -1726,6 +1726,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
   <div class="set">
     <div class="row"><span>バックグラウンドで再生<br><small>画面を消しても流し続ける</small></span><button class="switch" role="switch" aria-checked="true" data-set="bg"></button></div>
     <div class="row"><span>音を大きくしたとき、雑音を自動でおさえる<br><small>音量を上げるほど、録音の小さな雑音を強めにおさえます</small></span><button class="switch" role="switch" aria-checked="true" data-set="nz"></button></div>
+    <div class="row"><span>「合う」のしるしを出す<br><small>音を鳴らすと、いっしょに鳴らすと心地いい音の右上に「合う」が出ます</small></span><button class="switch" role="switch" aria-checked="true" data-set="fit"></button></div>
     <div class="fxset"><div class="row"><span>背景の粒<br><small>うしろでそっと降ってくる</small></span><button class="switch" role="switch" aria-checked="true" data-set="fx"></button></div>
     <div class="fxgrid" id="fxGrid"></div></div>
     <button class="row rowbtn" id="bedRow" hidden><span>寝たい時間<br><small id="bedSub">ホームの時計がお知らせ</small></span><small id="bedVal">未設定</small><i class="chev">›</i></button>
@@ -1760,7 +1761,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
 <div class="mix" id="mix">
   <button class="open" id="openMix" aria-label="再生中の詳細を開く">
     <div class="stack" id="stack"></div>
-    <div class="mix-text"><b id="mixTitle">現在のミックス</b><span id="mixSub"></span><div class="rprog" id="rprog" hidden></div></div>
+    <div class="mix-text"><b id="mixTitle">現在のミックス</b><span class="mxbars" id="mixBars"></span><span id="mixSub"></span><div class="rprog" id="rprog" hidden></div></div>
   </button>
   <button class="play" id="playBtn" aria-label="一時停止"><svg viewBox="0 0 24 24" id="playIcon"></svg></button>
 </div>
@@ -3976,6 +3977,54 @@ const _tw=t=>[...t].reduce((a,c)=>a+(/[\x20-\x7e\uff61-\uff9f]/.test(c)?.55:1),0
 function tileName(s){let t=TNAME[s.id]||dispName(s);t=t.replace(/（(ふわ息|くっきり)）$/,'');
   if(!t.includes('|')){const m=t.match(/^(.+?)（(.+)）$/);if(m)t=m[1]+'|'+m[2]}
   const [a,b]=t.split('|');return {h:b?`${a}<small>${b}</small>`:a,nx:_tw(a)>7.05}}
+
+/* ===== 相性（試作Gから）：音の役割（ずっと鳴る土台／ゆらぐ音／ときどき鳴る音）・高さ・場所 ===== */
+const FIT_P={rain:['雨の日の部屋','窓の外で雨が降っています','#2d4a6e'],country:['田舎の夏の夜','田んぼと縁側のあたり','#2c4a38'],home:['夜の部屋','灯りを落とした自分の部屋','#4a3c52'],forest:['夜の森','木々のあいだ、静かな山の中','#24483a'],sea:['夜の海辺','波打ち際の近く','#1f4a6e'],fire:['焚き火のそば','火のはぜる音が近い','#6a3e22'],ear:['耳かき処','すぐ耳もとで','#4f3a5e'],night:['夏の夜','虫と夜の生きもの','#2a3656'],water:['水辺','せせらぎの近く','#1f4a50'],storm:['雷の夜','遠くで空が鳴っている','#3a3560'],morning:['夜明けの森','鳥が鳴きはじめるころ','#3a4a3a'],work:['夜の机','静かに手を動かす時間','#3a3f52'],summer:['夏の縁側','風鈴が揺れている','#4a4630'],body:['すぐそばに誰か','ゆっくりした鼓動','#5a3442'],winter:['雪の夜','しんしんと冷える外','#2e3e5a'],travel:['夜の移動','ゆられながら眠る','#33405a'],city:['夜の街','遠くに人の気配','#3e3a52']};
+const FIT_NEAR=['rain|home','rain|country','water|forest','night|country','fire|home','sea|night','ear|home','ear|rain','forest|night','summer|night','summer|country','water|country','rain|forest','body|home','fire|night','winter|fire','winter|home','winter|forest','travel|rain','travel|night','city|rain','city|night','work|rain','work|night','body|rain','ear|body','fire|forest','storm|home','storm|rain'];
+const FIT_CLASH=['sea|home','sea|work','ear|forest','ear|sea','ear|country','ear|night','work|forest','work|sea','work|country','storm|ear','morning|night','morning|storm','body|forest','body|sea','ear|travel','ear|city','summer|winter','sea|winter','fire|sea'];
+function sTag(s){if(s._tg)return s._tg;const n=(s.n||'')+'・'+(s.n0||'')+'・'+(s.al||''),sec=s.sec||'',has=re=>re.test(n);let pl=[],role='tex',band='mid';
+  if(sec==='雨'){pl=['rain'];role='bed';if(has(/窓|屋根|部屋|トタン|傘|車|テント|軒|雨どい|和室|室|温室|番傘/))pl.push('home');if(has(/田舎|田んぼ|竹|森|木|葉/))pl.push('country');if(has(/雷|嵐|台風|雹/)){pl.push('storm');band='lo'}}
+  else if(sec==='水辺'){pl=['water'];role='bed';if(has(/海|波|浜|潮|砂|クジラ|イルカ|船|桟橋/))pl=['sea'];if(has(/川|沢|せせらぎ|渓流|滝|筧|竹から|用水|雪どけ/))pl.push('forest');if(has(/しずく|水滴|雫|鍾乳/)){role='ev';band='hi'}}
+  else if(sec==='森・風'){pl=['forest'];role='bed';band='lo';if(has(/吹雪|北極|冬|雪/))pl=['winter'];if(has(/葉|枝|落ち葉|踏む|散歩/)){role='tex';band='hi'}}
+  else if(sec==='火'){pl=['fire','home'];role='tex';if(has(/焚き火/))pl=['fire','forest']}
+  else if(sec==='虫・カエル'){pl=['country','night','summer'];role=has(/カエル/)?'ev':'tex';band='hi'}
+  else if(sec==='鳥'){pl=['forest','morning'];role='ev';band='hi';if(has(/フクロウ/))pl=['forest','night']}
+  else if(sec==='生きもの'){pl=has(/ネコ|猫|犬|ウサギ|ハムスター/)?['home','body']:['country'];role='ev'}
+  else if(sec==='家の中'||sec==='暮らし・街'){pl=['home'];if(has(/時計|メトロノーム|チクタク/)){role='ev';band='hi'}else if(has(/冷蔵庫|換気扇|扇風機|空調|エアコン|サーバー/)){role='bed';band='lo'}}
+  else if(sec==='乗りもの'){pl=['travel','night'];role='bed';band='lo'}
+  else if(sec==='街'){pl=['city'];role='bed'}
+  else if(sec==='ノイズ'){pl=['any'];role='bed';band=has(/ブラウン|ブラック|低|地鳴り|うねり/)?'lo':has(/ホワイト|ブルー|バイオレット|グレー/)?'hi':'mid'}
+  else if(sec==='脳波'||sec==='メロディー'||sec==='世界観'){pl=['any'];role='tex';band=has(/低音|ドローン|地鳴り/)?'lo':'mid'}
+  else if(sec==='添い寝'){pl=['body','home'];role=has(/心音|鼓動/)?'ev':'tex';band=has(/心音|胎内|鼓動/)?'lo':'mid'}
+  else if(sec==='ささやき'){pl=['ear','body'];role='tex';band='hi'}
+  else if(/耳かき|ヘッドスパ|美容室|理容室|フェイシャル|マッサージ/.test(sec)){pl=['ear'];role='tex';band='hi'}
+  else if(sec==='キーボード'){pl=['work','home'];role='ev';band='hi'}
+  else if(sec==='音だけ'){pl=['home','work'];role='tex';band='hi'}
+  else pl=['any'];
+  return s._tg={pl,role,band}}
+function fitPv(A,B){if(A.includes('any')||B.includes('any'))return 1;const h=(L,x,y)=>L.includes(x+'|'+y)||L.includes(y+'|'+x);let n=0,c=0;A.forEach(x=>B.forEach(y=>{if(h(FIT_NEAR,x,y))n=1;if(h(FIT_CLASH,x,y))c=1}));if(A.some(x=>B.includes(x)))return 3;if(c&&n)return 0;if(c)return -3;return n?1:0}
+const FIT_BN={lo:'低い',mid:'まんなかの',hi:'高い'};
+function fitCmp(sel,c){if(!sel.length||sel.includes(c.id))return null;let sc=0;const why=[],bad=[],f=sTag(c),T=sel.map(id=>sTag(byId[id]));
+  const P=T.map(t=>fitPv(t.pl,f.pl)),m=Math.min(...P);if(m<0){sc-=3;bad.push('場所がちぐはぐ')}else if(m===3){sc+=3;why.push('同じ場所で鳴る音')}else if(m===1){sc+=1;why.push('近い場所の音')}
+  const beds=T.filter(t=>t.role==='bed'),evs=T.filter(t=>t.role==='ev');
+  if(f.role==='bed'){if(!beds.length){sc+=2;why.push('ずっと鳴る土台になる')}else if(beds.some(t=>t.band===f.band)){sc-=2;bad.push('同じ高さの音が重なる')}}
+  else{if(beds.length){sc+=2;why.push('土台の上で、ときどき鳴る')}if(f.role==='ev'&&evs.length>=2){sc-=2;bad.push('ときどき鳴る音が多すぎる')}}
+  if(!T.some(t=>t.band===f.band)){sc+=1;why.push(FIT_BN[f.band]+'音のすき間を埋める')}
+  if(sel.length>=3)sc-=1;return{sc,why,bad}}
+let FIT={sel:[],r:{},ok:new Set(),good:[]};
+const fitOn=()=>store.get('fitMark',true),plOn=()=>store.get('plOrder',false);
+function fitCalc(){const sel=[...manual].filter(k=>active.has(k)&&byId[k]&&!byId[k].bgm);const r={};if(sel.length)SOUNDS.forEach(s=>{if(s.bgm||isLocked(s)&&false)return;const v=fitCmp(sel,s);if(v)r[s.id]=v});
+  const good=Object.keys(r).filter(k=>r[k].sc>=3&&!r[k].bad.length).sort((a,b)=>r[b].sc-r[a].sc);return FIT={sel,r,ok:new Set(good.slice(0,4)),good:good.slice(0,8)}}
+function fitSync(){fitCalc();const ids=plOn()?new Set(FIT.good):FIT.ok,show=fitOn();
+  document.querySelectorAll('.tile[data-sid]').forEach(b=>{if(b.closest('.picker'))return;const tag=b.querySelector('.tag');if(!tag)return;const want=show&&ids.has(b.dataset.sid)&&!isManualOn(b.dataset.sid);const f=tag.querySelector('.badge.fit');if(want&&!f)tag.insertAdjacentHTML('beforeend','<span class="badge fit">合う</span>');else if(!want&&f)f.remove()});
+  const pc=document.getElementById('plCard');if(pc){const d=document.createElement('div');d.innerHTML=placeCard();pc.replaceWith(d.firstElementChild||d)}}
+function placeCard(){if(!plOn())return '<div id="plCard" hidden></div>';const ids=FIT.sel;let t='',nm,sub,bg;
+  if(ids.length){const c={};ids.forEach(id=>sTag(byId[id]).pl.forEach(x=>{if(x!=='any')c[x]=(c[x]||0)+1}));const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];const P=FIT_P[top]||['今夜のミックス','いま鳴っている音に合わせて','#3a3f52'];t='この音が似合う場所';nm=P[0];sub=P[1];bg=`linear-gradient(135deg,${P[2]}d9,${P[2]}40)`}
+  else{nm='今夜の一音を選んでください';sub='その音に寄りそう音たちが、ここに集まってきます';bg='linear-gradient(135deg,rgba(226,210,138,.12),rgba(255,255,255,.02))'}
+  return `<div class="plcard" id="plCard" style="background:${bg}">${t?`<small>${t}</small>`:''}<b>${nm}</b><span>${sub}</span></div>`}
+const PL_SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.3L12 20l-2.2-6.7L3 11l6.8-2.4z"/></svg>';
+function lcRow(n){return `<div class="lcrow"><p class="lcount"><b>${n}</b>の音</p><span class="pllab${plOn()?' on':''}">相性順</span><button class="plsw" id="plSw" role="switch" aria-checked="${plOn()}" aria-label="相性のいい順に並べる"><i>${PL_SPARK}</i></button></div>${placeCard()}`}
+function fitOrder(list){if(!plOn()||!FIT.sel.length)return null;const on=list.filter(s=>FIT.sel.includes(s.id)),gs=new Set(FIT.good),g=FIT.good.map(id=>list.find(s=>s.id===id)).filter(Boolean);return [...on,...g,...list.filter(s=>!FIT.sel.includes(s.id)&&!gs.has(s.id))]}
 function tileHTML(s,{picker=false}={}){
   const on=picker?false:isManualOn(s.id),lock=isLocked(s);
   return `<button class="tile${lock?' locked':''}${s.repl?' nosnd':''}${rReady&&rNeed(s)?' rdl':''}" data-sid="${s.id}" data-c="${s.c}" aria-pressed="${on}"><span class="tag${ICON_FILL[s.icon]?'':' nofill'}" style="--ic2:${iconCol(s)}"><span class="dot">${svg(s.icon)}</span>${lock?`<span class="badge lock">${ICON_LOCK}</span>`:on&&!picker?`<span class="badge on">${ICON_NOTE}</span>`:''}${favs.has(s.id)&&!picker?`<span class="badge fav">${ICON_HEART}</span>`:''}</span>${(n=>`<span class="label${n.nx?' nx':''}">${n.h}</span>`)(tileName(s))}</button>`;
@@ -4238,8 +4287,10 @@ function renderSound(){
     el.innerHTML=`<h2 class="sec"><span>無料<small class="secn">${fr.length}</small></span></h2><div class="grid">${fr.map(s=>tileHTML(s)).join('')}</div>`+(pd.length?`<h2 class="sec"><span>プレミアム<small class="secn">${pd.length}</small></span></h2><div class="grid">${pd.map(s=>tileHTML(s)).join('')}</div>`:'')+'<p class="note">上が無料の音、下がプレミアムの音です。</p>';
     bindTiles(el,toggleSound);warmVisible(el);return}
   const flat=chip==='all'||chip==='fav'||!!query||!!SECCHIP[chip];
-  el.innerHTML=(flat?`<p class="lcount"><b>${list.length}</b>の音</p><div class="grid" style="margin-top:14px">${bySec(list).map(s=>tileHTML(s)).join('')}</div>`:SECS2.map(sec=>{const it=clu(list.filter(s=>sec2(s)===sec));return it.length?`<h2 class="sec"><span>${sec}<small class="secn">${it.length}</small></span></h2><div class="grid">${it.map(s=>tileHTML(s)).join('')}</div>`:''}).join(''))+'<p class="note">鍵マークはプレミアムの音です。長押しで詳細とお気に入り。</p>';
-  bindTiles(el,toggleSound);
+  fitCalc();const fo=flat?fitOrder(list):null;
+  el.innerHTML=(flat?`${lcRow(list.length)}<div class="grid${fo?' plord':''}" style="margin-top:14px">${(fo||bySec(list)).map(s=>tileHTML(s)).join('')}</div>`:SECS2.map(sec=>{const it=clu(list.filter(s=>sec2(s)===sec));return it.length?`<h2 class="sec"><span>${sec}<small class="secn">${it.length}</small></span></h2><div class="grid">${it.map(s=>tileHTML(s)).join('')}</div>`:''}).join(''))+'<p class="note">鍵マークはプレミアムの音です。長押しで詳細とお気に入り。</p>';
+  bindTiles(el,toggleSound);fitSync();
+  const sw=$('#plSw');if(sw)sw.onclick=()=>{const v=!plOn();store.set('plOrder',v);if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}renderSound()};
   warmVisible(el);
 }
 /* 画面に見えている音のファイルを、タップされる前から読み込んでおく */
@@ -4256,7 +4307,8 @@ function pumpWarm(){while(warmBusy<3&&warmQ.length){const f=warmQ.shift();if(POO
 function hardStopAll(){stopRecipe();manual.clear();bgmId=null;if(!ctx)return;const now=ctx.currentTime;
   for(const [k,a] of [...active.entries()]){try{a.g.gain.cancelScheduledValues(now);a.g.gain.setValueAtTime(0,now);if(a.panStop)a.panStop();a.stop();[a.g,a.pan,a.lv].forEach(n=>n.disconnect())}catch(e){}active.delete(k)}
   if(sleepGain){sleepGain.gain.cancelScheduledValues(now);sleepGain.gain.setValueAtTime(1,now)}setTimer(0);syncTiles();refresh()}
-function toggleSound(sid){
+function toggleSound(sid){const r=toggleSound0(sid);try{if(curTab==='sound'&&mode==='sound'&&plOn()&&$('#plSw')){const y=scrollY;renderSound();scrollTo(0,y)}else fitSync()}catch(_){}return r}
+function toggleSound0(sid){
   const s=byId[sid];if(s&&s.repl){toast('ライセンスの都合で外した音のため、今は再生できません（差し替え待ち）');return}if(isLocked(s)){paywall(undefined,s);return}
   if(rp){if(paused){hardStopAll();resume()}else stopAll();toast('レシピを終了して、サウンドに切り替えました')}
   if(!isManualOn(sid)&&curTab!=='scene'&&endScene(.4))toast('シーンを終了して、サウンドに切り替えました');
@@ -5026,7 +5078,7 @@ function renderMe(){
   if(premium)$('#unbuy').onclick=()=>{premium=false;store.set('premium',false);renderMe();toast('無料版の表示に戻しました')};
   else{bindPlans($('#premiumBox'));$('#restore').onclick=()=>toast('（試作）復元する購入はありません')}
 
-  document.querySelectorAll('.set .switch').forEach(b=>{if(b.dataset.set==='bg')b.setAttribute('aria-checked',String(bgOn()));if(b.dataset.set==='fx')b.setAttribute('aria-checked',String(store.get('fx',true)));if(b.dataset.set==='nz')b.setAttribute('aria-checked',String(nzAutoOn()));if(b.dataset.set==='nat')b.setAttribute('aria-checked',String(store.get('natTry',true)));if(b.dataset.set==='notify')b.setAttribute('aria-checked',String(!!store.get('notifyAt',null)));b.onclick=()=>{const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(v));if(b.dataset.set==='fx'){store.set('fx',v);store.set('fxUserOff',!v)}if(b.dataset.set==='nz'){store.set('nzAuto',v);nzAutoAll(true)}if(b.dataset.set==='nat'){store.set('natTry',v)}if(b.dataset.set==='notify'){if(v){b.setAttribute('aria-checked','false');openNotify();return}store.set('notifyAt',null);scheduleNotify();renderMe();toast('通知をオフにしました');return}if(b.dataset.set==='bg'){store.set('bgPlay',v);if(ctx){ctx._routed=true;routeOutput()}}}});
+  document.querySelectorAll('.set .switch').forEach(b=>{if(b.dataset.set==='bg')b.setAttribute('aria-checked',String(bgOn()));if(b.dataset.set==='fx')b.setAttribute('aria-checked',String(store.get('fx',true)));if(b.dataset.set==='nz')b.setAttribute('aria-checked',String(nzAutoOn()));if(b.dataset.set==='nat')b.setAttribute('aria-checked',String(store.get('natTry',true)));if(b.dataset.set==='fit')b.setAttribute('aria-checked',String(fitOn()));if(b.dataset.set==='notify')b.setAttribute('aria-checked',String(!!store.get('notifyAt',null)));b.onclick=()=>{const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(v));if(b.dataset.set==='fx'){store.set('fx',v);store.set('fxUserOff',!v)}if(b.dataset.set==='nz'){store.set('nzAuto',v);nzAutoAll(true)}if(b.dataset.set==='nat'){store.set('natTry',v)}if(b.dataset.set==='fit'){store.set('fitMark',v);fitSync()}if(b.dataset.set==='notify'){if(v){b.setAttribute('aria-checked','false');openNotify();return}store.set('notifyAt',null);scheduleNotify();renderMe();toast('通知をオフにしました');return}if(b.dataset.set==='bg'){store.set('bgPlay',v);if(ctx){ctx._routed=true;routeOutput()}}}});
 }
 /* 試作：色をその場で調整（端末に保存。決まったらコードをコピーして送ってもらう） */
 const TUNE=[['--rc0a','01 ヘッドスパ カード（明）'],['--rc0b','01 ヘッドスパ カード（暗）'],['--rh0','01 ヘッドスパ 詳細の上'],['--rc1a','02 雨の夜 カード（明）'],['--rc1b','02 雨の夜 カード（暗）'],['--rh1','02 雨の夜 詳細の上'],['--rc2a','03 焚き火 カード（明）'],['--rc2b','03 焚き火 カード（暗）'],['--rh2','03 焚き火 詳細の上'],['--rc3a','04 図書館 カード（明）'],['--rc3b','04 図書館 カード（暗）'],['--rh3','04 図書館 詳細の上'],['--rc4a','05 耳元 カード（明）'],['--rc4b','05 耳元 カード（暗）'],['--rh4','05 耳元 詳細の上'],['--breath-a','深呼吸（明）'],['--breath-b','深呼吸（暗）'],['--focus-a','集中タイマー（明）'],['--focus-b','集中タイマー（暗）']];
@@ -5091,7 +5143,7 @@ function refresh(){try{syncMyPlay()}catch(_){}
   if(bgmId&&rp)sub+='・♪ '+byId[bgmId].n;
   if(paused)sub+='・一時停止中';
   if(timerEnd){const l=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));sub+=`・残り ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`}
-  $('#mixTitle').textContent=title;$('#mixSub').textContent=sub;tickProg();
+  $('#mixTitle').textContent=title;$('#mixSub').textContent=sub;try{const mb=$('#mixBars'),L=rp?[]:ids.filter(i=>!byId[i].bgm);mb.innerHTML=L.map(i=>{const a=active.get(i);return `<i style="flex:${Math.max(.08,uiOf(i,a)).toFixed(2)};background:${iconCol(byId[i])}"></i>`}).join('');mb.hidden=!L.length}catch(_){}tickProg();
   $('#playIcon').innerHTML=paused?ICON_PLAY:ICON_PAUSE;$('#playBtn').setAttribute('aria-label',paused?'再生':'一時停止');
   const key=ids.join(',')+'|'+bgmId+'|'+bw+'|'+timerMin+'|'+(rp?rp.idx:'');if(sheetKind==='mix'&&key!==mixKey){mixKey=key;drawMix(true)}
 }
@@ -5152,7 +5204,7 @@ function drawMix(keep){
   const tl=timerEnd?Math.max(0,Math.ceil((timerEnd-Date.now())/60000)):0;
   const body=`<div class="mixhead"><h2>${rp?rp.recipe.name:'現在のミックス'}</h2><div class="mxbtns"><button class="mixplay mxi" id="mixPlay" aria-label="${paused?'再生':'一時停止'}"><svg viewBox="0 0 24 24">${paused?ICON_PLAY:ICON_PAUSE}</svg></button><button class="mxi${timerEnd?' on':''}" id="mixTimer" aria-label="タイマー"><svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>${timerEnd?`<em>${tl}</em>`:''}</button>${rp?'':`<button class="mxi" id="mixShare" aria-label="このミックスを共有"><svg viewBox="0 0 24 24" class="ln"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button>`}</div></div>${rp?'':'<p class="lead">音ごとの音量を変えられます。</p>'}
    ${rp?`<div class="rprog sheetprog" id="sheetProg">${progHTML()}</div><ol class="rsteps">${rp.recipe.steps.map((s,k)=>`<li class="${k<rp.idx?'done':k===rp.idx?'cur':''}" data-jump="${k}" role="button" tabindex="0"><span${(byId[s.sid].missing||byId[s.sid].repl)?' class="nosnd-step"':''}>${k+1}. ${byId[s.sid].n}${unl()?withTxt(s):''}</span><span>${s.min}分</span></li>`).join('')}</ol><h3 class="row-h" style="margin:16px 0 4px">いま鳴っている音</h3>`:''}
-   <div id="mixItems">${ids.map(sid=>{const a=active.get(sid);return `<div class="item">${litMini(byId[sid])}<div class="nm">${byId[sid].n}</div><input type="range" min="0" max="100" value="${Math.round((rp?a.vol:uiOf(sid,a))*100)}" data-v="${sid}" aria-label="${byId[sid].n}の音量"><button class="adjb" data-adj="${sid}" aria-label="${byId[sid].n}を調整"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="x" data-x="${sid}" aria-label="外す">×</button></div>`}).join('')||'<div class="empty">いま鳴っている音はありません。</div>'}</div>
+   <div id="mixItems">${ids.map(sid=>{const a=active.get(sid);return `<div class="item" style="--sc:${iconCol(byId[sid])}">${litMini(byId[sid])}<div class="nm">${byId[sid].n}</div><input type="range" min="0" max="100" value="${Math.round((rp?a.vol:uiOf(sid,a))*100)}" data-v="${sid}" aria-label="${byId[sid].n}の音量"><button class="adjb" data-adj="${sid}" aria-label="${byId[sid].n}を調整"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="x" data-x="${sid}" aria-label="外す">×</button></div>`}).join('')||'<div class="empty">いま鳴っている音はありません。</div>'}</div>
    ${rp?`<h3 class="row-h" style="margin:18px 0 6px">バックサウンド <small>再生したまま変えられます</small></h3>
    <div class="bg2">${rp?`<div class="bgc"><div class="bgc-h"><span class="bgi">${BG_ICON}</span><b>環境音</b></div><button class="bgpick" id="liveBase"><span>${rp.base?byId[rp.base].n:'なし'}</span><i>›</i></button>${rp.base&&active.has(rp.base)?`<input type="range" min="0" max="100" value="${Math.round(active.get(rp.base).vol*100)}" data-v="${rp.base}" aria-label="環境音の音量"><button class="textlink" id="baseNo" style="margin:4px 0 0">環境音をなしにする</button>`:''}</div>`:''}
    <div class="bgc"><div class="bgc-h"><span class="bgi">${ICON_NOTE}</span><b>BGM</b></div><button class="bgpick" id="addMusic"><span>${bgmId?byId[bgmId].n:'なし'}</span><i>›</i></button>${bgmId&&active.has(bgmId)?`<input type="range" min="0" max="100" value="${Math.round(active.get(bgmId).vol*100)}" data-v="${bgmId}" aria-label="BGMの音量"><button class="textlink" id="bgmNo" style="margin:4px 0 0">BGMをなしにする</button>`:''}</div></div>`:''}
@@ -8311,6 +8363,38 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 /* かんたん設定：カテゴリーをふわっと */
 .usepick.anim .usegrid{animation:useIn .6s ease-out .12s both;transform-origin:50% 0}
 @keyframes useIn{from{opacity:0;transform:translateY(-6px) scale(.985);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+
+/* ===== 試作Gから：音ごとの色・合う・相性順 ===== */
+.tile .badge.on{left:-4px!important;right:auto!important;top:auto!important;bottom:-4px!important}
+.tile.rdl .tag::after{top:auto!important;bottom:-4px!important;right:-4px!important}
+.tile.locked.rdl .tag::after{display:none!important}
+.tile .badge.fit{left:auto!important;right:-8px!important;top:-8px!important;bottom:auto!important;width:auto!important;height:20px!important;padding:0 6px;border-radius:10px!important;background:#e2d28a!important;color:#1c2230;font:700 10.5px/20px var(--font-body);box-shadow:0 2px 6px rgba(0,0,0,.35)!important;z-index:4;animation:fitIn .35s ease-out both}
+@keyframes fitIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.tile .badge.lock{left:auto!important;right:-4px!important;bottom:-4px!important;top:auto!important}
+.lcrow{display:flex;align-items:center;gap:8px;margin:2px 2px 0}
+.lcrow .lcount{flex:1;margin:0!important}
+.pllab{font-size:11.5px;letter-spacing:.06em;color:#a8a9b1;transition:color .3s}
+.pllab.on{color:#e2d28a}
+.plsw{position:relative;flex:none;width:46px;height:26px;border-radius:999px;padding:0;cursor:pointer;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);transition:background .3s,border-color .3s,box-shadow .3s}
+.plsw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#7d8190;display:grid;place-items:center;transition:left .32s cubic-bezier(.3,1.3,.5,1),background .3s,box-shadow .3s}
+.plsw i svg{width:11px;height:11px;fill:#1c2230;opacity:0;transition:opacity .25s}
+.plsw[aria-checked="true"]{background:rgba(226,210,138,.22);border-color:rgba(226,210,138,.6);box-shadow:0 0 12px rgba(226,210,138,.25)}
+.plsw[aria-checked="true"] i{left:23px;background:#e2d28a;box-shadow:0 0 8px rgba(226,210,138,.6)}
+.plsw[aria-checked="true"] i svg{opacity:1}
+.plcard{margin:12px 0 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);animation:plIn .45s ease-out both}
+.plcard small{display:block;font-size:10px;letter-spacing:.22em;color:rgba(255,226,184,.8);margin-bottom:3px}
+.plcard b{display:block;font:700 15px var(--font-display)}
+.plcard span{display:block;font-size:11.5px;color:#c9cad2;margin-top:3px}
+@keyframes plIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.grid.plord .tile{animation:plIn .4s ease-out both}
+.mix-text .mxbars{display:flex!important;gap:3px;height:4px;margin:4px 0 3px;max-width:150px}
+.mix-text .mxbars[hidden]{display:none!important}
+.mix-text .mxbars i{display:block!important;height:4px!important;border-radius:2px;min-width:6px;opacity:.9}
+.mix .bstack .mini{box-shadow:0 0 0 1.5px var(--ic2),0 0 0 3px rgba(23,35,52,1)!important}
+#mixItems .item .mini{box-shadow:0 0 0 1.5px var(--sc)!important;background:color-mix(in srgb,var(--sc) 18%,transparent)!important}
+#mixItems .item input[type=range]{accent-color:var(--sc)}
+#mixItems .item input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 70%,#1c2230) 0,var(--sc) var(--p),rgba(239,233,204,.06) var(--p))!important;border-color:color-mix(in srgb,var(--sc) 60%,rgba(239,233,204,.6))!important}
+#mixItems .item input[type=range]::-webkit-slider-thumb{background:#f2efe4!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 35%,transparent),0 1px 4px rgba(0,0,0,.5)!important}
 </style>
 </body>
 </html>
