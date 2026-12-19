@@ -4149,9 +4149,42 @@ const keiOpen=i=>{KSET=KEI;KLBL=['〇〇系','音の手ざわりでさがす','�
   window.addEventListener('scroll',on,{passive:true})})();
 
 const CATS=[['sound','サウンド','#f0a374','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['music','ミュージック','#b7a3f0','<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'],['story','読み聞かせ','#8fdcc4','<path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zM12 6v13.5"/>'],['scene','シーン','#8ec5f0','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>'],['mine','マイレシピ','#f0d27a','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['mix','ミックス','#8fdcc4','<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'],['seri','シリーズ','#c8b6f2','<rect x="4" y="5" width="11" height="11" rx="2.5"/><path d="M8 19h9a3 3 0 0 0 3-3V8" opacity=".6"/>'],['winter','冬の音','#bfe3f5','<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2"/>'],['japan','日本らしさ','#f2a7a0','<path d="M4 20h16M6 20V9h12v11M3 9l9-5 9 5M10 20v-5h4v5"/>'],['first','はじめての人へ','#f5d98a','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" opacity=".7"/>'],['kei','〇〇系','#f2b6c8','<path d="M4 15c2-4 4-4 6 0s4 4 6 0 3-4 4-2"/><path d="M4 9c2-4 4-4 6 0s4 4 6 0 3-4 4-2" opacity=".55"/>'],['fav','お気に入り','#f08a9a','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>']];
-function renderCats(){const el=$('#homeCats');if(!el)return;el.innerHTML=['sound','music','kei','seri','winter','first','japan'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}"${k==='japan'?' class="wide"':''} style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('');
+
+/* ===== 声で眠る：羊をかぞえる・朗読・瞑想（ダウンロード式の長い音声。テスト版で確認中） ===== */
+const VC_IC={sheep:'<path d="M7.5 15.5c-2 0-3.5-1.4-3.5-3.2 0-1.3.8-2.4 2-2.9.3-1.6 1.7-2.8 3.4-2.8.8 0 1.6.3 2.2.8.6-.5 1.4-.8 2.2-.8 1.7 0 3.1 1.2 3.4 2.8 1.2.5 2 1.6 2 2.9 0 1.8-1.5 3.2-3.5 3.2z"/><path d="M9 15.5V19M15 15.5V19"/><circle cx="18.6" cy="9.4" r="1.6"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zM12 6v13.5"/>',medi:'<path d="M12 4.5c1.6 1.8 2.4 3.6 2.4 5.4S13.6 13.6 12 15c-1.6-1.4-2.4-3.2-2.4-5.1S10.4 6.3 12 4.5z"/><path d="M12 15c-2.4.2-4.8-.6-7-2.4.6 3.3 3.3 5.4 7 5.4s6.4-2.1 7-5.4c-2.2 1.8-4.6 2.6-7 2.4z"/>',voice:'<path d="M15 4.5a6.5 6.5 0 1 0 4.5 11.2A7.5 7.5 0 0 1 15 4.5z"/><path d="M5 18.5c1.2-.8 2.2-.8 3.4 0s2.2.8 3.4 0" opacity=".6"/>'};
+VC_IC.story=VC_IC.book;
+const VC_LIST=[
+ {k:'vc_sheepA',g:'sheep',t:'声 A',d:'やわらかく、ゆっくり',min:41,c:'#b9c8f0'},
+ {k:'vc_sheepD',g:'sheep',t:'声 D',d:'低めで、落ちついた声',min:41,c:'#c8b6f2'},
+ {k:'vc_sheepY',g:'sheep',t:'夜凪 栞',d:'息まじりの、ささやく声',min:44,c:'#f2c9d8'},
+ {k:'vc_story1',g:'story',t:'眠たくなる、ところまで',d:'夜凪 栞・夜の駅と最後の列車のおはなし',min:1,c:'#f5d98a'},
+ {k:'vc_medi1',g:'medi',t:'からだを感じる時間',d:'夜凪 栞・呼吸から足先まで、ゆっくり',min:4,c:'#9fdcc4'}];
+const VG=[['sheep','羊をかぞえる','400匹まで、ひとつずつ。ゆっくり数えます'],['story','朗読','やさしい声で読む、短いおはなし'],['medi','瞑想','何もしなくていい時間']];
+let VP=null;const VDL={};
+async function vcBlob(k,onp){const key=k+'.m4a';try{const b=await rIdb('readonly',st=>st.get(key));if(b)return b}catch(_){}
+  if(VDL[key])return VDL[key];return VDL[key]=(async()=>{const r=await fetch(R2B+key,{cache:'no-store'});if(!r.ok)throw new Error('dl '+r.status);const n=+r.headers.get('content-length')||0;const ch=[];let got=0;
+   if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;if(n&&onp)onp(got/n)}}else ch.push(new Uint8Array(await r.arrayBuffer()));
+   const b=new Blob(ch,{type:'audio/mp4'});try{await rIdb('readwrite',st=>st.put(b,key))}catch(e){dlog('vc save NG '+key)}delete VDL[key];return b})().catch(e=>{delete VDL[key];throw e})}
+const vcFmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function vcStop(fade=1.2){if(!VP)return;const a=VP.el,k=VP.k,v0=a.volume;VP=null;const t0=Date.now();const f=()=>{const x=Math.min(1,(Date.now()-t0)/(fade*1000));a.volume=v0*(1-x);if(x<1)requestAnimationFrame(f);else{a.pause();try{URL.revokeObjectURL(a.src)}catch(_){}}};f();vcSync()}
+async function vcPlay(k){if(VP&&VP.k===k){if(VP.el.paused){VP.el.play();}else VP.el.pause();vcSync();return}
+  vcStop(.6);const o={k,el:new Audio(),dl:0,loading:true};VP=o;vcSync();
+  try{const b=await vcBlob(k,p=>{o.dl=p;vcSync()});if(VP!==o)return;o.el.src=URL.createObjectURL(b);o.el.volume=1;o.loading=false;
+    o.el.addEventListener('timeupdate',vcSync);o.el.addEventListener('ended',()=>{if(VP===o){VP=null;vcSync()}});
+    await o.el.play();try{if('mediaSession'in navigator){const v=VC_LIST.find(x=>x.k===k);navigator.mediaSession.metadata=new MediaMetadata({title:v.g==='sheep'?'羊をかぞえる（'+v.t+'）':v.t,artist:'ねおちレシピ'})}}catch(_){}vcSync()}
+  catch(e){dlog('vc NG '+k+' '+(e&&e.message));if(VP===o)VP=null;vcSync();toast('ダウンロードできませんでした。ネットにつながっているか確かめてください')}}
+function vcSync(){document.querySelectorAll('[data-vc]').forEach(b=>{const k=b.dataset.vc,on=VP&&VP.k===k,pl=on&&!VP.loading&&!VP.el.paused;b.classList.toggle('on',!!on);b.classList.toggle('pl',!!pl);
+  const bar=b.querySelector('.vcbar i'),tm=b.querySelector('.vct');if(on&&VP.loading){bar.style.width=Math.round((VP.dl||0)*100)+'%';tm.textContent='準備中 '+Math.round((VP.dl||0)*100)+'%'}
+  else if(on){const a=VP.el,d=a.duration||0;bar.style.width=(d?a.currentTime/d*100:0)+'%';tm.textContent=d?'のこり '+vcFmt(d-a.currentTime):''}else{bar.style.width='0';tm.textContent=''}
+  const ic=b.querySelector('.vcp');if(ic)ic.innerHTML=pl?'<svg viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>'})}
+function voiceSheet(){openZen(`<div class="vch"><div class="vcmoon"><svg viewBox="0 0 24 24">${VC_IC.voice}</svg></div><h2 class="sh-t">声で眠る</h2><p class="sub">やさしい声に、眠りをまかせる</p></div>
+  ${VG.map(([g,n,sub])=>`<section class="vcs vcs-${g}"><div class="vcsh"><svg viewBox="0 0 24 24">${VC_IC[g]}</svg><b>${n}</b><small>${sub}</small></div>
+   ${VC_LIST.filter(v=>v.g===g).map(v=>`<button class="vcard" data-vc="${v.k}" style="--vc:${v.c}"><span class="vci"><svg viewBox="0 0 24 24">${VC_IC[g]}</svg></span><span class="vctx"><b>${v.t}</b><small>${v.d}</small><span class="vcbar"><i></i></span></span><span class="vcr"><span class="vcp"></span><em class="vct"></em><em class="vcm">約${v.min}分</em></span></button>`).join('')}</section>`).join('')}
+  <p class="note" style="margin-top:14px">テスト版です。初めて流すときだけダウンロードします（羊は約20MB）。ほかの音と重ねて流せます。</p>`,'voice');
+  document.querySelectorAll('#zenIn [data-vc]').forEach(b=>b.onclick=()=>vcPlay(b.dataset.vc));vcSync()}
+function renderCats(){const el=$('#homeCats');if(!el)return;el.innerHTML=['sound','music','kei','seri','winter','first','japan'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}"${k==='japan'?' class="wide"':''} style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('')+`<button data-cat="voice" class="vcfeat"><span class="vcstars"></span><span class="vcsheep"><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg></span><span class="vcft"><b>声で眠る</b><small>羊をかぞえる・朗読・瞑想</small></span><i class="vcgo">›</i></button>`;
   el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.cat;
-    if(k==='scene'){go('scene');return}if(k==='kei'){keiHome();return}if(k==='seri'){seriSheet();return}if(k==='winter'){pickSheet('冬の音','雪と火と、あたたかい部屋の音',WINTER_IDS);return}if(k==='japan'){pickSheet('日本らしさ','和室、お寺、田んぼ、夏祭り。日本の夜の音',JAPAN_IDS);return}if(k==='first'){pickSheet('はじめての人へ','まずはこの10音から。どれも無料で聴けます',FIRST_IDS);return}if(k==='mix'){go('sound');setMode('mix');return}if(k==='mine'){go('recipe');setRMode('mine');return}
+    if(k==='scene'){go('scene');return}if(k==='voice'){voiceSheet();return}if(k==='kei'){keiHome();return}if(k==='seri'){seriSheet();return}if(k==='winter'){pickSheet('冬の音','雪と火と、あたたかい部屋の音',WINTER_IDS);return}if(k==='japan'){pickSheet('日本らしさ','和室、お寺、田んぼ、夏祭り。日本の夜の音',JAPAN_IDS);return}if(k==='first'){pickSheet('はじめての人へ','まずはこの10音から。どれも無料で聴けます',FIRST_IDS);return}if(k==='mix'){go('sound');setMode('mix');return}if(k==='mine'){go('recipe');setRMode('mine');return}
     go('sound');if(k==='music'||k==='story')setMode(k);else if(k==='fav'){setMode('sound');chip='fav';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='fav')));renderSound()}})}
 function placeResume(){const box=$('#tonight');if(!box)return;const o=$('#hRes');if(o)o.remove();box.classList.remove('hasres');return;
   const r=lastMix.recipe,ids=(r?[r.base,...r.steps.flatMap(s=>[s.sid,...withOf(s)])]:lastMix.ids||[]).filter(i=>i&&byId[i]);if(!r&&!ids.length)return;
@@ -8395,6 +8428,47 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 #mixItems .item input[type=range]{accent-color:var(--sc)}
 #mixItems .item input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 70%,#1c2230) 0,var(--sc) var(--p),rgba(239,233,204,.06) var(--p))!important;border-color:color-mix(in srgb,var(--sc) 60%,rgba(239,233,204,.6))!important}
 #mixItems .item input[type=range]::-webkit-slider-thumb{background:#f2efe4!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 35%,transparent),0 1px 4px rgba(0,0,0,.5)!important}
+
+/* ===== 声で眠る ===== */
+#homeCats button.vcfeat{grid-column:1/-1;position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;height:86px;padding:0 18px!important;text-align:left;background:linear-gradient(120deg,#1b2140 0%,#2a2450 55%,#3a2a4e 100%)!important;border:1px solid rgba(226,210,138,.28)!important;box-shadow:inset 0 0 30px rgba(140,120,220,.12)}
+.vcfeat .vcstars{position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 12% 30%,#fff8,transparent),radial-gradient(1px 1px at 30% 70%,#fff6,transparent),radial-gradient(1.4px 1.4px at 62% 22%,#fff9,transparent),radial-gradient(1px 1px at 78% 64%,#fff5,transparent),radial-gradient(1.2px 1.2px at 90% 28%,#fff7,transparent),radial-gradient(40px 40px at 86% 30%,rgba(255,236,190,.18),transparent);pointer-events:none}
+.vcfeat .vcsheep{position:relative;display:flex;align-items:flex-end;gap:2px;flex:none}
+.vcfeat .vcsheep svg{width:24px;height:24px;fill:none;stroke:#f3ead2;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9;animation:vcHop 3.6s ease-in-out infinite}
+.vcfeat .vcsheep svg:nth-child(2){width:20px;height:20px;opacity:.65;animation-delay:.5s}
+.vcfeat .vcsheep svg:nth-child(3){width:16px;height:16px;opacity:.4;animation-delay:1s}
+@keyframes vcHop{0%,70%,100%{transform:none}80%{transform:translateY(-4px)}}
+.vcfeat .vcft{position:relative;flex:1;display:flex;flex-direction:column;gap:3px}
+.vcfeat .vcft b{font:700 16px var(--font-display);color:#f6efdc;letter-spacing:.06em}
+.vcfeat .vcft small{font-size:11.5px;color:rgba(239,233,204,.7)}
+.vcfeat .vcgo{position:relative;font-style:normal;color:#e2d28a;font-size:20px}
+.zen[data-k="voice"] .vch{text-align:center;margin:4px 0 8px}
+.vcmoon{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 35%,rgba(255,236,190,.25),rgba(255,236,190,.04));box-shadow:0 0 30px rgba(255,226,170,.18)}
+.vcmoon svg{width:26px;height:26px;fill:none;stroke:#f5e3b0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.vcs{margin-top:18px}
+.vcsh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.vcsh svg{width:18px;height:18px;align-self:center;fill:none;stroke:#e2d28a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vcsh b{font:700 15px var(--font-display);letter-spacing:.04em}
+.vcsh small{font-size:11px;color:var(--muted)}
+.vcard{width:100%;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;margin:0 0 8px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);color:var(--text);text-align:left;cursor:pointer;transition:border-color .3s,background .3s,box-shadow .3s}
+.vcard.on{border-color:color-mix(in srgb,var(--vc) 55%,transparent);background:color-mix(in srgb,var(--vc) 9%,rgba(255,255,255,.03));box-shadow:0 0 22px color-mix(in srgb,var(--vc) 18%,transparent)}
+.vci{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--vc) 14%,transparent);border:1px solid color-mix(in srgb,var(--vc) 40%,transparent)}
+.vci svg{width:24px;height:24px;fill:none;stroke:var(--vc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.vcard.pl .vci svg{animation:vcBreath 3.2s ease-in-out infinite}
+@keyframes vcBreath{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+.vctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vctx b{font:700 14px var(--font-display)}
+.vctx small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcbar{display:block;height:2px;border-radius:1px;background:rgba(255,255,255,.06);margin-top:6px;overflow:hidden;opacity:0;transition:opacity .3s}
+.vcard.on .vcbar{opacity:1}
+.vcbar i{display:block;height:100%;width:0;background:var(--vc);border-radius:1px;transition:width .4s linear}
+.vcr{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px}
+.vcp{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.vcard.on .vcp{background:var(--vc);border-color:var(--vc)}
+.vcp svg{width:15px;height:15px;fill:#f3efe4}
+.vcard.on .vcp svg{fill:#1c2230}
+.vcr em{font-style:normal;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vcard.on .vcm{display:none}
+.vcard:not(.on) .vct{display:none}
 </style>
 </body>
 </html>
