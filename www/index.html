@@ -9374,6 +9374,8 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 
 #progBox .pga.pgc{height:auto;padding:0;align-items:stretch;border-radius:24px;background:#0d0e12;border:1.5px solid rgba(255,255,255,.08);box-shadow:none;display:flex;flex-direction:column}
 #progBox .pgbimg{position:relative;height:150px;background:center 45%/cover;filter:none}
+#progBox .pgbimg:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:62px;background:linear-gradient(180deg,rgba(13,14,18,0),rgba(13,14,18,.55) 45%,#0d0e12);pointer-events:none}
+#progBox .pgbimg .pgl{z-index:1}
 #progBox .pgbimg .pgl{position:absolute;left:50%;top:52%;right:auto;bottom:auto;transform:translate(-50%,-50%);opacity:.96;filter:drop-shadow(0 0 12px rgba(255,255,255,.25)) drop-shadow(0 2px 6px rgba(0,0,0,.5))}
 #progBox .pgbimg .pgimg{width:132px;height:100px;object-fit:contain}
 #progBox .pgbimg .pgdial{width:112px;height:112px}
