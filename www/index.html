@@ -657,9 +657,9 @@ input[type=range]:disabled{opacity:.4}
 #stack .bstack.ov .mini{box-shadow:0 0 0 2px rgba(23,35,52,1)!important}
 #stack .bstack .more{position:absolute;right:-6px;bottom:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--mint);color:#1c2230;font:700 11px/20px var(--font-body);text-align:center;box-shadow:0 0 0 2px rgba(23,35,52,1);z-index:2}
 /* サウンド／ミュージックの中身はふわっと出る */
-#soundList.fadein{animation:sfade .38s ease-out}
+:is(#soundList,.hsList).fadein{animation:sfade .38s ease-out}
 @keyframes sfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#soundList.fadein{animation:none}}
+@media(prefers-reduced-motion:reduce){:is(#soundList,.hsList).fadein{animation:none}}
 
 /* ===== 配色：夜の山の写真（スレートネイビー＋地平線の淡い桃色）。黄色はアクセントに残す ===== */
 :root{--bg:#1c2232;--bg-2:#242c3e;--bg-3:#2c364b;--line:#3a4459;--text:#f2f1f4;--muted:#a9b1c2;--cream:#f4f1ea}
@@ -837,7 +837,7 @@ nav.tabs button.center .ic svg{stroke:color-mix(in srgb,var(--mint) 70%,#fff)!im
 .namein{font-size:16px!important}
 /* 固定帯の背景をさらに下まで */
 .sticky::before{bottom:-12px!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 16px),transparent)!important}
-#soundList{padding-top:6px}
+:is(#soundList,.hsList){padding-top:6px}
 
 .freehint{margin:8px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
 .swipewrap{position:relative}
@@ -1691,7 +1691,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
     <div class="chips" id="mchips" role="group" aria-label="ミュージックの絞り込み" style="display:none"></div>
     <div class="chips" id="xchips" role="group" aria-label="マイミックス" style="display:none"><button class="chip" type="button" data-x="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新しいミックス</button><button class="chip" type="button" data-x="of"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/></svg>公式ミックスを見る</button><button class="chip" type="button" data-x="samp"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>5秒ずつ聴く</button></div>
   </div>
-  <div id="soundList"></div>
+  <div class="hspager" id="hsPager"><div class="hsPage" data-m="sound"><div class="hsList" id="soundList"></div></div><div class="hsPage" data-m="music"><div class="hsList"></div></div><div class="hsPage" data-m="mix"><div class="hsList"></div></div></div>
 </div></section>
 
 <!-- レシピ -->
@@ -4758,6 +4758,7 @@ function toggleBgm(mid,force){if(!byId[mid]||byId[mid].missing)return;
 /* チップのうしろに数（すべて・お気に入り・無料・雨…） */
 function chipCounts(){const el=$('#chips');if(!el)return;el.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;const n=SOUNDS.filter(s=>!s.bgm&&chipMatch(s,c)).length;let e=b.querySelector('em.cn');if(!e){e=document.createElement('em');e.className='cn';b.appendChild(e)}e.textContent=n})}
 function renderSound(){
+  if(!window.__hsB&&window.__hpEnsure)window.__hpEnsure();
   if(!window.__hsB&&window.__hsDrop&&curTab==='sound')setTimeout(window.__hsDrop,0);
   if(mode==='music'){renderMusic();return}
   if(mode==='mix'){renderMixes();return}
@@ -6501,7 +6502,7 @@ document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.da
 .rmake small{font-size:11px;color:var(--muted);line-height:1.4}
 .aiback{background:none;border:0;color:var(--muted);font:500 13px var(--font-body);padding:10px 0 4px;cursor:pointer}
 .rmodes{margin-top:4px}
-#soundList{padding-top:16px}
+:is(#soundList,.hsList){padding-top:16px}
 #v-recipe .rmodes{position:sticky;top:0;z-index:5;margin:0 -16px 2px!important;padding:calc(8px + env(safe-area-inset-top)) 16px 22px!important;background:linear-gradient(var(--g1) calc(100% - 16px),color-mix(in srgb,var(--g1) 0%,transparent))!important;border-radius:0!important}.rpane .row-h:first-child{margin-top:10px}
 .rpane.fadein{animation:fadeUp .35s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -8557,11 +8558,11 @@ Z2.bindCards();</script>
 .mxbars{display:flex;align-items:flex-end;gap:4px}
 .mxbars i{flex:1;border-radius:2px;background:#9fd0f5;animation:mxb 2.4s ease-in-out infinite alternate}
 @keyframes mxb{from{height:20%}to{height:100%}}
-#soundList .mxhero2,#rmMine .myhero{position:relative;overflow:hidden;margin:18px 2px 6px;padding:20px 18px 42px;border-radius:26px;align-items:center}
-#soundList .mxhero2{border:1px solid rgba(160,205,245,.24);background:radial-gradient(120% 100% at 0% 0%,rgba(143,197,240,.22),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+:is(#soundList,.hsList) .mxhero2,#rmMine .myhero{position:relative;overflow:hidden;margin:18px 2px 6px;padding:20px 18px 42px;border-radius:26px;align-items:center}
+:is(#soundList,.hsList) .mxhero2{border:1px solid rgba(160,205,245,.24);background:radial-gradient(120% 100% at 0% 0%,rgba(143,197,240,.22),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
 #rmMine .myhero{border:1px solid rgba(255,226,184,.22);background:radial-gradient(120% 100% at 0% 0%,rgba(240,210,122,.20),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
-#soundList .mxhero2 h3,#rmMine .myhero h3{font-size:22px}
-#soundList .mxhero2 .mxbars{position:absolute;left:18px;right:18px;bottom:10px;height:14px;opacity:.4}
+:is(#soundList,.hsList) .mxhero2 h3,#rmMine .myhero h3{font-size:22px}
+:is(#soundList,.hsList) .mxhero2 .mxbars{position:absolute;left:18px;right:18px;bottom:10px;height:14px;opacity:.4}
 /* レシピ版：順番に灯っていく道すじ */
 .rcflow{position:absolute;left:18px;right:18px;bottom:13px;height:8px;display:flex;gap:6px;opacity:.75}
 .rcflow i{height:8px;border-radius:4px;background:rgba(240,210,122,.22);position:relative;overflow:hidden}
@@ -8576,8 +8577,8 @@ body.rfab-on .rfab{display:flex}
 body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 96px)}
 .btn.delred{background:#e9a3a0!important;color:#3a1614!important;border-color:transparent!important}
 /* マイミックスは色なし */
-#soundList .mxg{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.08);color:var(--text)!important}
-#soundList .mxg b,#soundList .mxg small{color:var(--text)!important}
+:is(#soundList,.hsList) .mxg{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.08);color:var(--text)!important}
+:is(#soundList,.hsList) .mxg b,:is(#soundList,.hsList) .mxg small{color:var(--text)!important}
 .pwhero{margin:6px 0 14px;padding:22px 18px;border-radius:24px;text-align:center;background:radial-gradient(120% 120% at 50% 0%,rgba(243,230,176,.22),transparent 65%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(243,230,176,.25)}
 .pwhero small{font-size:10.5px;letter-spacing:.24em;opacity:.65}
 .pwhero h2{margin:8px 0 8px;font-size:24px;color:#f3e6b0}
@@ -8749,13 +8750,42 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   window.fabSync=fabSync;
   {const a=setMode;setMode=function(){const r=a.apply(this,arguments);fabSync();return r};const b=setRMode;setRMode=function(){const r=b.apply(this,arguments);fabSync();return r}}
   /* サウンド／ミュージック／マイミックス：スクロール位置をそれぞれ別に覚える（片方をスクロールしても、もう片方は動かない） */
-  {const SP={};const sc=()=>{const v=$('#v-sound');return v&&/(auto|scroll)/.test(getComputedStyle(v).overflowY)?v:(document.scrollingElement||document.documentElement)};const c=setMode;setMode=function(m){const prev=mode,el=sc();if(prev!==m)SP[prev]=el.scrollTop;const r=c.apply(this,arguments);if(prev!==m){const t=SP[m]||0;const put=()=>{const e=sc();e.scrollTop=Math.min(t,e.scrollHeight)};put();requestAnimationFrame(put);setTimeout(put,120)}return r}}
+  {const SP={};const sc=()=>{const v=$('#v-sound');return v&&/(auto|scroll)/.test(getComputedStyle(v).overflowY)?v:(document.scrollingElement||document.documentElement)};const c=setMode;setMode=function(m){const prev=mode,el=sc();if(prev!==m)SP[prev]=el.scrollTop;const r=c.apply(this,arguments);if(prev!==m&&!window.__hpSet){const t=SP[m]||0;const put=()=>{const e=sc();e.scrollTop=Math.min(t,e.scrollHeight)};put();requestAnimationFrame(put);setTimeout(put,120)}return r}}
   document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.dataset.rmode));
   setInterval(fabSync,500);fabSync();
+  /* ---------- サウンドの横スクロール：3つのページを横に並べ、ブラウザ本来のスクロールで切りかえる ---------- */
+  (function(){const P=$('#hsPager');if(!P)return;window.__hpOn=1;const M=['sound','music','mix'],pages=[...P.querySelectorAll('.hsPage')],lists=pages.map(x=>x.querySelector('.hsList'));
+    const idx=m=>Math.max(0,M.indexOf(m==='fav'||m==='story'?'sound':m));let cur=0,shifted=false,off=0,stT=0,inSet=false;const dirty=new Set(M);
+    const W=()=>P.clientWidth||innerWidth;
+    const activate=i=>{lists.forEach((l,k)=>{if(k===i)l.id='soundList';else if(l.id==='soundList')l.id=''});cur=i;pages.forEach((x,k)=>x.classList.toggle('on',k===i))};
+    const setH=()=>{const h=pages[cur].scrollHeight;if(h)P.style.height=h+'px'};
+    const ro=new ResizeObserver(()=>{if(!shifted)setH()});lists.forEach(l=>ro.observe(l));
+    function renderAt(i){if(i===cur)return;const real=$('#soundList'),pm=mode,pc=chip,pq=query;window.__hsB=true;if(real)real.id='';lists[i].id='soundList';
+      try{mode=M[i];if(chip==='fav'||M[i]!=='sound')chip='all';query='';renderSound()}catch(e){try{dlog('hp '+e.message)}catch(_){}}
+      mode=pm;chip=pc;query=pq;lists[i].id='';if(real)real.id='soundList';window.__hsB=false;dirty.delete(M[i])}
+    const prep=()=>{if(shifted||curTab!=='sound')return;[cur-1,cur+1].forEach(i=>{if(i>=0&&i<M.length&&dirty.has(M[i]))renderAt(i)})};
+    window.__hsDrop=()=>{M.forEach((m,i)=>{if(i!==cur)dirty.add(m)});clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,500)};
+    /* ほかから setMode / renderSound されたとき：そのページへすぐ移る */
+    window.__hpEnsure=()=>{const i=idx(mode);if(i!==cur||!lists[i].id){activate(i);if(!shifted)P.scrollLeft=i*W()}dirty.delete(M[i])};
+    /* 上の項目とチップは、半分を過ぎた瞬間に切りかえる（あとから光るラグをなくす） */
+    let mk='';const mark=m=>{if(m===mk)return;mk=m;document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+      $('#chips').style.display=m==='sound'?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none'};
+    function shift(){const st=document.querySelector('#v-sound .sticky'),sb=st?st.getBoundingClientRect().bottom:0,pt=P.getBoundingClientRect().top;off=Math.max(0,sb-pt);shifted=true;
+      pages.forEach((x,k)=>{x.style.transform=k===cur||!off?'':`translate3d(0,${off}px,0)`})}
+    function settle(){const w=W(),i=Math.round(P.scrollLeft/w);if(Math.abs(P.scrollLeft-i*w)>2)return;
+      if(i!==cur){const y=scrollY;if(dirty.has(M[i]))renderAt(i);activate(i);pages.forEach(x=>x.style.transform='');window.__hpSet=1;try{setMode(M[i],true)}catch(_){}window.__hpSet=0;
+        lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();scrollTo(0,Math.max(0,y-off));try{syncTiles()}catch(_){}M.forEach((m,k)=>{if(k!==i)dirty.add(m)});setTimeout(prep,400)}
+      else pages.forEach(x=>x.style.transform='');shifted=false;off=0;setH();mk=''}
+    P.addEventListener('scroll',()=>{const f=P.scrollLeft/W();if(!shifted&&Math.abs(f-cur)>.01)shift();mark(M[Math.min(M.length-1,Math.max(0,Math.round(f)))]);clearTimeout(stT);stT=setTimeout(settle,120)},{passive:true});
+    if('onscrollend'in window)P.addEventListener('scrollend',()=>{clearTimeout(stT);settle()});
+    /* 上の「サウンド・ミュージック・マイミックス」をタップ：となりへすべる */
+    document.querySelectorAll('.modes button[data-mode]').forEach(b=>{const i=M.indexOf(b.dataset.mode);if(i<0)return;const o=b.onclick;b.onclick=()=>{if(curTab!=='sound'||mode==='fav'||mode==='story'){o&&o();return}if(i===cur)return;if(dirty.has(M[i]))renderAt(i);P.scrollTo({left:i*W(),behavior:'smooth'})}});
+    activate(idx(mode));requestAnimationFrame(()=>{P.scrollLeft=cur*W();setH();setTimeout(prep,1200)});addEventListener('resize',()=>{P.scrollLeft=cur*W();setH()})})();
+
   /* ---------- 音の一覧：見えるぶんだけ先に出し、残りはあとから ---------- */
   let lzT=0;const _rs=renderSound,_th=tileHTML;
-  renderSound=function(){clearTimeout(lzT);if(window.scrollY>40)return _rs.apply(this,arguments);
+  renderSound=function(){if(window.__hsB)return _rs.apply(this,arguments);clearTimeout(lzT);if(window.scrollY>40)return _rs.apply(this,arguments);
     let n=0;const rest=[];tileHTML=function(s,o){if((o&&o.picker)||++n<=36)return _th(s,o);rest.push(s);return '<i class="lzp"></i>'};
     try{_rs.apply(this,arguments)}finally{tileHTML=_th}
     if(!rest.length)return;const el=$('#soundList'),ph=[...el.querySelectorAll('i.lzp')];let i=0;
@@ -8813,9 +8843,9 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       if(r.wr)r.wr.style.position='';requestAnimationFrame(()=>{r.cur.style.transition=''})},D*1000+20)}
   document.addEventListener('touchmove',e=>{if(g&&g.h&&e.cancelable)e.preventDefault()},{passive:false});
   let g=null;
-  const NO='#mix,#mixDel,#mixEdit,input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
+  const NO='#hsPager,#mix,#mixDel,#mixEdit,input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
   document.addEventListener('touchstart',e=>{if(e.touches.length!==1){g=null;return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),edge:t.clientX<=24,el:e.target,bad:false}},{passive:true,capture:true});
-  document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];g.lx=t.clientX;g.ly=t.clientY;const dx=g.lx-g.x,dy=g.ly-g.y;if(g.h){if(hs)hsMove(dx);else if(rs)rsMove(dx);return}if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))g.bad=true;if(!g.bad&&!g.edge&&!hs&&curTab==='sound'&&hsM.includes(mode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.wfwrap,.plsw'))){g.h=true;hsStart(dx<0?1:-1);hsMove(dx)}
+  document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];g.lx=t.clientX;g.ly=t.clientY;const dx=g.lx-g.x,dy=g.ly-g.y;if(g.h){if(hs)hsMove(dx);else if(rs)rsMove(dx);return}if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))g.bad=true;if(!g.bad&&!g.edge&&!hs&&!window.__hpOn&&curTab==='sound'&&hsM.includes(mode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.wfwrap,.plsw'))){g.h=true;hsStart(dx<0?1:-1);hsMove(dx)}
     else if(!g.bad&&!g.edge&&!g.h&&!rs&&curTab==='recipe'&&['official','mine'].includes(rmode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.rcrail,.ocrail,.hscroll'))){g.h=true;rsStart(dx<0?1:-1);rsMove(dx)}},{passive:true,capture:true});
   document.addEventListener('touchend',()=>{const s=g;g=null;if(s&&s.h){const dx=s.lx-s.x,fast=Date.now()-s.t<320&&Math.abs(dx)>46;if(hs)hsEnd(dx,fast);else if(rs)rsEnd(dx,fast);return}if(!s||s.bad)return;const dx=s.lx-s.x,dy=s.ly-s.y;if(Date.now()-s.t>650||Math.abs(dx)<64||Math.abs(dy)>Math.abs(dx)*.55)return;
     const el=s.el&&s.el.closest?s.el:document.body;if(el.closest('input[type=range],.wfwrap'))return;
@@ -9197,14 +9227,14 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .condp svg{width:17px;height:17px;fill:#1c2230}
 .newrail.grid{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:78px;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px 6px}
 .hsghost{position:fixed;bottom:0;overflow:hidden;z-index:1;pointer-events:none;will-change:transform}
-#soundList{will-change:transform}
+:is(#soundList,.hsList){will-change:transform}
 .pw-legal.pw-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 .pw-legal.pw-row i{width:1px;height:11px;background:rgba(255,255,255,.25)}
 
 /* 表紙の絵 */
 .mxg.cv,.rcard.cv,.condc.cv{border:1px solid rgba(255,255,255,.14)!important}
 .rcard.cv{min-height:178px}
-#soundList .mxg.cv{background:var(--cvbg)!important;color:#fff!important}
+:is(#soundList,.hsList) .mxg.cv{background:var(--cvbg)!important;color:#fff!important}
 .rcard.cv b,.rcard.cv small,.mxg.cv b,.mxg.cv small{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.5)!important}
 .rcard.cv .utag{background:rgba(10,12,26,.45);color:#fff}
 .condc.cv{min-height:150px}
@@ -9694,6 +9724,11 @@ input[type=range].vcrng::-webkit-slider-runnable-track{height:6px!important;bord
 input[type=range].vcrng::-webkit-slider-thumb{width:22px!important;height:22px!important;margin-top:-8px!important;background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--fc) 28%,transparent)!important}
 .vcset .vcbgm2{margin:0 0 14px!important;padding:4px 4px 6px!important}
 
+/* ===== サウンドの横スクロール ===== */
+.hspager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.hspager::-webkit-scrollbar{display:none}
+.hsPage{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px;scroll-snap-align:start;scroll-snap-stop:always;will-change:transform}
+.hsList{padding-top:16px}
 </style>
 </body>
 </html>
