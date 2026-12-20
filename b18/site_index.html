@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>第18弾 新しい音チェック</title><meta name="claude:search" content="第18弾の新しい音（25音）を試聴して◎○△×で評価するチェックページ。音ごとに再生ボタンと評価、距離やノイズの調整が並ぶ暗いリスト。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#121a2b);--card:light-dark(#fffaf2,#1b2540);--ink:light-dark(#1f2433,#ece6d8);--sub:light-dark(#6b6f7c,#a9b0c4);--acc:#e8954a;--line:light-dark(#e4dccd,#2a3658)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+header{padding:24px max(5vw,16px) 10px;max-width:820px;margin:auto}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.lead{color:var(--sub);margin:0;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.bar>div{max-width:820px;margin:auto}
+.r1{display:flex;gap:10px;align-items:center}
+.prog{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.cnt{display:flex;gap:12px;font-size:13px;color:var(--sub);margin-top:4px;flex-wrap:wrap}.cnt b{color:var(--ink);font-size:15px;margin-left:2px}
+button{font:inherit;border:0;border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}
+.copy{background:var(--acc);color:#1b1206;font-weight:700}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.og{display:flex;flex-direction:column;gap:4px}.og>span{font-size:11px;opacity:.65}.og>div{display:flex;gap:3px}.og button{flex:1;white-space:nowrap;min-height:32px;padding:0 2px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:11.5px}.og button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
+main{max-width:820px;margin:auto;padding:8px max(5vw,16px) 80px}
+h2{font-size:18px;margin:24px 0 6px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.note{font-size:13px;margin:2px 0;color:var(--acc)}
+ul{margin:4px 0 8px;padding-left:1.2em;font-size:13px;color:var(--sub)}
+.j button.pre{outline:2px dashed var(--acc);outline-offset:-4px}.nas{font-size:13px;color:var(--sub);margin:8px 0}.c.na{opacity:.75}.hf{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}.hf .vl{margin-top:0}.hf .vl>span{min-width:7.5em;white-space:nowrap}
+.h{display:flex;align-items:center;gap:10px;margin-top:6px}
+.pp{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;background:var(--acc);color:#1b1206;font-size:14px;flex:none}
+.tm{font-variant-numeric:tabular-nums;font-size:14px;flex:1}.tm small{color:var(--sub);font-size:12px;margin-left:4px}
+.nb{background:#c9534a;color:#fff;font-weight:700;font-size:13px;padding:0 12px;min-height:36px}
+.rw{position:relative;margin:8px 0 2px}
+.rl{overflow-x:auto;scrollbar-width:none;border-radius:10px;background:var(--line)}.rl::-webkit-scrollbar{display:none}
+.tr{position:relative;height:48px}
+.tr .tk{position:absolute;bottom:0;width:1px;background:var(--sub);opacity:.5}
+.tr .lb{position:absolute;top:3px;font-size:11px;color:var(--sub);transform:translateX(-50%)}
+.tr .mk{position:absolute;bottom:0;width:4px;height:100%;margin-left:-2px;background:#e0574c;border-radius:2px;opacity:.85}
+.nd{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips span{display:inline-flex;align-items:center;gap:2px;background:rgba(224,87,76,.15);color:#e0574c;border-radius:999px;font-size:13px;padding:0 4px 0 10px}
+.chips b{cursor:pointer}.chips button{min-height:30px;min-width:30px;padding:0;background:none;color:inherit;font-size:16px}
+.vl{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.vl input{flex:1;height:44px;accent-color:var(--acc);-webkit-appearance:none;appearance:none;background:transparent}
+.vl input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--line)}
+.vl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--acc);margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.vl input::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}.vl input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--acc);border:0}
+.vl output{min-width:8.5em;text-align:right;font-variant-numeric:tabular-nums}
+.vl .rs{min-height:32px;padding:0 10px;font-size:12px;background:var(--line);color:var(--ink)}
+.nf{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}.nfh{margin:0 0 6px;font-size:10.5px;line-height:1.5;opacity:.6}.nf .vl{margin-top:0}.nf .vl>span{min-width:7.5em;white-space:nowrap}.nf .vl output{min-width:4.5em}
+.j{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.j button{background:var(--line);color:var(--ink);min-width:50px;font-size:19px}
+.j button[aria-pressed=true]{background:var(--acc);color:#1b1206}
+.sync{font-size:12px;color:var(--sub);margin-top:4px}
+textarea.m{flex-basis:100%;width:100%;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:transparent;color:var(--ink);resize:none;overflow:hidden;line-height:1.5;min-height:46px}
+.kb{position:fixed;right:12px;z-index:20;display:none;background:var(--acc);color:#1b1206;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}.kb.on{display:block}
+.c.ng{filter:grayscale(1);opacity:.5}.c.ng .top span:first-child::after{content:'　×（終了）';font-weight:700}
+.sec{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}.sec .vl{margin-top:0}.sec .vl>span{min-width:7.5em;white-space:nowrap}.sec .vl output{min-width:4.5em}
+.rsx{display:block;margin:4px 0 0 auto;min-height:32px;padding:0 12px;font-size:12px;background:var(--line);color:var(--ink)}
+.dnb{display:block;width:100%;margin-top:8px;min-height:36px;font-size:13px;background:var(--line);color:var(--ink)}.dnb[aria-expanded=true]{background:var(--acc);color:#1b1206;font-weight:700}
+.dnh{margin:2px 0 6px;font-size:10.5px;line-height:1.5;opacity:.65}.zl{font-size:10.5px;opacity:.6;margin:-6px 0 4px 0;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style></head><body>
+<header><h1>第18弾 新しい音チェック（114音）</h1><p class="lead">まだアプリにない種類の音を、全部で114音そろえました。1〜25番はFreesoundのCC0（商用OK）の本物の録音です。26番からは追加分で、「AIで作った音」はGoogle Flow（Veo）で作った音（ししおどし・障子・ヒグラシ・雨の駅・夜のタクシー・革手袋・手で耳をふさぐなど21音）、「本物の録音」はFreesoundのCC0の録音68音です。どれも60〜100秒のループに整えてあります。ボツ前提でたくさん入れたので、気軽に ◎○△× をつけてください（雨戸と綿あめはAIの作成に失敗したので入っていません）。</p></header>
+<div class="bar"><div><div class="r1"><div class="prog"><i id="pg"></i></div><span id="sv" style="font-size:11px;opacity:.7"></span><button class="copy" id="cp">結果をコピー</button></div><div class="cnt" id="cnt"></div></div></div>
+<main id="list"></main><div class="toast" id="t"></div>
+<script>{
+const D=[{"row": 1, "name": "縁側で聞く雨", "rank": null, "file": "b18_fs260638", "close": false, "src": "Freesound #260638（CC0・商用OK）", "lab": "1．雨・本物の録音"}, {"row": 2, "name": "霧雨", "rank": null, "file": "b18_fs167034", "close": false, "src": "Freesound #167034（CC0・商用OK）", "lab": "2．雨・本物の録音"}, {"row": 3, "name": "湯船でちゃぷん", "rank": null, "file": "b18_fs86225", "close": true, "src": "Freesound #86225（CC0・商用OK）", "lab": "3．水・本物の録音"}, {"row": 4, "name": "井戸の水くみ", "rank": null, "file": "b18_fs649240", "close": false, "src": "Freesound #649240（CC0・商用OK）", "lab": "4．水・本物の録音"}, {"row": 5, "name": "ホタルの川辺", "rank": null, "file": "b18_fs465262", "close": false, "src": "Freesound #465262（CC0・商用OK）", "lab": "5．森と虫・本物の録音"}, {"row": 6, "name": "草原を渡る風", "rank": null, "file": "b18_fs672330", "close": false, "src": "Freesound #672330（CC0・商用OK）", "lab": "6．森と虫・本物の録音"}, {"row": 7, "name": "波打ち際の焚き火", "rank": null, "file": "b18_fs695769", "close": false, "src": "Freesound #695769（CC0・商用OK）", "lab": "7．火・本物の録音"}, {"row": 8, "name": "雪の森を歩く", "rank": null, "file": "b18_fs558215", "close": true, "src": "Freesound #558215（CC0・商用OK）", "lab": "8．冬・本物の録音"}, {"row": 9, "name": "遠くの羊の群れ", "rank": null, "file": "b18_fs244552", "close": false, "src": "Freesound #244552（CC0・商用OK）", "lab": "9．生き物・本物の録音"}, {"row": 10, "name": "ネコの寝息", "rank": null, "file": "b18_fs844504", "close": true, "src": "Freesound #844504（CC0・商用OK）", "lab": "10．生き物・本物の録音"}, {"row": 11, "name": "洗濯機", "rank": null, "file": "b18_fs207811", "close": false, "src": "Freesound #207811（CC0・商用OK）", "lab": "11．家の中・本物の録音"}, {"row": 12, "name": "食器を洗う", "rank": null, "file": "b18_fs457596", "close": true, "src": "Freesound #457596（CC0・商用OK）", "lab": "12．家の中・本物の録音"}, {"row": 13, "name": "やかんの湯気", "rank": null, "file": "b18_fs212179", "close": false, "src": "Freesound #212179（CC0・商用OK）", "lab": "13．家の中・本物の録音"}, {"row": 14, "name": "スリッパで歩く", "rank": null, "file": "b18_fs208878", "close": true, "src": "Freesound #208878（CC0・商用OK）", "lab": "14．家の中・本物の録音"}, {"row": 15, "name": "ヒーターの送風", "rank": null, "file": "b18_fs426871", "close": false, "src": "Freesound #426871（CC0・商用OK）", "lab": "15．家の中・本物の録音"}, {"row": 16, "name": "本をめくる（新しい本）", "rank": null, "file": "b18_fs250017", "close": true, "src": "Freesound #250017（CC0・商用OK）", "lab": "16．紙と本・本物の録音"}, {"row": 17, "name": "鍋のことこと", "rank": null, "file": "b18_fs234552", "close": true, "src": "Freesound #234552（CC0・商用OK）", "lab": "17．家の中・本物の録音"}, {"row": 18, "name": "サクサク食べる", "rank": null, "file": "b18_fs551997", "close": true, "src": "Freesound #551997（CC0・商用OK）", "lab": "18．咀嚼・本物の録音"}, {"row": 19, "name": "ポテチを食べる", "rank": null, "file": "b18_fs180475", "close": true, "src": "Freesound #180475（CC0・商用OK）", "lab": "19．咀嚼・本物の録音"}, {"row": 20, "name": "チョコを食べる", "rank": null, "file": "b18_fs446748", "close": true, "src": "Freesound #446748（CC0・商用OK）", "lab": "20．咀嚼・本物の録音"}, {"row": 21, "name": "ゼロ距離の吐息", "rank": null, "file": "b18_fs619900", "close": true, "src": "Freesound #619900（CC0・商用OK）", "lab": "21．耳元・本物の録音"}, {"row": 22, "name": "木のスプーンでカリカリ", "rank": null, "file": "b18_fs264997", "close": true, "src": "Freesound #264997（CC0・商用OK）", "lab": "22．耳元・本物の録音"}, {"row": 23, "name": "路面電車", "rank": null, "file": "b18_fs389412", "close": false, "src": "Freesound #389412（CC0・商用OK）", "lab": "23．乗りもの・本物の録音"}, {"row": 24, "name": "深夜のコンビニ", "rank": null, "file": "b18_fs149444", "close": false, "src": "Freesound #149444（CC0・商用OK）", "lab": "24．街・本物の録音"}, {"row": 25, "name": "遠くの船のエンジン", "rank": null, "file": "b18_fs690162", "close": false, "src": "Freesound #690162（CC0・商用OK）", "lab": "25．乗りもの・本物の録音"}, {"row": 26, "name": "そろばん", "rank": null, "file": "b18_ai_soroban", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "26．日本らしさ・AIで作った音"}, {"row": 27, "name": "筆で字を書く", "rank": null, "file": "b18_ai_fude", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "27．日本らしさ・AIで作った音"}, {"row": 28, "name": "屋根から落ちる雪", "rank": null, "file": "b18_ai_yukiyane", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "28．日本らしさ・AIで作った音"}, {"row": 29, "name": "急須でお茶をいれる", "rank": null, "file": "b18_ai_sencha", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "29．日本らしさ・AIで作った音"}, {"row": 30, "name": "おでんの屋台", "rank": null, "file": "b18_ai_oden", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "30．日本らしさ・AIで作った音"}, {"row": 31, "name": "ガラスの風鈴", "rank": null, "file": "b18_ai_furin", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "31．日本らしさ・AIで作った音"}, {"row": 32, "name": "障子の開け閉め", "rank": null, "file": "b18_ai_shoji", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "32．日本らしさ・AIで作った音"}, {"row": 33, "name": "畳を歩く", "rank": null, "file": "b18_ai_tatami", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "33．日本らしさ・AIで作った音"}, {"row": 34, "name": "ししおどし", "rank": null, "file": "b18_ai_shishi", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "34．日本らしさ・AIで作った音"}, {"row": 35, "name": "窓をたたくみぞれ", "rank": null, "file": "b18_ai_mizore", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "35．雨・AIで作った音"}, {"row": 36, "name": "雨の駅のホーム", "rank": null, "file": "b18_ai_eki", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "36．雨・AIで作った音"}, {"row": 37, "name": "濡れた道路の小雨", "rank": null, "file": "b18_fs380651", "close": false, "src": "Freesound #380651（CC0・商用OK）", "lab": "37．雨・本物の録音"}, {"row": 38, "name": "葉に落ちる小雨", "rank": null, "file": "b18_fs231687", "close": false, "src": "Freesound #231687（CC0・商用OK）", "lab": "38．雨・本物の録音"}, {"row": 39, "name": "南国の森の小雨", "rank": null, "file": "b18_fs615747", "close": false, "src": "Freesound #615747（CC0・商用OK）", "lab": "39．雨・本物の録音"}, {"row": 40, "name": "やわらかい雨と雨どい", "rank": null, "file": "b18_fs640652", "close": false, "src": "Freesound #640652（CC0・商用OK）", "lab": "40．雨・本物の録音"}, {"row": 41, "name": "夜の街の小雨", "rank": null, "file": "b18_fs197213", "close": false, "src": "Freesound #197213（CC0・商用OK）", "lab": "41．雨・本物の録音"}, {"row": 42, "name": "夜の川辺の小舟", "rank": null, "file": "b18_ai_kobune", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "42．水辺・AIで作った音"}, {"row": 43, "name": "森の小さな流れ", "rank": null, "file": "b18_fs197023", "close": false, "src": "Freesound #197023（CC0・商用OK）", "lab": "43．水辺・本物の録音"}, {"row": 44, "name": "小川のさらさら", "rank": null, "file": "b18_fs241095", "close": false, "src": "Freesound #241095（CC0・商用OK）", "lab": "44．水辺・本物の録音"}, {"row": 45, "name": "湖畔のさざ波", "rank": null, "file": "b18_fs614299", "close": false, "src": "Freesound #614299（CC0・商用OK）", "lab": "45．水辺・本物の録音"}, {"row": 46, "name": "小石の浜の波", "rank": null, "file": "b18_fs121102", "close": false, "src": "Freesound #121102（CC0・商用OK）", "lab": "46．水辺・本物の録音"}, {"row": 47, "name": "夜の浜辺の波", "rank": null, "file": "b18_fs465435", "close": false, "src": "Freesound #465435（CC0・商用OK）", "lab": "47．水辺・本物の録音"}, {"row": 48, "name": "遠くの滝", "rank": null, "file": "b18_fs172997", "close": false, "src": "Freesound #172997（CC0・商用OK）", "lab": "48．水辺・本物の録音"}, {"row": 49, "name": "岸辺に寄せる水", "rank": null, "file": "b18_fs318064", "close": false, "src": "Freesound #318064（CC0・商用OK）", "lab": "49．水辺・本物の録音"}, {"row": 50, "name": "京都・鴨川の流れ", "rank": null, "file": "b18_fs22097", "close": false, "src": "Freesound #22097（CC0・商用OK）", "lab": "50．水辺・本物の録音"}, {"row": 51, "name": "湖の水の中", "rank": null, "file": "b18_fs197751", "close": false, "src": "Freesound #197751（CC0・商用OK）", "lab": "51．水辺・本物の録音"}, {"row": 52, "name": "深い海の底", "rank": null, "file": "b18_fs193822", "close": false, "src": "Freesound #193822（CC0・商用OK）", "lab": "52．水辺・本物の録音"}, {"row": 53, "name": "風にきしむ竹", "rank": null, "file": "b18_fs335891", "close": false, "src": "Freesound #335891（CC0・商用OK）", "lab": "53．森・風・本物の録音"}, {"row": 54, "name": "すき間風（冬の夜）", "rank": null, "file": "b18_fs69512", "close": false, "src": "Freesound #69512（CC0・商用OK）", "lab": "54．森・風・本物の録音"}, {"row": 55, "name": "雪の夜の小さな町", "rank": null, "file": "b18_fs845502", "close": false, "src": "Freesound #845502（CC0・商用OK）", "lab": "55．森・風・本物の録音"}, {"row": 56, "name": "風にきしむ木", "rank": null, "file": "b18_fs554651", "close": false, "src": "Freesound #554651（CC0・商用OK）", "lab": "56．森・風・本物の録音"}, {"row": 57, "name": "真夜中の森", "rank": null, "file": "b18_fs532301", "close": false, "src": "Freesound #532301（CC0・商用OK）", "lab": "57．森・風・本物の録音"}, {"row": 58, "name": "ヒグラシの夕暮れ", "rank": null, "file": "b18_ai_higurashi", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "58．虫・カエル・AIで作った音"}, {"row": 59, "name": "縁側のコオロギ", "rank": null, "file": "b18_fs333221", "close": false, "src": "Freesound #333221（CC0・商用OK）", "lab": "59．虫・カエル・本物の録音"}, {"row": 60, "name": "カエルとコオロギの夜", "rank": null, "file": "b18_fs32655", "close": false, "src": "Freesound #32655（CC0・商用OK）", "lab": "60．虫・カエル・本物の録音"}, {"row": 61, "name": "夜の湖畔", "rank": null, "file": "b18_fs148318", "close": false, "src": "Freesound #148318（CC0・商用OK）", "lab": "61．虫・カエル・本物の録音"}, {"row": 62, "name": "夜明けの小鳥たち", "rank": null, "file": "b18_fs573080", "close": false, "src": "Freesound #573080（CC0・商用OK）", "lab": "62．鳥・本物の録音"}, {"row": 63, "name": "夜の牛舎", "rank": null, "file": "b18_fs553265", "close": false, "src": "Freesound #553265（CC0・商用OK）", "lab": "63．生きもの・本物の録音"}, {"row": 64, "name": "ウサギがもぐもぐ", "rank": null, "file": "b18_fs380890", "close": true, "src": "Freesound #380890（CC0・商用OK）", "lab": "64．生きもの・本物の録音"}, {"row": 65, "name": "夜の森の焚き火", "rank": null, "file": "b18_fs248303", "close": false, "src": "Freesound #248303（CC0・商用OK）", "lab": "65．火・本物の録音"}, {"row": 66, "name": "洗濯物をたたむ", "rank": null, "file": "b18_ai_tatamu", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "66．家の中・AIで作った音"}, {"row": 67, "name": "土鍋がことこと", "rank": null, "file": "b18_ai_donabe", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "67．家の中・AIで作った音"}, {"row": 68, "name": "お風呂にお湯をはる", "rank": null, "file": "b18_fs168651", "close": true, "src": "Freesound #168651（CC0・商用OK）", "lab": "68．家の中・本物の録音"}, {"row": 69, "name": "鍋のお湯がぐつぐつ", "rank": null, "file": "b18_fs380828", "close": true, "src": "Freesound #380828（CC0・商用OK）", "lab": "69．家の中・本物の録音"}, {"row": 70, "name": "目玉焼きを焼く", "rank": null, "file": "b18_fs272225", "close": true, "src": "Freesound #272225（CC0・商用OK）", "lab": "70．家の中・本物の録音"}, {"row": 71, "name": "台所の料理のしたく", "rank": null, "file": "b18_fs426863", "close": true, "src": "Freesound #426863（CC0・商用OK）", "lab": "71．家の中・本物の録音"}, {"row": 72, "name": "乾燥機がまわる", "rank": null, "file": "b18_fs188454", "close": false, "src": "Freesound #188454（CC0・商用OK）", "lab": "72．家の中・本物の録音"}, {"row": 73, "name": "天井のファン", "rank": null, "file": "b18_fs327449", "close": false, "src": "Freesound #327449（CC0・商用OK）", "lab": "73．家の中・本物の録音"}, {"row": 74, "name": "扇風機", "rank": null, "file": "b18_fs170870", "close": false, "src": "Freesound #170870（CC0・商用OK）", "lab": "74．家の中・本物の録音"}, {"row": 75, "name": "柱時計", "rank": null, "file": "b18_fs69976", "close": false, "src": "Freesound #69976（CC0・商用OK）", "lab": "75．家の中・本物の録音"}, {"row": 76, "name": "コーヒーメーカー", "rank": null, "file": "b18_fs511652", "close": false, "src": "Freesound #511652（CC0・商用OK）", "lab": "76．家の中・本物の録音"}, {"row": 77, "name": "寝台列車", "rank": null, "file": "b18_ai_shindai", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "77．乗りもの・AIで作った音"}, {"row": 78, "name": "夜のタクシー", "rank": null, "file": "b18_ai_taxi", "close": false, "src": "AIで生成（Google Flow・Veo）", "lab": "78．乗りもの・AIで作った音"}, {"row": 79, "name": "夜のドライブ（車内）", "rank": null, "file": "b18_fs237374", "close": false, "src": "Freesound #237374（CC0・商用OK）", "lab": "79．乗りもの・本物の録音"}, {"row": 80, "name": "日本の駅のホーム", "rank": null, "file": "b18_fs136417", "close": false, "src": "Freesound #136417（CC0・商用OK）", "lab": "80．乗りもの・本物の録音"}, {"row": 81, "name": "山手線の車内", "rank": null, "file": "b18_fs42193", "close": false, "src": "Freesound #42193（CC0・商用OK）", "lab": "81．乗りもの・本物の録音"}, {"row": 82, "name": "夜の港", "rank": null, "file": "b18_fs501340", "close": false, "src": "Freesound #501340（CC0・商用OK）", "lab": "82．街・本物の録音"}, {"row": 83, "name": "東京の夜の通り", "rank": null, "file": "b18_fs42195", "close": false, "src": "Freesound #42195（CC0・商用OK）", "lab": "83．街・本物の録音"}, {"row": 84, "name": "清水寺の境内", "rank": null, "file": "b18_fs13650", "close": false, "src": "Freesound #13650（CC0・商用OK）", "lab": "84．街・本物の録音"}, {"row": 85, "name": "静かな夜の街", "rank": null, "file": "b18_fs427841", "close": false, "src": "Freesound #427841（CC0・商用OK）", "lab": "85．街・本物の録音"}, {"row": 86, "name": "手で耳をふさぐ", "rank": null, "file": "b18_ai_mimifusagu", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "86．耳かき・AIで作った音"}, {"row": 87, "name": "こたつのネコ", "rank": null, "file": "b18_ai_kotatsuneko", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "87．添い寝・AIで作った音"}, {"row": 88, "name": "子犬のいびき", "rank": null, "file": "b18_fs156597", "close": true, "src": "Freesound #156597（CC0・商用OK）", "lab": "88．添い寝・本物の録音"}, {"row": 89, "name": "みかんの皮をむく", "rank": null, "file": "b18_ai_mikan", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "89．音だけ・AIで作った音"}, {"row": 90, "name": "革手袋", "rank": null, "file": "b18_ai_tebukuro", "close": true, "src": "AIで生成（Google Flow・Veo）", "lab": "90．音だけ・AIで作った音"}, {"row": 91, "name": "編みもの", "rank": null, "file": "b18_fs505487", "close": true, "src": "Freesound #505487（CC0・商用OK）", "lab": "91．音だけ・本物の録音"}, {"row": 92, "name": "ミシン", "rank": null, "file": "b18_fs187730", "close": true, "src": "Freesound #187730（CC0・商用OK）", "lab": "92．音だけ・本物の録音"}, {"row": 93, "name": "グラスの氷", "rank": null, "file": "b18_fs563285", "close": true, "src": "Freesound #563285（CC0・商用OK）", "lab": "93．音だけ・本物の録音"}, {"row": 94, "name": "ティーカップとスプーン", "rank": null, "file": "b18_fs608918", "close": true, "src": "Freesound #608918（CC0・商用OK）", "lab": "94．音だけ・本物の録音"}, {"row": 95, "name": "りんごをかじる", "rank": null, "file": "b18_fs182861", "close": true, "src": "Freesound #182861（CC0・商用OK）", "lab": "95．音だけ・本物の録音"}, {"row": 96, "name": "クラッカーをかじる", "rank": null, "file": "b18_fs170467", "close": true, "src": "Freesound #170467（CC0・商用OK）", "lab": "96．音だけ・本物の録音"}, {"row": 97, "name": "トーストを食べる", "rank": null, "file": "b18_fs488624", "close": true, "src": "Freesound #488624（CC0・商用OK）", "lab": "97．音だけ・本物の録音"}, {"row": 98, "name": "スープをすする", "rank": null, "file": "b18_fs274895", "close": true, "src": "Freesound #274895（CC0・商用OK）", "lab": "98．音だけ・本物の録音"}, {"row": 99, "name": "レインスティック", "rank": null, "file": "b18_fs235966", "close": false, "src": "Freesound #235966（CC0・商用OK）", "lab": "99．音だけ・本物の録音"}, {"row": 100, "name": "歯みがき", "rank": null, "file": "b18_fs501233", "close": true, "src": "Freesound #501233（CC0・商用OK）", "lab": "100．音だけ・本物の録音"}, {"row": 101, "name": "揺り椅子", "rank": null, "file": "b18_fs124972", "close": true, "src": "Freesound #124972（CC0・商用OK）", "lab": "101．世界観・本物の録音"}, {"row": 102, "name": "ハンモックのきしみ", "rank": null, "file": "b18_fs231438", "close": false, "src": "Freesound #231438（CC0・商用OK）", "lab": "102．世界観・本物の録音"}, {"row": 103, "name": "木造船のきしみ", "rank": null, "file": "b18_fs195193", "close": false, "src": "Freesound #195193（CC0・商用OK）", "lab": "103．世界観・本物の録音"}, {"row": 104, "name": "ヨットの船室", "rank": null, "file": "b18_fs371170", "close": false, "src": "Freesound #371170（CC0・商用OK）", "lab": "104．世界観・本物の録音"}, {"row": 105, "name": "砂浜を歩く", "rank": null, "file": "b18_fs383490", "close": false, "src": "Freesound #383490（CC0・商用OK）", "lab": "105．世界観・本物の録音"}, {"row": 106, "name": "森の砂利道を歩く", "rank": null, "file": "b18_fs411206", "close": false, "src": "Freesound #411206（CC0・商用OK）", "lab": "106．世界観・本物の録音"}, {"row": 107, "name": "オルゴールの子守唄", "rank": null, "file": "b18_fs236814", "close": false, "src": "Freesound #236814（CC0・商用OK）", "lab": "107．メロディー・本物の録音"}, {"row": 108, "name": "やさしいオルゴール", "rank": null, "file": "b18_fs210799", "close": false, "src": "Freesound #210799（CC0・商用OK）", "lab": "108．メロディー・本物の録音"}, {"row": 109, "name": "シンギングボウル", "rank": null, "file": "b18_fs400819", "close": false, "src": "Freesound #400819（CC0・商用OK）", "lab": "109．メロディー・本物の録音"}, {"row": 110, "name": "ウィンドチャイム", "rank": null, "file": "b18_fs437337", "close": false, "src": "Freesound #437337（CC0・商用OK）", "lab": "110．メロディー・本物の録音"}, {"row": 111, "name": "竹のウィンドチャイム", "rank": null, "file": "b18_fs378431", "close": false, "src": "Freesound #378431（CC0・商用OK）", "lab": "111．メロディー・本物の録音"}, {"row": 112, "name": "掃除機", "rank": null, "file": "b18_fs194680", "close": false, "src": "Freesound #194680（CC0・商用OK）", "lab": "112．ノイズ・本物の録音"}, {"row": 113, "name": "レコードのノイズ", "rank": null, "file": "b18_fs471007", "close": false, "src": "Freesound #471007（CC0・商用OK）", "lab": "113．ノイズ・本物の録音"}, {"row": 114, "name": "ラジオの砂嵐", "rank": null, "file": "b18_fs337700", "close": false, "src": "Freesound #337700（CC0・商用OK）", "lab": "114．ノイズ・本物の録音"}];
+
+const K="b18check1",DOC="checks/b18v1",TITLE="第18弾 新しい音チェック";let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const RV='r20261203',RK=['g','no','nc','k1','k2','k3','k4','k5','h1','h2','h3','h4','h5'];const strip=()=>{for(const r in S){RK.forEach(k=>delete S[r][k])}};try{if(localStorage.getItem(K+'_rv')!==RV){strip();localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_rv',RV)}}catch(e){}
+let DB=null,dbT=0,dbBusy=false,dbAgain=false;
+const st=t=>{const e=document.getElementById('sv');if(e)e.textContent=t};
+const push=async()=>{if(!DB)return;if(dbBusy){dbAgain=true;return}dbBusy=true;st('保存中…');try{await DB.doc(DOC).set({s:JSON.stringify(S),t:Date.now(),r:RV});st('保存済み ✓')}catch(e){st('保存できませんでした')}dbBusy=false;if(dbAgain){dbAgain=false;push()}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};clearTimeout(dbT);dbT=setTimeout(push,700)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=s=>(Math.max(0,s)).toFixed(1);
+const SAME={};D.forEach(d=>{if(d.file)(SAME[d.file]=SAME[d.file]||[]).push(String(d.row))});
+const sib=r=>{const d=D.find(x=>String(x.row)===String(r));return d&&d.file?SAME[d.file].filter(x=>x!==String(r)):[]};
+const dbOf=r=>null;
+const NX=[['k1','細かさ','小さい音（こすれのザラつき・カサッ）だけを持ち上げて、耳元の細かさを出します'],['k2','アタック','カリッ・サクッと当たる瞬間を強調して、輪郭をくっきりさせます'],['k3','響き・雑音カット','音と音のあいだの響きやサーッという雑音を下げて、乾いた近い音にします'],['k4','手で覆う','耳の穴の響き（3〜4kHz）と、手のひらで覆ったような密着感を足します'],['k5','近づき・離れ','音量と明るさをゆっくり揺らして、手が耳のそばで動いている感じを出します']];
+const NXD={k1:16,k2:0,k3:5,k4:10,k5:20};const NXV=(r,k)=>+((S[r]||{})[k]??NXD[k]??0);
+const HX=[['h1','エコーの量',15],['h2','エコーの長さ',10],['h3','エコーの間隔',10],['h4','響き',15],['h5','低音',10]];const HXV=(r,k)=>+((S[r]||{})[k]??(HX.find(x=>x[0]===k)||[0,0,0])[2]);
+const PRE={};D.forEach(d=>{if(d.pre)PRE[d.row]=d.pre});
+const OPTS=[['od','距離',[['near','耳元'],['head','脳内'],['mid','標準']]]];
+const OD={ov:'1',os:'1',oe:'C',od:'mid',ow:'flat'};
+/* 強弱（あり）：音量がゆっくり上がって下がる。幅＝どれだけ上下するか、速さ＝上下のくり返しの速さ */
+const WX=[['w1','揺れの幅',10],['w2','揺れの速さ',8]];const WXV=(r,k)=>+((S[r]||{})[k]??(WX.find(x=>x[0]===k)||[0,0,0])[2]);
+const wDesc=r=>{const A=(WXV(r,'w1')*.45),T=14*Math.pow(1.6/14,WXV(r,'w2')/20);return `±${A.toFixed(1)}dB・${T.toFixed(1)}秒で1往復`};
+/* ノイズ除去：種類ごとに 0（オフ）〜20 */
+const ZX=[['z1','サーッ','ヒス。高い音のサーッという録音・マイクの雑音'],['z2','ゴーッ','低いうなり。空調・風・車・冷蔵庫などのゴーッ／ボーッ'],['z3','ブーン','電気のハム。電源から入る50/60Hzのブーン'],
+ ['z4','ザー','全体に薄く乗った一定の雑音（部屋の空気感・環境ノイズ）'],['z5','キーン','ピー・キーン・ジーなど、同じ高さで鳴り続ける音'],['z6','プチッ','プチッ・パチッという短いクリック・パチパチ'],
+ ['z7','ボフッ','息や風がマイクに当たる、低いボフッという衝撃'],['z8','シャリシャリ','耳に刺さる高い音（サ行・こすれの刺さり）'],['z9','響き','お風呂場のような反響・残響']];
+const ZXV=(r,k)=>+((S[r]||{})[k]??0);const zOn=r=>ZX.some(([k])=>ZXV(r,k)>0);const NB=r=>+((S[r]||{}).no??3),NC=r=>6;const DEF=window.__DEF||{};const og=(r,k)=>{if(k==='ov'||k==='os')return '1';if(k==='oe')return String((DEF[r]||{}).oe||'C');let v=String((S[r]||{})[k]??(DEF[r]||{})[k]??OD[k]);if(k==='od'&&v==='far')v='mid';return v};
+const setS=(r,k,v,share)=>{(S[r]=S[r]||{})[k]=v;if(share)sib(r).forEach(o=>{(S[o]=S[o]||{})[k]=Array.isArray(v)?v.slice():v;refresh(o)});save()};
+let html='',last='';
+for(const d of D){if(d.name!==last){html+=`<h2>${esc(d.name)}</h2>`;last=d.name}
+ const s=S[d.row]||{},sm=d.file?SAME[d.file].filter(x=>x!==String(d.row)):[];
+ html+=`<div class="c${d.close?' cl':''}${d.file?'':' na'}" data-r="${d.row}" data-f="${esc(d.file||'')}"><div class="top"><span>${esc(d.lab||(d.row+'行目'))}${d.rank?'・順位'+d.rank:''}</span><span>${esc(d.src||'')}</span></div>`+
+ (d.file?`<div class="pl"><div class="h"><button class="pp" aria-label="再生">▶</button><span class="tm">0.0秒<small></small></span><button class="nb">ノイズをここに記録</button></div><div class="rw"><div class="rl"><div class="tr"></div></div><div class="nd"></div></div><div class="chips"></div><div class="vl"><span>音量</span><input type="range" min="-50" max="50" step="1" value="0" aria-label="音量の調整"><output></output><button class="rs">初期</button></div>`+
+ (d.close?`<div class="op">${OPTS.map(([k,lab,arr])=>`<div class="og"><span>${lab}</span><div>${arr.map(([v,t])=>`<button data-o="${k}|${v}">${t}</button>`).join('')}</div></div>`).join('')}</div><div class="nf" hidden><div class="vl"><span>こもり</span><input class="nbi" type="range" min="0" max="20" step="1" aria-label="こもり"><output></output></div>${NX.map(([k,l])=>`<div class="vl"><span>${l}</span><input class="nx" data-k="${k}" type="range" min="0" max="20" step="1" aria-label="${l}"><output></output></div>`).join('')}<button class="rsx" data-keys="no,k1,k2,k3,k4,k5">耳元の調整を初期に戻す</button></div><div class="hf" hidden>${HX.map(([k,l])=>`<div class="vl"><span>${l}</span><input class="hx" data-k="${k}" type="range" min="0" max="20" step="1" aria-label="${l}"><output></output></div>`).join('')}<button class="rsx" data-keys="h1,h2,h3,h4,h5">脳内の調整を初期に戻す</button></div>`:'')+`<button class="dnb" aria-expanded="false">ノイズ除去 ▸</button><div class="sec dn" hidden></div></div>`:`<p class="nas">${esc(d.na||'素材なし')}</p>`)+
+ `<div class="j">${['◎','○','△','×'].map(v=>`<button data-v="${v}" aria-pressed="${s.v===v}">${v}</button>`).join('')}<textarea class="m" rows="1" placeholder="メモ（改行できます）">${esc(s.m||'')}</textarea></div>`+
+ (sm.length?`<p class="sync">同じ素材：${sm.map(x=>x+'行目').join('・')}</p>`:'')+`</div>`}
+const L=document.getElementById('list');L.innerHTML=html;
+const card=r=>L.querySelector(`.c[data-r="${r}"]`);
+const upd=()=>{const c={'◎':0,'○':0,'△':0,'×':0};let n=0;D.forEach(d=>{const v=(S[d.row]||{}).v;if(v){n++;c[v]++}});document.getElementById('cnt').innerHTML=`<span>${n} / ${D.length}</span>`+['◎','○','△','×'].map(k=>`<span>${k}<b>${c[k]}</b></span>`).join('');document.getElementById('pg').style.width=(n/D.length*100)+'%'};
+const growTA=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function refresh(r){if(!card(r))return;const c=card(r);if(!c)return;const s=S[r]||{};c.classList.toggle('ng',s.v==='×');c.querySelectorAll('.j button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.v===(s.v||''));x.classList.toggle('pre',!s.v&&PRE[r]===x.dataset.v)});const m=c.querySelector('.m');if(document.activeElement!==m){m.value=s.m||'';growTA(m)}vol(c);ruler(c)}
+// ---- audio engine: one context, one source at a time, buffers decoded on demand ----
+let IRB=null;const IR=()=>{if(IRB)return IRB;const n=Math.floor(AX.sampleRate*1.8),b=AX.createBuffer(2,n,AX.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<AX.sampleRate*.012?0:1)}return IRB=b};
+const EXPW=`class E extends AudioWorkletProcessor{static get parameterDescriptors(){return[{name:'amt',defaultValue:0,minValue:0,maxValue:2},{name:'det',defaultValue:0,minValue:0,maxValue:2},{name:'atk',defaultValue:0,minValue:0,maxValue:2}]}
+constructor(){super();this.ef=1e-6;this.es=1e-6;this.r=1e-4;this.g=1}
+process(ins,outs,p){const i=ins[0],o=outs[0];if(!i||!i.length)return true;const a=p.amt[0],d=p.det[0],k=p.atk[0],n=i[0].length,sr=sampleRate;
+const fa=Math.exp(-1/(.001*sr)),fr=Math.exp(-1/(.03*sr)),sa=Math.exp(-1/(.03*sr)),sR=Math.exp(-1/(.3*sr)),kp=Math.exp(-1/(2.5*sr)),ga=Math.exp(-1/(.002*sr)),gr=Math.exp(-1/(.05*sr));
+for(let s=0;s<n;s++){let x=1e-7;for(const ch of i)x=Math.max(x,Math.abs(ch[s]));
+this.ef=x>this.ef?fa*this.ef+(1-fa)*x:fr*this.ef+(1-fr)*x;this.es=x>this.es?sa*this.es+(1-sa)*x:sR*this.es+(1-sR)*x;this.r=Math.max(this.ef,kp*this.r);
+let tg=1;const t=this.r*.063;if(a>0&&this.ef<t){tg=Math.max(Math.pow(this.ef/t,3*a),Math.pow(10,-40*a/20))}
+const td=this.r*.126;if(d>0&&this.ef<td&&this.ef>this.r*.004){tg*=Math.min(Math.pow(td/this.ef,.75*d),Math.pow(10,18*d/20))}
+this.g=tg<this.g?ga*this.g+(1-ga)*tg:gr*this.g+(1-gr)*tg;
+let gt=1;if(k>0){gt=Math.pow(this.ef/this.es,2*k);gt=Math.min(Math.max(gt,Math.pow(10,-9*k/20)),Math.pow(10,12*k/20))}
+const G=this.g*gt;for(let c=0;c<o.length;c++){o[c][s]=(i[c]||i[0])[s]*G}}return true}}
+registerProcessor('nexp',E);
+/* ノイズ除去：2048点で周波数に分け（75%重ね）、雑音の種類ごとに周波数ごとの音量を下げて戻す。
+   左右は1回の計算でまとめて処理（左を実部・右を虚部）。雑音の量は、再生前にその音全体から測った「静かな所の音の大きさ」を使う */
+class DN extends AudioWorkletProcessor{constructor(op){super();const N=2048;this.N=N;this.H=512;this.nb=N/2+1;
+ this.re=new Float64Array(N);this.im=new Float64Array(N);this.rev=new Uint32Array(N);for(let i=0,j=0;i<N;i++){this.rev[i]=j;let b=N>>1;while(j&b){j^=b;b>>=1}j|=b}
+ this.cs=new Float64Array(N/2);this.sn=new Float64Array(N/2);for(let i=0;i<N/2;i++){this.cs[i]=Math.cos(2*Math.PI*i/N);this.sn[i]=Math.sin(2*Math.PI*i/N)}
+ this.win=new Float32Array(N);for(let i=0;i<N;i++)this.win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ this.iL=new Float32Array(N);this.iR=new Float32Array(N);this.aL=new Float32Array(N);this.aR=new Float32Array(N);this.pn=0;
+ this.qL=new Float32Array(N*2);this.qR=new Float32Array(N*2);this.qn=0;
+ this.P=new Float32Array(this.nb);this.Ps=new Float32Array(this.nb);this.G=new Float32Array(this.nb);this.Gp=new Float32Array(this.nb).fill(1);this.Gt=new Float32Array(this.nb);
+ this.hist=[...Array(6)].map(()=>new Float32Array(this.nb));this.hi=0;this.lo=-1;this.z=new Float32Array(9);this.prof=null;this.ton=null;
+ const po=op&&op.processorOptions;if(po){if(po.prof){this.prof=po.prof;this.ton=po.ton}if(po.z)this.z.set(po.z)}
+ this.port.onmessage=e=>{const d=e.data;if(d.prof){this.prof=d.prof;this.ton=d.ton}if(d.z)this.z.set(d.z)}}
+ fft(re,im){const N=this.N,rv=this.rev;for(let i=0;i<N;i++){const j=rv[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let s=2;s<=N;s<<=1){const h=s>>1,st=N/s;for(let i=0;i<N;i+=s)for(let k=0;k<h;k++){const c=this.cs[k*st],sn=-this.sn[k*st],a=i+k,b=a+h;const xr=re[b]*c-im[b]*sn,xi=re[b]*sn+im[b]*c;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}
+ declick(z){if(z<=0)return;const N=this.N,H=this.H,L=this.iL,R=this.iR;let S=1e-9;for(let i=2;i<N;i++){S+=Math.abs(L[i]-2*L[i-1]+L[i-2])+Math.abs(R[i]-2*R[i-1]+R[i-2])}S/=2*(N-2);
+  const k=24-z*.9;for(let n=N-H-16;n<N-16;n++){const e=Math.max(Math.abs(L[n]-2*L[n-1]+L[n-2]),Math.abs(R[n]-2*R[n-1]+R[n-2]));
+   if(e>k*S){const a=n-4,b=Math.min(N-1,n+6);for(const X of[L,R]){const xa=X[a],xb=X[b];for(let i=a+1;i<b;i++)X[i]=xa+(xb-xa)*(i-a)/(b-a)}n+=8}}}
+ frame(){const N=this.N,H=this.H,nb=this.nb,re=this.re,im=this.im,w=this.win,z=this.z,sr=sampleRate,bh=sr/N;
+  for(let i=0;i<N;i++){re[i]=this.iL[i]*w[i];im[i]=this.iR[i]*w[i]}this.fft(re,im);
+  const P=this.P;for(let k=0;k<nb;k++){const k2=(N-k)%N,zr=re[k],zi=im[k],wr=re[k2],wi=-im[k2];const lr=(zr+wr)/2,li=(zi+wi)/2,rr=(zi-wi)/2,ri=-(zr-wr)/2;P[k]=(lr*lr+li*li+rr*rr+ri*ri)/2;this.Ps[k]=.55*this.Ps[k]+.45*P[k]}
+  const dA=x=>Math.pow(10,x/20),ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const aB=z[3]>0?.6+z[3]*.13:0,aH=z[0]>0?.6+z[0]*.13:0,aW=z[1]>0?.6+z[1]*.13:0,fB=dA(-(4+z[3]*1.3)),fH=dA(-(4+z[0]*1.3)),fW=dA(-(4+z[1]*1.3)),pr=this.prof;
+  let Eh=0,Ea=1e-20,Elo=0;for(let k=0;k<nb;k++){const f=k*bh;if(f>=200&&f<11000){Ea+=P[k];if(f>=4500)Eh+=P[k]}if(f<200)Elo+=P[k]}
+  let gs=1;if(z[7]>0){const r=Eh/Ea,th=.35-z[7]*.012;if(r>th)gs=Math.pow(th/r,.4+z[7]*.03)}
+  let gp=1;if(this.lo<0)this.lo=Elo;if(z[6]>0&&Elo>this.lo*3)gp=Math.pow(this.lo*3/Elo,.25+z[6]*.03);this.lo=this.lo*.94+Math.min(Elo,this.lo*1.5)*.06;
+  const old=this.hist[this.hi],gam=.375,bR=z[8]*.12,fR=dA(-(3+z[8]*.9)),fT=dA(-z[4]*1.6);
+  for(let k=0;k<nb;k++){const f=k*bh;let g=1;
+   if(pr){const wH=ss(1500,4000,f),wL=1-ss(120,320,f);const a=Math.max(aB,aH*wH,aW*wL);if(a>0){const fl=Math.min(aB>0?fB:1,aH>0?1-(1-fH)*wH:1,aW>0?1-(1-fW)*wL:1);g=Math.max(Math.sqrt(Math.max(0,1-a*pr[k]/Math.max(this.Ps[k],1e-20))),fl)}
+    if(z[4]>0&&this.ton[k]&&P[k]<pr[k]*8)g*=fT}
+   if(gs<1&&f>3500)g*=1-(1-gs)*ss(3500,5000,f)*(1-ss(10000,12500,f));
+   if(gp<1&&f<300)g*=1-(1-gp)*(1-ss(180,300,f));
+   if(bR>0){const rl=gam*old[k];g*=Math.max(Math.sqrt(Math.max(0,1-bR*rl/Math.max(P[k],1e-20))),fR)}
+   const gp_=this.Gp[k];this.Gt[k]=g>gp_?.4*gp_+.6*g:.75*gp_+.25*g}
+  this.hist[this.hi].set(P);this.hi=(this.hi+1)%6;
+  for(let k=0;k<nb;k++){const a=this.Gt[Math.max(0,k-1)],b=this.Gt[k],c=this.Gt[Math.min(nb-1,k+1)];this.G[k]=.25*a+.5*b+.25*c;this.Gp[k]=this.Gt[k]}
+  for(let k=0;k<nb;k++){const g=this.G[k];re[k]*=g;im[k]*=g;if(k>0&&k<N/2){re[N-k]*=g;im[N-k]*=g}}
+  for(let i=0;i<N;i++)im[i]=-im[i];this.fft(re,im);const sc=1/(N*1.5);
+  for(let i=0;i<N;i++){this.aL[i]+=re[i]*sc*w[i];this.aR[i]-=im[i]*sc*w[i]}
+  this.qL.set(this.aL.subarray(0,H),this.qn);this.qR.set(this.aR.subarray(0,H),this.qn);this.qn+=H;
+  this.aL.copyWithin(0,H);this.aR.copyWithin(0,H);this.aL.fill(0,N-H);this.aR.fill(0,N-H)}
+ process(I,O){const i=I[0],o=O[0];const n=o[0].length;if(!i||!i.length){for(const c of o)c.fill(0);return true}const l=i[0],r=i[1]||i[0],N=this.N,H=this.H;
+  for(let s=0;s<n;s++){this.iL[N-H+this.pn]=l[s];this.iR[N-H+this.pn]=r[s];this.pn++;if(this.pn===H){this.declick(this.z[5]);this.frame();this.iL.copyWithin(0,H);this.iR.copyWithin(0,H);this.pn=0}}
+  const m=Math.min(n,this.qn);for(let c=0;c<o.length;c++){const q=c===0?this.qL:this.qR;o[c].fill(0);o[c].set(q.subarray(0,m),n-m)}
+  this.qL.copyWithin(0,m,this.qn);this.qR.copyWithin(0,m,this.qn);this.qn-=m;return true}}
+registerProcessor('dnz',DN)`;
+function mkFX(n){const F={};let x=n;
+ if(window.__expOK){try{const ex=new AudioWorkletNode(AX,'nexp',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});x.connect(ex);x=ex;F.ex=ex}catch(e){}}
+ const sum=AX.createGain();x.connect(sum);
+ const mix=AX.createGain(),dl=AX.createDelay(.01),dg=AX.createGain();dl.delayTime.value=.00035;dg.gain.value=0;sum.connect(mix);sum.connect(dl);dl.connect(dg);dg.connect(mix);F.dg=dg;
+ const pk=AX.createBiquadFilter();pk.type='peaking';pk.frequency.value=3600;pk.Q.value=1.6;pk.gain.value=0;F.pk=pk;const lp=AX.createBiquadFilter();lp.type='lowpass';lp.Q.value=.5;lp.frequency.value=20000;F.lp=lp;const mv=AX.createGain();F.mv=mv;
+ mix.connect(pk);pk.connect(lp);lp.connect(mv);F.out=mv;return F}
+const W1=.3,W2=1.6;function chain(r,np){const v=+og(r,'ov'),d=og(r,'od'),e=og(r,'oe');const inG=AX.createGain();inG.gain.value=Math.pow(10,((S[r]||{}).g??10)/20)*v;
+ const DZ=[];const den=n=>{const hum=[];let x=n;for(let k=1;k<=8;k++){const q=AX.createBiquadFilter();q.type='peaking';q.frequency.value=(np?np.hum:50)*k;q.Q.value=20;q.gain.value=0;x.connect(q);x=q;hum.push(q)}
+  const hp=[0,1].map(()=>{const q=AX.createBiquadFilter();q.type='highpass';q.frequency.value=10;q.Q.value=.707;return q});x.connect(hp[0]);hp[0].connect(hp[1]);x=hp[1];
+  let wk=null;if(np&&window.__expOK){try{wk=new AudioWorkletNode(AX,'dnz',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{prof:np.prof,ton:np.ton,z:ZX.map(([k])=>ZXV(r,k))}});x.connect(wk);x=wk}catch(e){wk=null}}
+  DZ.push({hum,hp,wk});return x};
+ const tuneZ=()=>{const z=ZX.map(([k])=>ZXV(r,k)),T=AX.currentTime;DZ.forEach(D=>{const nh=z[2]>0?Math.min(8,2+Math.floor(z[2]/3)):0;D.hum.forEach((q,i)=>{q.gain.setTargetAtTime(i<nh?-(6+z[2]*1.3):0,T,.03);q.Q.value=18+z[2]});
+   const fc=z[1]>0?20+z[1]*7:10;D.hp.forEach(q=>q.frequency.setTargetAtTime(fc,T,.03));if(D.wk)D.wk.port.postMessage({z})})};
+ const IN=den(inG);let last=IN,inG2=null;
+ const monoOf=n=>{const m=AX.createGain();m.channelCount=1;m.channelCountMode='explicit';m.channelInterpretation='speakers';n.connect(m);return m};
+ let near=null;if(d==='near'){
+  const mkEQ=n=>{const pg=AX.createGain(),hp=AX.createBiquadFilter();hp.type='highpass';hp.frequency.value=32;hp.Q.value=.7;const ls=AX.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=110;const oc=AX.createBiquadFilter();oc.type='peaking';oc.frequency.value=260;oc.Q.value=.8;const pk=AX.createBiquadFilter();pk.type='peaking';pk.frequency.value=3200;pk.Q.value=1.1;const hs=AX.createBiquadFilter();hs.type='highshelf';hs.frequency.value=6500;n.connect(pg);pg.connect(hp);hp.connect(ls);ls.connect(oc);oc.connect(pk);pk.connect(hs);return{pg,ls,oc,pk,hs,out:hs}};
+  const mg=AX.createChannelMerger(2);const mkEars=(src,p)=>({p,ears:[0,1].map(k=>{const dl=AX.createDelay(.01),lp=AX.createBiquadFilter();lp.type='lowpass';lp.Q.value=.5;const g=AX.createGain();src.connect(dl);dl.connect(lp);lp.connect(g);g.connect(mg,0,k);return{dl,lp,g}})});
+  const eqs=[],sets=[];const q1=mkEQ(IN);eqs.push(q1);
+  const pre=!!(DEF[r]||{}).pre;if(pre){}else if(e==='C'){inG2=AX.createGain();inG2.gain.value=inG.gain.value;const q2=mkEQ(den(inG2));eqs.push(q2);sets.push(mkEars(monoOf(q1.out),-1),mkEars(monoOf(q2.out),1))}
+  else sets.push(mkEars(monoOf(q1.out),e==='L'?-1:e==='R'?1:0));
+  const lim=AX.createDynamicsCompressor();lim.threshold.value=-20;lim.knee.value=10;lim.ratio.value=3;lim.attack.value=.015;lim.release.value=.4;const FX=mkFX(pre?q1.out:mg);FX.out.connect(lim);last=lim;near={eqs,sets,FX,ph:0}}
+ let head=null;if(d==='head'){const m=monoOf(IN),ls=AX.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=160;m.connect(ls);const mx=AX.createChannelMerger(2),out=AX.createGain();ls.connect(out);
+  const dly=t=>{const dl=AX.createDelay(2),fb=AX.createGain(),lp=AX.createBiquadFilter(),wg=AX.createGain();dl.delayTime.value=t;lp.type='lowpass';lp.frequency.value=3200;ls.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wg);return{dl,fb,wg,t}};
+  const eL=dly(.26),eR=dly(.37),cv=AX.createConvolver();cv.buffer=IR();const cw=AX.createGain();ls.connect(cv);cv.connect(cw);
+  out.connect(mx,0,0);out.connect(mx,0,1);eL.wg.connect(mx,0,0);eR.wg.connect(mx,0,1);cw.connect(mx);
+  const lim=AX.createDynamicsCompressor();lim.threshold.value=-14;lim.knee.value=8;lim.ratio.value=4;lim.attack.value=.01;lim.release.value=.3;mx.connect(lim);last=lim;head={ls,eL,eR,cw}}
+ const tuneH=()=>{if(!head)return;const T=AX.currentTime,st=(a,v)=>a.setTargetAtTime(v,T,.04),v=k=>HXV(r,k);
+  const wet=v('h1')*.06,fb=Math.min(.9,v('h2')*.055),sc=.25+.075*v('h3');[head.eL,head.eR].forEach(E=>{st(E.wg.gain,wet);st(E.fb.gain,fb);st(E.dl.delayTime,Math.min(1.9,E.t*sc))});st(head.cw.gain,v('h4')*.045);st(head.ls.gain,v('h5')*.8)};
+ if(head)tuneH();
+ if(d==='far'){const lp=AX.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4600;const dg=AX.createGain();dg.gain.value=.5;const cv=AX.createConvolver();cv.buffer=IR();const wg=AX.createGain();wg.gain.value=.4;const mx=AX.createGain();last.connect(lp);lp.connect(dg);dg.connect(mx);lp.connect(cv);cv.connect(wg);wg.connect(mx);last=mx}
+ let pn=null,iv=null;const tune=(imm)=>{if(!near)return;const c=NC(r)/10,b=NB(r),T=AX.currentTime,tc=imm?.005:.04,st=(a,v)=>a.setTargetAtTime(v,T,tc);
+  near.eqs.forEach(q=>{st(q.pg.gain,Math.pow(10,-(b*1.15+1.5*c)/20));st(q.ls.gain,b*.6);st(q.oc.gain,b*1.6);st(q.pk.gain,1+2.5*c-b*.15);st(q.hs.gain,1.5*c-b*.8)});
+  const X=near.FX,a=k=>NXV(r,k)/10;if(X.ex){st(X.ex.parameters.get('amt'),a('k3'));st(X.ex.parameters.get('det'),a('k1'));st(X.ex.parameters.get('atk'),a('k2'))}st(X.pk.gain,a('k4')*6);st(X.dg.gain,a('k4')*.4);
+  const lpb=Math.exp(Math.log(20000)-a('k4')*Math.log(20000/7000)),m=Math.sin(near.ph*2*Math.PI*.09)*.6+Math.sin(near.ph*2*Math.PI*.047+1)*.4,a5=a('k5');st(X.mv.gain,Math.pow(10,a5*m*3/20));st(X.lp.frequency,lpb*(m<0?Math.pow(10,a5*m*.55):1));
+  const sh=3200-2400*c;near.sets.forEach(S2=>S2.ears.forEach((E,k)=>{const fa=k===0?(1+S2.p)/2:(1-S2.p)/2;st(E.dl.delayTime,fa*(.00055+.0002*c));st(E.lp.frequency,Math.exp(Math.log(20000)*(1-fa)+Math.log(sh)*fa));st(E.g.gain,Math.pow(10,(fa*-(5+17*c)+(1-fa)*1.5*c)/20))}))};
+ if(near){tune(true);const t00=AX.currentTime;iv=setInterval(()=>{near.ph=AX.currentTime-t00;if(NXV(r,'k5')>0)tune(false)},60);if(e==='A'){clearInterval(iv);const t0=AX.currentTime;const f=()=>{near.sets[0].p=Math.sin((AX.currentTime-t0)*Math.PI/8);tune(false)};f();iv=setInterval(f,40)}}
+ else if(e!=='C'&&d!=='head'){pn=AX.createPanner();pn.panningModel='HRTF';pn.distanceModel='linear';pn.rolloffFactor=0;const R=d==='far'?2.5:1;const set=(x,z)=>{if(pn.positionX){pn.positionX.value=x*R;pn.positionY.value=0;pn.positionZ.value=z*R}else pn.setPosition(x*R,0,z*R)};
+  if(e==='L')set(-1,0);else if(e==='R')set(1,0);else{const t0=AX.currentTime;const f=()=>{const p=Math.sin((AX.currentTime-t0)*Math.PI/8);set(p,-Math.sqrt(Math.max(0,1-p*p))*.35)};f();iv=setInterval(f,40)}
+  last.connect(pn);last=pn}
+ const lfo=[];const ow='flat';let iw=null;
+ if(ow==='wave'){const sw=AX.createGain();last.connect(sw);last=sw;let ph=0,lt=AX.currentTime;
+  const f=()=>{const now=AX.currentTime,dt=Math.max(0,now-lt);lt=now;const A=WXV(r,'w1')*.45,T=14*Math.pow(1.6/14,WXV(r,'w2')/20);ph+=dt/T;const m=.75*Math.sin(2*Math.PI*ph)+.25*Math.sin(2*Math.PI*ph/1.618+1);sw.gain.setTargetAtTime(Math.pow(10,A*m/20),now,.08)};f();iw=setInterval(f,50)}
+ tuneZ();last.connect(G);return{inG,inG2,iv,iw,tune,tuneH,tuneZ,lfo,wk:DZ.some(x=>x.wk)}}
+/* 雑音の量を測る：音全体を2048点ごとに分け、周波数ごとに「静かな方から2割の所」の大きさを雑音とみなす。
+   あわせて、ずっと同じ高さで鳴る音（キーン）と、電源のハムが50Hzか60Hzかも調べる */
+const NPC=new Map();
+function fftM(re,im){const N=re.length;for(let i=0,j=0;i<N;i++){if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}let b=N>>1;while(j&b){j^=b;b>>=1}j|=b}
+ for(let s=2;s<=N;s<<=1){const h=s>>1,a0=-2*Math.PI/s;for(let i=0;i<N;i+=s)for(let k=0;k<h;k++){const c=Math.cos(a0*k),sn=Math.sin(a0*k),a=i+k,b=a+h;const xr=re[b]*c-im[b]*sn,xi=re[b]*sn+im[b]*c;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}
+function nprof(f,b){if(NPC.has(f))return NPC.get(f);const N=2048,nb=N/2+1,L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):L,len=L.length,sr=b.sampleRate;
+ const hop=Math.max(512,Math.floor((len-N)/900)),nf=Math.max(1,Math.floor((len-N)/hop)+1),re=new Float64Array(N),im=new Float64Array(N),w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ const pw=new Float32Array(nf*nb);for(let t=0;t<nf;t++){const o=t*hop;for(let i=0;i<N;i++){re[i]=(L[o+i]||0)*w[i];im[i]=(R[o+i]||0)*w[i]}fftM(re,im);
+  for(let k=0;k<nb;k++){const k2=(N-k)%N,zr=re[k],zi=im[k],wr=re[k2],wi=-im[k2];const lr=(zr+wr)/2,li=(zi+wi)/2,rr=(zi-wi)/2,ri=-(zr-wr)/2;pw[t*nb+k]=(lr*lr+li*li+rr*rr+ri*ri)/2}}
+ const prof=new Float32Array(nb),col=new Float32Array(nf);for(let k=0;k<nb;k++){for(let t=0;t<nf;t++)col[t]=pw[t*nb+k];col.sort();prof[k]=col[Math.floor(nf*.2)]}
+ const ton=new Uint8Array(nb);for(let k=8;k<nb-13;k++){const a=[];for(let j=k-12;j<=k+12;j++)if(Math.abs(j-k)>2)a.push(prof[j]);a.sort((x,y)=>x-y);if(prof[k]>a[a.length>>1]*5){ton[k-1]=ton[k]=ton[k+1]=1}}
+ const gz=fq=>{let s1=0,s2=0;const c=2*Math.cos(2*Math.PI*fq/sr),n=Math.min(len,sr*4);for(let i=0;i<n;i++){const s0=(L[i]+R[i])*.5+c*s1-s2;s2=s1;s1=s0}return s1*s1+s2*s2-c*s1*s2};
+ const e50=gz(50)+gz(100)+gz(150),e60=gz(60)+gz(120)+gz(180);const o={prof,ton,hum:e60>e50*1.2?60:50};NPC.set(f,o);return o}
+const needWk=r=>ZX.some(([k])=>k!=='z3'&&ZXV(r,k)>0);
+const PX=26;let AX=null,G=null,cur=null;const RAW=new Map(),BUF=new Map(),ORDER=[];
+const ctx=()=>{if(!AX){const C=window.AudioContext||window.webkitAudioContext;AX=new C();G=AX.createGain();const LM=AX.createDynamicsCompressor();LM.threshold.value=-3;LM.knee.value=2;LM.ratio.value=20;LM.attack.value=.003;LM.release.value=.25;G.connect(LM);LM.connect(AX.destination);if(AX.audioWorklet){window.__expP=AX.audioWorklet.addModule(URL.createObjectURL(new Blob([EXPW],{type:'application/javascript'}))).then(()=>{window.__expOK=1}).catch(()=>{})}}return AX};
+const fetchRaw=f=>{if(!RAW.has(f))RAW.set(f,fetch('a/'+f+'.mp3').then(r=>r.arrayBuffer()));return RAW.get(f)};
+const getBuf=f=>{if(BUF.has(f)){const i=ORDER.indexOf(f);ORDER.splice(i,1);ORDER.push(f);return BUF.get(f)}
+ const p=fetchRaw(f).then(ab=>new Promise((ok,ng)=>ctx().decodeAudioData(ab.slice(0),ok,ng)));BUF.set(f,p);ORDER.push(f);while(ORDER.length>5){const o=ORDER.shift();if(!cur||cur.f!==o)BUF.delete(o)}return p};
+const durs={};
+// 速さ: 音の大きい所（こする・当たる瞬間）はそのまま、静かな所だけを伸び縮みさせる WSOLA
+function wsola(chans,r){const N=chans[0].length,W=2048,Hs=W/2,D=8,dl=Math.floor(N/D);
+ const m=new Float32Array(dl);for(let i=0;i<dl;i++){let s=0;for(const c of chans)s+=c[i*D];m[i]=s}
+ const M=Math.ceil(N/Hs),en=new Float32Array(M);for(let j=0;j<M;j++){let s=1e-12;const a=j*Hs,b=Math.min(N,a+Hs);for(let i=a;i<b;i+=2){let x=0;for(const c of chans)x+=c[i];s+=x*x}en[j]=10*Math.log10(s/((b-a)/2+1))}
+ const so=Array.from(en).sort((x,y)=>x-y),p10=so[Math.floor(M*.1)],p85=so[Math.floor(M*.85)];
+ const w=Array.from(en,x=>{const q=Math.min(1,Math.max(0,(p85-x)/Math.max(3,p85-p10)));return .08+.92*Math.pow(q,1.5)});
+ const lo=r<1?.4:1,hi=r<1?1:2.4,rho=c=>w.map(x=>Math.min(hi,Math.max(lo,1+(r<1?-1:1)*c*x)));
+ const tgtF=M/r;let c0=0,c1=20;for(let it=0;it<40;it++){const c=(c0+c1)/2,o=rho(c).reduce((s,x)=>s+1/x,0);if((r<1&&o<tgtF)||(r>1&&o>tgtF))c0=c;else c1=c}const R=rho((c0+c1)/2);
+ const win=new Float32Array(W);for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+ const cap=Math.floor(N/r*1.05)+W,out=chans.map(()=>new Float32Array(cap)),TOL=384,Ld=Math.floor(Hs/D);
+ let prev=0,x=0,k=0;for(;;k++){const o=k*Hs;if(o+W>=cap||x>=N-W)break;let nom=Math.round(x),pos=nom;
+  if(k>0){const tgt=prev+Hs;if(Math.abs(nom-tgt)<2)pos=tgt;else{const a=Math.max(0,nom-TOL),b=Math.min(N-W-1,nom+TOL);
+   if(b>a){let best=-1e30,bp=nom;const td=Math.floor(tgt/D);
+    for(let cc=Math.floor(a/D);cc<=Math.floor(b/D);cc++){let s=0,e1=1e-9;for(let i=0;i<Ld;i++){const u=m[cc+i]||0;s+=u*(m[td+i]||0);e1+=u*u}const v=s/Math.sqrt(e1);if(v>best){best=v;bp=cc*D}}
+    let b2=-1e30,bp2=bp;for(let q=Math.max(a,bp-D);q<=Math.min(b,bp+D);q++){let s=0,e1=1e-9;for(let i=0;i<Hs;i+=4){let u=0,y=0;for(const ch of chans){u+=ch[q+i];y+=ch[tgt+i]||0}s+=u*y;e1+=u*u}const v=s/Math.sqrt(e1);if(v>b2){b2=v;bp2=q}}pos=bp2}}}
+  pos=Math.max(0,Math.min(N-W,pos));for(let ci=0;ci<chans.length;ci++){const X=chans[ci],Y=out[ci];for(let i=0;i<W;i++)Y[o+i]+=X[pos+i]*win[i]}
+  prev=pos;x+=Hs*R[Math.min(M-1,Math.floor(x/Hs))]}
+ const n=k*Hs;return out.map(y=>y.subarray(0,n))}
+const STR=new Map();
+async function stretched(f,b,rate){const k=f+'@'+rate;if(STR.has(k))return STR.get(k);await new Promise(r=>setTimeout(r,40));
+ const o=wsola([...Array(b.numberOfChannels)].map((_,i)=>b.getChannelData(i)),rate);const F=Math.floor(b.sampleRate*.06),n=o[0].length-F;
+ o.forEach(y=>{for(let i=0;i<F;i++){const a=i/F;y[i]=y[i]*a+y[n+i]*(1-a)}});
+ const nb=AX.createBuffer(o.length,n,b.sampleRate);o.forEach((y,i)=>nb.copyToChannel(y.subarray(0,n),i));STR.clear();STR.set(k,nb);return nb}
+
+const pos=()=>cur?(cur.el?cur.el.currentTime:(((AX.currentTime-cur.t0)%cur.d+cur.d)%cur.d)*(cur.k||1)):0;
+function stop(){if(!cur)return;const p0=pos();try{if(cur.el){cur.el.pause();cur.el.src=''}else{cur.src.onended=null;cur.src.stop();if(cur.src2)cur.src2.stop()}}catch(e){}if(cur.ch){clearInterval(cur.ch.iv);clearInterval(cur.ch.iw);(cur.ch.lfo||[]).forEach(o=>{try{o.stop()}catch(e){}});try{cur.ch.inG.disconnect();cur.ch.inG2&&cur.ch.inG2.disconnect()}catch(e){}}cur.t0=AX.currentTime-p0;const c=cur.c;cur.off=pos();cur.playing=false;c.querySelector('.pp').textContent='▶';c._off=cur.off;cur=null}
+async function play(c,at){const f=c.dataset.f,r=c.dataset.r;ctx();if(AX.state==='suspended')AX.resume();
+ if(cur&&cur.c===c&&at==null){stop();return}
+ stop();const tok={};play.tok=tok;c.querySelector('.pp').textContent='…';
+ let b;try{b=await getBuf(f)}catch(e){c.querySelector('.pp').textContent='▶';return}
+ if(play.tok!==tok)return;durs[f]=b.duration;ruler(c);
+ if(window.__expP&&!window.__expOK)await window.__expP;if(play.tok!==tok)return;let np=null;if(zOn(r)){if(!NPC.has(f))await new Promise(z=>setTimeout(z,30));np=nprof(f,b);if(play.tok!==tok)return}const ch=chain(r,np),g=ch.inG,rate=+og(r,'os');const off=Math.max(0,Math.min(b.duration-.01,at!=null?at:(c._off||0)));let src=null,el=null;
+ let B=b;if(rate!==1){B=await stretched(f,b,rate);if(play.tok!==tok)return}
+ src=AX.createBufferSource();src.buffer=B;src.loop=true;src.connect(g);src.start(0,Math.min(B.duration-.01,off/rate));
+ let src2=null;if(ch.inG2){src2=AX.createBufferSource();src2.buffer=B;src2.loop=true;src2.connect(ch.inG2);src2.start(0,(off/rate+B.duration/2)%B.duration)}
+ cur={c,f,src,src2,el,ch,g,k:rate,d:B.duration,t0:AX.currentTime-off/rate,playing:true};c.querySelector('.pp').textContent='❚❚';tick();
+ const n=c.nextElementSibling&&c.parentNode.querySelectorAll('.c');const all=[...L.querySelectorAll('.c[data-f]:not(.na)')],i=all.indexOf(c);if(all[i+1])getBuf(all[i+1].dataset.f).catch(()=>{})}
+function tick(){if(!cur)return;const c=cur.c,t=pos();c.querySelector('.tm').firstChild.nodeValue=f1(t)+'秒';c.querySelector('.tm small').textContent='/ '+f1(cur.d*(cur.k||1))+'秒';const rl=c.querySelector('.rl');if(!c._drag){c._lock=true;rl.scrollLeft=t*PX;requestAnimationFrame(()=>c._lock=false)}requestAnimationFrame(tick)}
+function ruler(c){const d=durs[c.dataset.f];if(!d)return;const tr=c.querySelector('.tr'),rl=c.querySelector('.rl'),pad=rl.clientWidth/2;tr.style.width=(d*PX+pad*2)+'px';let h='';for(let s=0;s<=Math.floor(d);s++){const big=s%5===0;h+=`<i class="tk" style="left:${pad+s*PX}px;height:${big?20:9}px"></i>`;if(big)h+=`<span class="lb" style="left:${pad+s*PX}px">${s}秒</span>`}((S[c.dataset.r]||{}).n||[]).forEach(t=>{h+=`<i class="mk" style="left:${pad+t*PX}px"></i>`});tr.innerHTML=h;c.querySelector('.tm small').textContent='/ '+f1(d)+'秒';chips(c)}
+function chips(c){const n=((S[c.dataset.r]||{}).n||[]).slice().sort((a,b)=>a-b);c.querySelector('.chips').innerHTML=n.map(t=>`<span><b data-t="${t}">${f1(t)}秒</b><button data-x="${t}" aria-label="消す">×</button></span>`).join('')}
+function vol(c){if(!c.querySelector('.vl input'))return;const r=c.dataset.r,g=(S[r]||{}).g??10,b=dbOf(r);c.querySelector('.vl input').value=g;c.querySelector('.vl output').textContent=(g>0?'+':'')+g+'dB'+(b!=null?`（${b} → ${b+g}）`:'');if(cur&&cur.c===c){cur.g.gain.value=Math.pow(10,g/20)*+og(r,'ov');if(cur.ch.inG2)cur.ch.inG2.gain.value=cur.g.gain.value}}
+const dnHTML=()=>`<p class="dnh">雑音の種類ごとに、消す強さを 0（オフ）〜20 で選べます。強くしすぎると音そのものも削れるので、聴きながら少しずつ上げてください。</p>`+ZX.map(([k,l,d])=>`<div class="vl"><span>${l}</span><input class="zx" data-k="${k}" type="range" min="0" max="20" step="1" aria-label="${l}"><output></output></div><p class="zl">${d}</p>`).join('')+`<button class="rsx" data-keys="${ZX.map(x=>x[0]).join(',')}">ノイズ除去を初期に戻す</button>`;
+function zOut(c){const r=c.dataset.r,dn=c.querySelector('.dn'),b=c.querySelector('.dnb');if(!b)return;const n=ZX.filter(([k])=>ZXV(r,k)>0).length;b.textContent='ノイズ除去 '+(dn.hidden?'▸':'▾')+(n?`（${n}種類オン）`:'');b.setAttribute('aria-expanded',String(!dn.hidden));
+ dn.querySelectorAll('.zx').forEach(x=>{const v=ZXV(r,x.dataset.k);x.value=v;x.nextElementSibling.textContent=v?v+' / 20':'オフ'})}
+function opts(c){const r=c.dataset.r;zOut(c);const wv=c.querySelector('.wv');if(wv){wv.hidden=og(r,'ow')!=='wave';wv.querySelectorAll('.wx').forEach(x=>{x.value=WXV(r,x.dataset.k);x.nextElementSibling.textContent=WXV(r,x.dataset.k)+' / 20'});wv.querySelector('.wvd').textContent='いまの設定：'+wDesc(r)}
+ const nf=c.querySelector('.nf');if(!nf)return;const hf=c.querySelector('.hf');hf.hidden=og(r,'od')!=='head';hf.querySelectorAll('.hx').forEach(x=>{x.value=HXV(r,x.dataset.k);x.nextElementSibling.textContent=HXV(r,x.dataset.k)+' / 20'});nf.hidden=og(r,'od')!=='near';nf.querySelector('.nbi').value=NB(r);const os=nf.querySelectorAll('output');os[0].textContent=NB(r)+' / 20';nf.querySelectorAll('.nx').forEach((x,i)=>{x.value=NXV(r,x.dataset.k);os[i+1].textContent=NXV(r,x.dataset.k)+' / 20'});c.querySelectorAll('.op button').forEach(b=>{const [k,v]=b.dataset.o.split('|');b.setAttribute('aria-pressed',String(og(r,k)===v))})}
+// preload compressed files near the viewport, durations from metadata-free fetch decode later
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fetchRaw(e.target.dataset.f)}}),{rootMargin:'800px 0px'});
+L.querySelectorAll('.c').forEach(c=>{const ta=c.querySelector('.m');growTA(ta);refresh(c.dataset.r);if(!c.dataset.f)return;io.observe(c);vol(c);opts(c);
+ const rl=c.querySelector('.rl');const d0=()=>{c._drag=true},d1=()=>{clearTimeout(c._dt);c._dt=setTimeout(()=>{c._drag=false},300)};
+ rl.addEventListener('touchstart',d0,{passive:true});rl.addEventListener('touchend',d1);rl.addEventListener('pointerdown',d0);rl.addEventListener('pointerup',d1);rl.addEventListener('wheel',()=>{d0();d1()},{passive:true});
+ rl.addEventListener('scroll',()=>{if(c._lock||!c._drag)return;const d=durs[c.dataset.f];if(!d)return;const t=Math.min(d,rl.scrollLeft/PX);c.querySelector('.tm').firstChild.nodeValue=f1(t)+'秒';c._off=t;clearTimeout(c._sk);c._sk=setTimeout(()=>{if(cur&&cur.c===c)play(c,t)},120);d1()})});
+// durations up front (cheap: decode lazily only when visible long enough)
+const io2=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){c._vt=setTimeout(()=>{getBuf(c.dataset.f).then(b=>{durs[c.dataset.f]=b.duration;ruler(c)}).catch(()=>{});io2.unobserve(c)},700)}else clearTimeout(c._vt)}),{rootMargin:'200px 0px'});
+L.querySelectorAll('.c').forEach(c=>{if(c.dataset.f)io2.observe(c)});
+L.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;const r=c.dataset.r;
+ const jb=e.target.closest('.j button');if(jb){const v=(S[r]||{}).v===jb.dataset.v?'':jb.dataset.v;setS(r,'v',v,true);refresh(r);upd();return}
+ const ob=e.target.closest('.op button');if(ob){const [k,v]=ob.dataset.o.split('|');setS(r,k,v,false);opts(c);if(cur&&cur.c===c)play(c,pos());return}
+ const rx=e.target.closest('.rsx');if(rx){const ks=rx.dataset.keys.split(',');if(S[r]){ks.forEach(k=>delete S[r][k]);save()}opts(c);
+  if(cur&&cur.c===c){if(ks.some(k=>k[0]==='z'))cur.ch.tuneZ&&cur.ch.tuneZ();if(ks.some(k=>k[0]==='k'||k==='no'))cur.ch.tune&&cur.ch.tune(false);if(ks.some(k=>k[0]==='h'))cur.ch.tuneH&&cur.ch.tuneH()}toast('初期に戻しました');return}
+ const db=e.target.closest('.dnb');if(db){const dn=c.querySelector('.dn');if(!dn.firstChild)dn.innerHTML=dnHTML();dn.hidden=!dn.hidden;zOut(c);return}
+ if(e.target.closest('.pp')){play(c);return}
+ if(e.target.closest('.nb')){const t=Math.round((cur&&cur.c===c?pos():(c._off||0))*10)/10;const n=((S[r]||{}).n||[]).slice();if(!n.some(x=>Math.abs(x-t)<.6))n.push(t);setS(r,'n',n,true);ruler(c);toast(f1(t)+'秒を記録しました');return}
+ const x=e.target.closest('[data-x]');if(x){setS(r,'n',((S[r]||{}).n||[]).filter(v=>String(v)!==x.dataset.x),true);ruler(c);return}
+ const b=e.target.closest('[data-t]');if(b){play(c,Math.max(0,+b.dataset.t-1.5));return}
+ if(e.target.closest('.rs')){setS(r,'g',10,true);vol(c)}});
+L.addEventListener('input',e=>{const c=e.target.closest('.c');if(!c)return;const r=c.dataset.r;
+ if(e.target.matches('.zx')){setS(r,e.target.dataset.k,+e.target.value,false);zOut(c);if(cur&&cur.c===c){if(!cur.ch.wk&&needWk(r))play(c,pos());else cur.ch.tuneZ&&cur.ch.tuneZ()}return}
+ if(e.target.matches('.wx')){setS(r,e.target.dataset.k,+e.target.value,false);opts(c);return}
+ if(e.target.matches('.hx')){setS(r,e.target.dataset.k,+e.target.value,false);opts(c);if(cur&&cur.c===c&&cur.ch.tuneH)cur.ch.tuneH();return}
+ if(e.target.matches('.nx')){setS(r,e.target.dataset.k,+e.target.value,false);opts(c);if(cur&&cur.c===c&&cur.ch.tune)cur.ch.tune(false);return}
+ if(e.target.matches('.nbi,.nci')){setS(r,e.target.matches('.nbi')?'no':'nc',+e.target.value,false);opts(c);if(cur&&cur.c===c&&cur.ch.tune)cur.ch.tune(false);return}
+ if(e.target.matches('.vl input')){setS(r,'g',+e.target.value,true);vol(c);return}
+ if(e.target.matches('textarea.m')){growTA(e.target);setS(r,'m',e.target.value,false)}});
+const T=document.getElementById('t');const toast=s=>{T.textContent=s;T.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>T.classList.remove('on'),1300)};
+const KB=document.createElement('button');KB.className='kb';KB.textContent='完了';document.body.appendChild(KB);
+const placeKB=()=>{const v=window.visualViewport;const off=v?Math.max(0,innerHeight-(v.height+v.offsetTop)):0;KB.style.bottom=(off+8)+'px'};
+if(window.visualViewport){visualViewport.addEventListener('resize',placeKB);visualViewport.addEventListener('scroll',placeKB)}
+L.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA'){placeKB();KB.classList.add('on')}});
+L.addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')setTimeout(()=>{if(!(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))KB.classList.remove('on')},150)});
+KB.addEventListener('pointerdown',e=>e.preventDefault());KB.addEventListener('click',()=>{if(document.activeElement)document.activeElement.blur();KB.classList.remove('on')});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+upd();
+(async()=>{try{if(!window.claude||!claude.use){st('この端末にだけ保存');return}const db=await claude.use('db');if(!db){st('この端末にだけ保存');return}DB=db;st('読み込み中…');
+  const snap=await db.doc(DOC).get();const d=snap&&(typeof snap.data==='function'?snap.data():snap);
+  let mig=false;if(d&&d.s){const R=JSON.parse(d.s);for(const k in R){S[k]=Object.assign({},S[k]||{},R[k])}if(d.r!==RV){strip();mig=true}}
+  D.forEach(x=>refresh(String(x.row)));upd();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}st('保存済み ✓');if(!d||!d.s||mig)push()}catch(e){st('この端末にだけ保存')}})();
+document.getElementById('cp').addEventListener('click',async()=>{
+ const t=D.map(d=>{const s=S[d.row]||{};const g=s.g??10,n=(s.n||[]).slice().sort((a,b)=>a-b),b=dbOf(d.row);const r=d.row;const op=OPTS.filter(([k])=>s[k]!=null&&og(r,k)!==String((DEF[r]||{})[k]??OD[k])).map(([k,lab,arr])=>lab+':'+(arr.find(a=>a[0]===og(r,k))||['',og(r,k)])[1]);if(d.close&&og(r,'od')==='near'&&(s.no!=null||NX.some(([k])=>s[k]!=null)||s.v))op.push('耳元 こもり'+NB(r)+NX.filter(([k])=>NXV(r,k)>0).map(([k,l])=>'・'+l+NXV(r,k)).join(''));if(d.close&&og(r,'od')==='head'&&(HX.some(([k])=>s[k]!=null)||s.v))op.push('脳内 '+HX.map(([k,l])=>l+HXV(r,k)).join('・'));const zz=ZX.filter(([k])=>ZXV(r,k)>0);if(zz.length)op.push('ノイズ除去 '+zz.map(([k,l])=>l+ZXV(r,k)).join('・'));return s.v||s.m||g||n.length||op.length?`${d.lab||(d.row+'行目')} ${d.name}（${d.file||'素材なし'}）: ${s.v||'-'}${s.m?' '+s.m.replace(/\n/g,' / '):''}${g?` ／音量 ${g>0?'+':''}${g}dB${b!=null?`（${b}→${b+g}）`:''}`:''}${n.length?` ／ノイズ ${n.map(x=>x.toFixed(1)+'秒').join('・')}`:''}${op.length?` ／試聴設定 ${op.join('・')}`:''}`:null}).filter(Boolean).join('\n')||'まだ選んでいません';
+ try{await navigator.clipboard.writeText(TITLE+' 結果\n'+t);toast('コピーしました')}catch(e){const x=document.createElement('textarea');x.value=t;x.style.cssText='width:100%;height:200px;font-size:16px';document.querySelector('main').prepend(x);x.select()}});
+
+}</script></body></html>
