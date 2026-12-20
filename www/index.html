@@ -4502,24 +4502,11 @@ function slViewSheet(){const K=['auto','dark',...Object.keys(CV_MAP).map(k=>CV_M
 /* ホーム：睡眠プログラム（左右にスワイプ）と、記録 */
 function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats');if(!hc)return;
   if(!pb){hc.insertAdjacentHTML('afterend','<div id="progBox"></div><div id="recBox"></div>');pb=$('#progBox');rb=$('#recBox')}
-  const PG=[['voice','声で眠る','やさしい声に、眠りをまかせる。羊をかぞえる・朗読・瞑想から選べます。','pgb-v',`<span class="pgart pgsheep"><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg></span>`],
-   ['samp','5秒ずつ聴く','ささやきのあと、テーマの音が5秒ずつ次々に。気に入った音で止められます。','pgb-s','<span class="pgart pgz"><i>z</i><i>z</i><i>z</i></span>']];
-  pb.innerHTML=`<div class="prograil" id="progRail">${PG.map(([k,t,d,c,art])=>`<div class="pgb ${c}" data-prog="${k}" role="button" tabindex="0"><span class="pgst"></span>${art}<small>睡眠プログラム</small><b>${t}</b><p>${d}</p><span class="pggo">始める</span></div>`).join('')}</div><div class="pgdots">${PG.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
-  const rail=$('#progRail'),dots=pb.querySelectorAll('.pgdots i');rail.onscroll=()=>{const k=Math.round(rail.scrollLeft/rail.clientWidth);dots.forEach((d,i)=>d.classList.toggle('on',i===k))};
+  pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgduo"><button data-prog="voice" type="button"><svg class="pgil" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2a3e"/><stop offset=".6" stop-color="#6d5a63"/><stop offset="1" stop-color="#b48a6e"/></linearGradient><radialGradient id="pgAo"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="80" fill="url(#pgA)"/><circle cx="12" cy="9" r="0.5" fill="#fff" opacity="0.6"/><circle cx="27" cy="20" r="0.35" fill="#fff" opacity="0.5"/><circle cx="71" cy="8" r="0.45" fill="#fff" opacity="0.65"/><circle cx="86" cy="17" r="0.35" fill="#fff" opacity="0.5"/><circle cx="93" cy="6" r="0.5" fill="#fff" opacity="0.55"/><circle cx="40" cy="6" r="0.35" fill="#fff" opacity="0.45"/><circle cx="60" cy="15" r="0.3" fill="#fff" opacity="0.4"/><circle cx="8" cy="26" r="0.35" fill="#fff" opacity="0.4"/><circle cx="50" cy="28" r="17" fill="url(#pgAo)"/><g transform="translate(0 -4)"><path d="M30 46 Q50 14 70 46" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".6" stroke-dasharray="1.4 1.8"/><g transform="translate(50 25)"><g fill="#fbf3ea" opacity=".95"><circle cx="-3.6" cy="0" r="3.2"/><circle cx="0" cy="-1.4" r="3.6"/><circle cx="3.6" cy="0" r="3.2"/><circle cx="0" cy="1.6" r="3.3"/></g><ellipse cx="6.8" cy="-.6" rx="2" ry="1.7" fill="#3a3040"/><g stroke="#3a3040" stroke-width="1" stroke-linecap="round"><path d="M-3.4 3.6l-2.6 1.6M-1.6 4.2l-2.4 2M2.4 4l2.6 1.6M4 3.4l2.8 1"/></g></g><g stroke="#fbf3ea" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"><path d="M43 52v-9M57 52v-9M50 52v-10"/><path d="M41 45.5h18M41 49h18"/></g><path d="M30 52.5h40" stroke="#fff" stroke-opacity=".22" stroke-width=".6" stroke-linecap="round"/></g></svg><span class="pgct"><b>羊を数える</b></span></button><button data-prog="samp" type="button"><svg class="pgil" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2742"/><stop offset=".6" stop-color="#4a5f8c"/><stop offset="1" stop-color="#8aa6c9"/></linearGradient><radialGradient id="pgBo"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="80" fill="url(#pgB)"/><circle cx="12" cy="9" r="0.5" fill="#fff" opacity="0.6"/><circle cx="27" cy="20" r="0.35" fill="#fff" opacity="0.5"/><circle cx="71" cy="8" r="0.45" fill="#fff" opacity="0.65"/><circle cx="86" cy="17" r="0.35" fill="#fff" opacity="0.5"/><circle cx="93" cy="6" r="0.5" fill="#fff" opacity="0.55"/><circle cx="40" cy="6" r="0.35" fill="#fff" opacity="0.45"/><circle cx="60" cy="15" r="0.3" fill="#fff" opacity="0.4"/><circle cx="8" cy="26" r="0.35" fill="#fff" opacity="0.4"/><circle cx="50" cy="30" r="15" fill="url(#pgBo)"/><circle cx="31" cy="34" r="1.6" fill="#fff" opacity=".35"/><circle cx="40" cy="31.5" r="2.2" fill="#fff" opacity=".55"/><circle cx="50" cy="30" r="5.5" fill="#eef3fa" opacity=".95"/><circle cx="60" cy="31.5" r="2.2" fill="#fff" opacity=".55"/><circle cx="69" cy="34" r="1.6" fill="#fff" opacity=".35"/><path d="M34 47h32" stroke="#fff" stroke-opacity=".22" stroke-width=".7" stroke-linecap="round"/></svg><span class="pgct"><b>5秒ずつ聴く</b></span></button></div>`;
   pb.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>{b.dataset.prog==='voice'?voiceSheet():sampSheet()});
-  const last=slLog[0],today=slNightDay(Date.now()),wk=[];for(let k=6;k>=0;k--){const d=new Date(today);d.setDate(d.getDate()-k);const n=slLog.find(x=>slKey(slNightDay(x.start))===slKey(d));wk.push(n?(n.end-n.start)/3600e3:0)}
-  const mx=Math.max(8,...wk),bars=wk.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%;${v?'':'opacity:.25'}"></i>`).join('');
-  let top;
-  if(slOn)top=`<span class="rcst on"><span class="slpulse s"></span>記録中</span><b class="rcbig">${slHM(slOn.start)} から</b><small>朝になったら「起床」で止めてください</small>`;
-  else if(last){const d=last.end-last.start,sn=slSnore(last);top=`<span class="rcst">${slDate(last.start)}</span><b class="rcbig">${slDurBig(d)}</b><small>${last.timeOnly?'時間だけの記録':`いびき ${sn}分・聞こえた音 ${(last.events||[]).length}回`}</small>`}
-  else top=`<span class="rcst">はじめての方へ</span><b class="rcbig2">枕元に置くだけで、<br>夜の記録</b><small>眠った時間と、いびき・寝言・歯ぎしり（目安）を、このiPhoneの中だけで記録します。</small>`;
-  rb.innerHTML=`<h3 class="row-h">記録</h3><div class="reccard2" id="recCard" role="button" tabindex="0"><span class="rcstars"></span><div class="rctop"><span class="rck">SLEEP TRACKER</span><span class="rcmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span></div>
-   <div class="rcmain"><div class="rct">${top}</div><div class="rcweek">${bars}</div></div>
-   <div class="rcbtns"><button class="rcgo" id="recGo" type="button">${slOn?'睡眠中の画面へ':'今すぐ寝る'}</button><button class="rcj" id="recJ" type="button">ジャーナル ›</button></div></div>`;
-  $('#recCard').onclick=e=>{if(e.target.closest('button'))return;slTab='tonight';sleepHome()};
-  $('#recGo').onclick=()=>{if(slOn)slSleepScreen();else{slTab='tonight';sleepHome();setTimeout(()=>{initAudio();slStart()},150)}};
-  $('#recJ').onclick=()=>{slTab=slLog.length?'journal':'tonight';slSel=0;sleepHome()}}
-
+  const last=slLog[0];const sub=slOn?`${slHM(slOn.start)} から記録中`:last?`${slDate(last.start)}・${slDur(last.end-last.start)}${last.timeOnly?'':`・いびき ${slSnore(last)}分`}`:'眠った時間と、いびき・寝言を記録';
+  rb.innerHTML=`<button class="recrow" id="recCard" type="button"><span class="rrmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span><span class="rrt"><b>睡眠の記録${slOn?'<i class="rron"></i>':''}</b><small>${sub}</small></span><svg class="rrch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  $('#recCard').onclick=()=>{if(slOn)slSleepScreen();else sleepHome()}}
 function renderCats(){const el=$('#homeCats');if(!el)return;try{renderCond();renderNewest()}catch(e){try{dlog('home NG '+e.message)}catch(_){}}
   el.innerHTML=['sound','music','kei','water','winter','fav'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}" style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('');try{renderProg()}catch(e){dlog('prog NG '+e.message)}
   el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.cat;
@@ -9303,6 +9290,21 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .pgz{display:flex;align-items:flex-end;gap:2px}.pgz i{font:800 italic 46px/1 var(--font-display);color:#f1dc9e;opacity:.9;animation:pgz 3s ease-in-out infinite}.pgz i:nth-child(2){font-size:34px;opacity:.65;animation-delay:.4s}.pgz i:nth-child(3){font-size:24px;opacity:.4;animation-delay:.8s}
 @keyframes pgz{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #progBox .pgdots{margin-top:12px}
+
+/* 睡眠プログラム：ととのえると同じ絵のカード */
+#progBox{margin-top:22px}
+.pgduo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pgduo button{position:relative;overflow:hidden;height:104px;border-radius:18px;border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 16px rgba(0,0,0,.3);background:#222;color:#fff;padding:0;cursor:pointer}
+.pgduo button:active{transform:scale(.97)}
+.pgil{position:absolute;inset:0;width:100%;height:100%}
+.pgct{position:absolute;left:0;right:0;bottom:10px;text-align:center;z-index:1}.pgct b{font-size:13px;letter-spacing:.06em;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+/* 記録：シンプルな1行 */
+#recBox{margin-top:12px}
+.recrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:rgba(239,233,204,.05);border:1px solid rgba(239,233,204,.09);color:var(--text);font:inherit;cursor:pointer}
+.rrmoon{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(241,220,158,.1)}.rrmoon svg{width:18px;height:18px;fill:#f1dc9e}
+.rrt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rrt b{font-size:14px;display:flex;align-items:center;gap:6px}.rrt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rron{width:7px;height:7px;border-radius:50%;background:#ff8a95;animation:slp 1.6s infinite}
+.rrch{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </body>
 </html>
