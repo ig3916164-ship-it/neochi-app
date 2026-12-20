@@ -3420,7 +3420,7 @@ function earTo(a,ear){
 }
 /* 本物の音源ファイル：<audio>を使い回すプール。最初のタップで全部「鳴らせる状態」にしておく（iPhone対策） */
 const POOL=[];let poolUnlocked=false;
-function poolNew(){const e=new Audio();e.preload='auto';e.setAttribute('playsinline','');const p={e,n:null,busy:false};POOL.push(p);e.addEventListener('error',()=>{try{rHealEl(p)}catch(_){}});return p}
+function poolNew(){const e=new Audio();e.preload='auto';e.setAttribute('playsinline','');const p={e,n:null,busy:false};POOL.push(p);e.addEventListener('playing',()=>{p._want=false});e.addEventListener('error',()=>{try{rHealEl(p)}catch(_){}});return p}
 const PKC={},PKU={};
 /* ===== ダウンロード式の音（サウンドパック）=====
    file が 'r:v/xxx' の音は、アプリに入れずネット（Cloudflare R2）に置く。初めて鳴らすときにダウンロードして端末に保存（IndexedDB）、2回目からはネットなしで鳴る。
@@ -3605,11 +3605,13 @@ function bufVoice(o,src,{rate=1,onReady,seam=false}={}){let dead=false,iv=null,n
   let tried=false;go();
   return()=>{dead=true;clearInterval(iv);nodes.forEach(s=>{try{s.stop()}catch(_){}});try{g.disconnect()}catch(_){}}}
 function poolGet(src){if(src&&(src.startsWith('pk:')||src.startsWith('r:'))){const p=POOL.find(x=>!x.busy&&x.src===src)||POOL.find(x=>!x.busy&&!x.src)||POOL.find(x=>!x.busy)||poolNew();p.busy=true;if(!p.n)p.n=ctx.createMediaElementSource(p.e);
-  if(p.src!==src){p.src=src;if(PKU[src])p.e.src=PKU[src];else{try{p.e.removeAttribute('src');p.e.load()}catch(_){}pkUrl(src).then(u=>{if(p.src!==src)return;p.e.src=u;if(p.busy)p.e.play().catch(()=>{})})}}return p}const p=POOL.find(x=>!x.busy&&x.src===src)||POOL.find(x=>!x.busy&&!x.src)||POOL.find(x=>!x.busy)||poolNew();p.busy=true;if(!p.n)p.n=ctx.createMediaElementSource(p.e);if(p.src!==src){p.e.src=src;p.src=src}return p}
-function poolPut(p){try{p.e.pause()}catch(_){}try{p.n&&p.n.disconnect()}catch(_){}p.busy=false}
+  if(p.src!==src){p.src=src;if(PKU[src]){p._noSrc=false;p.e.src=PKU[src]}else{p._noSrc=true;try{p.e.removeAttribute('src');p.e.load()}catch(_){}pkUrl(src).then(u=>{if(p.src!==src)return;p._noSrc=false;p.e.src=u;if(p.busy){const pr=p.e.play();if(pr&&pr.catch)pr.catch(e=>{dlog('pool play NG '+(e&&e.name));p._want=true})}}).catch(e=>{p._noSrc=false;dlog('pool url NG '+(e&&e.message))})}}return p}const p=POOL.find(x=>!x.busy&&x.src===src)||POOL.find(x=>!x.busy&&!x.src)||POOL.find(x=>!x.busy)||poolNew();p.busy=true;if(!p.n)p.n=ctx.createMediaElementSource(p.e);if(p.src!==src){p.e.src=src;p.src=src}return p}
+function poolPut(p){p._want=false;try{p.e.pause()}catch(_){}try{p.n&&p.n.disconnect()}catch(_){}p.busy=false}
 function unlockPool(){if(poolUnlocked)return;poolUnlocked=true;initAudio();if(IS_APP){try{ctx.resume()}catch(_){}const url=silentWavUrl();while(POOL.length<16)poolNew();POOL.forEach(p=>{if(p.busy)return;p.e.src=url;const pr=p.e.play();if(pr&&pr.then)pr.then(()=>{if(!p.busy)p.e.pause()}).catch(()=>{})});return}setTimeout(()=>{const sl=document.getElementById('soundList');if(sl)warmVisible(sl)},400);const url=silentWavUrl();while(POOL.length<64)poolNew();
   POOL.forEach(p=>{if(p.busy)return;p.e.src=url;const pr=p.e.play();if(pr&&pr.then)pr.then(()=>{if(!p.busy){p.e.pause()}}).catch(()=>{})})}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockPool,true));
+/* 鳴らせなかった音（あとで読み込みが終わった音など）は、次にどこかをタップした瞬間に鳴らし直す */
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{try{POOL.forEach(p=>{if(p.busy&&p._want&&p.e.paused&&!p._noSrc&&p.e.getAttribute('src')){p._want=false;p.e.play().then(()=>dlog('tap retry OK')).catch(e=>{p._want=true;dlog('tap retry NG '+(e&&e.name))})}})}catch(_){}},true));
 function audioHeal(why){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlog('heal('+why+') ctx='+ctx.state);const p=ctx.resume();p&&p.catch&&p.catch(e=>dlog('resume NG '+(e&&e.name)))}
   if(bgEl&&bgEl.paused&&(active.size||(typeof pv!=='undefined'&&pv))){dlog('heal('+why+') bgEl paused');bgKick('heal',false)}}catch(_){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>audioHeal('tap'),true));
@@ -3678,7 +3680,7 @@ function fileVoice(o,src,{rate=1,onReady}={}){const raw=src;
   const P=[mk(),null];P[0].g.gain.value=1;const ensureB=()=>{if(!P[1]){P[1]=mk()}return P[1]};
   const go=()=>{if(!ready&&!dead){ready=true;onReady&&onReady()}};
   if(P[0].e.readyState>=3)go();else P[0].e.addEventListener('playing',go,{once:true});
-  P[0].e.play().catch(e=>{dlog('play NG '+(e&&e.name));go()});
+  if(P[0].p._noSrc)dlog('wait src');else P[0].e.play().catch(e=>{dlog('play NG '+(e&&e.name));const A=P[0];if(e&&e.name==='NotAllowedError')A.p._want=true;else setTimeout(()=>{if(!dead&&A.p.busy&&A.e.paused&&!A.p._noSrc)A.e.play().then(()=>dlog('replay OK')).catch(er=>{dlog('replay NG '+(er&&er.name));A.p._want=true})},400);go()});
   const iv=setInterval(()=>{if(dead||pend)return;const A=P[cur],d=A.e.duration;
     if(!d||!isFinite(d)||d<6)return;const OV=Math.min(LP[2]?3:1.8,d/4),end=(LP[1]&&LP[1]<d)?LP[1]:d;
     if(A.e.currentTime>=end-OV-6)ensureB();const B=P[1-cur];if(!B)return;
