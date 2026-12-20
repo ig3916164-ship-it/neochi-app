@@ -4244,7 +4244,7 @@ let condSel=store.get('cond',''),condPlay='';
 const CD_PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',CD_STOP='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 function renderCond(){const box=$('#condBox');if(!box)return;const C=COND.find(c=>c.k===condSel);if(!active.size)condPlay='';
   box.innerHTML=`<h3 class="row-h">いまの気分は？</h3><div class="condchips">${COND.map(c=>`<button data-cd="${c.k}" aria-pressed="${c.k===condSel}" style="--cc:${c.c}">${c.n}</button>`).join('')}</div>`+
-   (C?`<div class="condrail" style="--cc:${C.c}">${C.m.map(([t,L],i)=>{const S=L.map(([n,v])=>[byName[n],v]).filter(x=>x[0]&&!x[0].missing);const key=C.k+i;return `<div class="condc${condPlay===key?' on':''}" data-cm="${i}" role="button" tabindex="0"><small>${C.n}のミックス</small><b>${t}</b><span class="condic">${S.map(([x])=>icoMini(x,'sm')).join('')}</span><em>${S.map(([x])=>dispName(x)).join('・')}</em><span class="condp">${condPlay===key?CD_STOP:CD_PLAY}</span></div>`}).join('')}</div>`:'');
+   (C?`<div class="condrail" style="--cc:${C.c}">${C.m.map(([t,L],i)=>{const S=L.map(([n,v])=>[byName[n],v]).filter(x=>x[0]&&!x[0].missing);const key=C.k+i;return `<div class="condc cv${condPlay===key?' on':''}" data-cm="${i}" role="button" tabindex="0" style="${cvStyle(S.map(([x])=>x.id))}"><small>${C.n}のミックス</small><b>${t}</b><span class="condic">${S.map(([x])=>icoMini(x,'sm')).join('')}</span><em>${S.map(([x])=>dispName(x)).join('・')}</em><span class="condp">${condPlay===key?CD_STOP:CD_PLAY}</span></div>`}).join('')}</div>`:'');
   box.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{condSel=condSel===b.dataset.cd?'':b.dataset.cd;store.set('cond',condSel);renderCond()});
   box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cm,key=C.k+i;if(condPlay===key&&active.size){condPlay='';stopAll(true);syncTiles();refresh();renderCond();return}
     initAudio();const items=C.m[i][1].map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.sid);playMix({items});condPlay=key;const x=box.querySelector('.condrail').scrollLeft;renderCond();const r=box.querySelector('.condrail');if(r)r.scrollLeft=x})}
@@ -4478,7 +4478,7 @@ const rcKey=r=>!r.icon?'r:moon':(r.icon.includes(':')?r.icon:'r:'+r.icon);
 const rcArt=(r,i,cls='')=>`<span class="rcart ${cls}${rcLt(r,i)?' lt':''}" style="background:${rcBg(r,i)}">${rcIcoHTML(rcKey(r),rcLt(r,i)?'#2a2440':'#f4efe6')}</span>`;
 const rcSnd=r=>{const u=[...new Map(r.steps.map(s=>byId[s.sid]).filter(Boolean).map(x=>[x.id,x])).values()];return `<span class="rcsnd">${u.slice(0,5).map(x=>icoMini(x)).join('')}${u.length>5?`<em>+${u.length-5}</em>`:''}</span>`};
 function recipeGridCard(r,i){const ic=r.steps.map(s=>byId[s.sid]),u=[...new Map(ic.map(x=>[x.id,x])).values()];
-  return `<button class="rcard rcplain${rcLook(r)?' haslook':''}" data-m="${i}"${rcLook(r)?` style="--c:${rcCol(r)||'#f0d27a'}"`:''}><span class="rctop">${rcEmb(r)}<span class="utag">${useOf(r)}</span></span>${moonBadge(r)}<span class="myplay rcplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span>${rcSnd(r)}<b>${r.name}</b><small>${r.steps.length}つの音・約${r.steps.reduce((a,s)=>a+s.min,0)}分</small></button>`}
+  return `<button class="rcard rcplain cv" data-m="${i}" style="${cvStyle(r.steps.map(s=>s.sid))}"><span class="rctop">${rcEmb(r)}<span class="utag">${useOf(r)}</span></span>${moonBadge(r)}<span class="myplay rcplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span>${rcSnd(r)}<b>${r.name}</b><small>${r.steps.length}つの音・約${r.steps.reduce((a,s)=>a+s.min,0)}分</small></button>`}
 document.addEventListener('pointerdown',e=>{document.querySelectorAll('.swipewrap.open').forEach(w=>{if(!w.contains(e.target)&&w._close){w._close();e.target.closest('.swipewrap')||(window._swClosed=Date.now())}})},true);
 document.addEventListener('click',e=>{if(Date.now()-(window._swClosed||0)<400&&e.target.closest('[data-m]')){e.stopPropagation();e.preventDefault()}},true);
 
@@ -4518,7 +4518,7 @@ function renderRecipe(){
   const so=$('#rSort');const canSort=myRecipes.length>=SORT_UNLOCK;so.hidden=!canSort;if(canSort){so.innerHTML=`<svg viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>${RSORT.find(x=>x[0]===recSort)[1]}`;so.onclick=()=>{const k=RSORT.findIndex(x=>x[0]===recSort);recSort=RSORT[(k+1)%RSORT.length][0];store.set('recSort',recSort);renderRecipe()}}
   let items=myRecipes.map((r,i)=>[r,i]).filter(([r])=>recTab==='all'||(recTab==='fav'?r.fav:useOf(r)===recTab));
   if(recSort==='night')items.sort((p,q)=>nightsOf(q[0])-nightsOf(p[0])||q[1]-p[1]);else if(recSort==='last')items.sort((p,q)=>((q[0].log||{}).last||'').localeCompare((p[0].log||{}).last||''));else items.sort((p,q)=>q[1]-p[1]);
-  const li=([r,i])=>`<button class="li myli${rcLook(r)?' haslook':''}" data-m="${i}"${rcLook(r)?` style="--c:${rcCol(r)||'#f0d27a'}"`:''}>${rcEmb(r)}<div class="grow"><span class="utag liu">${useOf(r)}</span><b>${r.name}</b>${rcSnd(r)}<span><em>${r.steps.length}</em>つの音<i></i>約<em>${r.steps.reduce((a,s)=>a+s.min,0)}</em>分</span></div>${moonBadge(r)}<span class="myplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span></button>`;
+  const li=([r,i])=>`<button class="li myli${rcLook(r)?' haslook':''}" data-m="${i}"${rcLook(r)?` style="--c:${rcCol(r)||'#f0d27a'}"`:''}><span class="mxcv rccv" style="background-image:url(${cvUrl(coverOf(r.steps.map(s=>s.sid)))})">${rcEmb(r)}</span><div class="grow"><span class="utag liu">${useOf(r)}</span><b>${r.name}</b>${rcSnd(r)}<span><em>${r.steps.length}</em>つの音<i></i>約<em>${r.steps.reduce((a,s)=>a+s.min,0)}</em>分</span></div>${moonBadge(r)}<span class="myplay" data-mplay="${i}" aria-label="流す">${myPlayIco(i)}</span></button>`;
   el.innerHTML=recView==='grid'?`<div class="rgrid">${items.map(([r,i])=>recipeGridCard(r,i)).join('')}</div>`:`<div class="list">${items.map(li).join('')}</div>`;
   el.querySelectorAll('[data-m]').forEach(b=>{const w=document.createElement('div');w.className='swipewrap'+(b.classList.contains('rcard')?' swcard':'');b.parentNode.insertBefore(w,b);w.appendChild(b);
     const x=document.createElement('button');x.className='swdel';x.setAttribute('aria-label','このレシピを削除');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';w.appendChild(x);
@@ -5283,11 +5283,21 @@ function curMixIdx(){const k=mixSig(curMixItems());return k?mixes.findIndex(m=>m
 function playMix(m){stopAll(true);m.items.forEach(x=>{const s=byId[x.sid];if(!s||isLocked(s))return;if(s.bgm){toggleBgm(x.sid,true);const a=active.get(x.sid);if(a){a.vol=x.ui;a.lv.gain.setTargetAtTime(Math.pow(x.ui,1.6),ctx.currentTime,.3)}return}
   manual.add(x.sid);const a=startSound(x.sid,{fade:.8});a.ui=x.ui;a.lv.gain.setTargetAtTime(Math.pow(a.vol,1.6)*uiMul(x.ui),ctx.currentTime,.05)});if(paused)resume();lastMix={ids:[...manual]};store.set('last',lastMix);syncTiles();refresh()}
 let mixView=store.get('mixView','list');
-function mixGridCard(m,i){return `<div class="mxg${RBG[i%RB_HUE.length].lt?' lt':''}" data-mx="${i}" role="button" tabindex="0" style="background:${RBG[i%RB_HUE.length].bg}"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></div>`}
+
+/* ===== 表紙の絵：入っている音の「場所」から、いちばん多い場所の絵を選ぶ ===== */
+const CV_MAP={rain:'rain',storm:'rain',home:'home',ear:'home',body:'home',work:'home',country:'field',summer:'field',forest:'forest',sea:'sea',water:'river',fire:'fire',night:'stars',morning:'dawn',winter:'snow',travel:'city',city:'city'};
+const CV_NAME=[[/洞窟|鍾乳/,'cave'],[/宇宙|星|ネビュラ|MRI|電子音|飛行船/,'space'],[/オーロラ|北極/,'aurora'],[/砂漠/,'desert'],[/庭|竹林|松林/,'garden'],[/川|沢|せせらぎ|渓流|滝|用水/,'river'],[/雪|吹雪/,'snow']];
+function coverOf(ids){const c={};const add=(k,w)=>{c[k]=(c[k]||0)+w};
+  (ids||[]).forEach(id=>{const s=byId[id];if(!s||s.bgm)return;const nm=(s.n||'')+(s.n0||'');let hit=false;for(const [re,k] of CV_NAME)if(re.test(nm)){add(k,1.5);hit=true;break}
+    if(!hit)sTag(s).pl.forEach((p,j)=>{if(p!=='any'&&CV_MAP[p])add(CV_MAP[p],j?0.5:1)})});
+  const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k||'space'}
+const cvUrl=k=>`img/cv/${k}.jpg`;
+const cvStyle=ids=>{const v=`linear-gradient(180deg,rgba(10,12,26,.15) 0%,rgba(10,12,26,.25) 45%,rgba(10,12,26,.88) 100%),url(${cvUrl(coverOf(ids))}) center/cover no-repeat`;return `--cvbg:${v};background:${v}`};
+function mixGridCard(m,i){return `<div class="mxg cv" data-mx="${i}" role="button" tabindex="0" style="${cvStyle(m.items.map(x=>x.sid))}"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></div>`}
 function renderMixes(){const el=$('#soundList');
   const vsw=`<span class="viewsw" role="group" aria-label="並べ方"><button data-mxview="list" aria-pressed="${mixView==='list'}" aria-label="リスト表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-mxview="grid" aria-pressed="${mixView==='grid'}" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button></span>`;
   const hero=`<div class="myhero mxhero"><div class="myhero-t"><small>MY MIXES</small><h3>マイミックス</h3><p>自分だけの、重ねて流す音の組み合わせ</p></div><div class="mycount"><b>${mixes.length}<i>ミックス</i></b></div></div>`;
-  el.innerHTML=hero+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">わたしのミックス帳</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
+  el.innerHTML=hero+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">わたしのミックス帳</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxcv" style="background-image:url(${cvUrl(coverOf(m.items.map(x=>x.sid)))})"></span><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
    :`<div class="myempty mxempty" style="margin-top:8px"><div class="mx-art"><span></span><span></span><span></span></div><b>ミックスがありません</b><p>右下の ＋ から音をえらんで重ねると、<br>自分だけのミックスとして保存できます。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>重ねる</li><li><i>3</i>保存する</li></ol></div>`);
   el.querySelectorAll('[data-mxview]').forEach(b=>b.onclick=()=>{mixView=b.dataset.mxview;store.set('mixView',mixView);renderMixes()});
   el.querySelectorAll('[data-mx]').forEach(c=>c.onclick=()=>playMix(mixes[+c.dataset.mx]))}
@@ -8627,6 +8637,16 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 #soundList{will-change:transform}
 .pw-legal.pw-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 .pw-legal.pw-row i{width:1px;height:11px;background:rgba(255,255,255,.25)}
+
+/* 表紙の絵 */
+.mxg.cv,.rcard.cv,.condc.cv{border:1px solid rgba(255,255,255,.14)!important}
+.rcard.cv{min-height:178px}
+#soundList .mxg.cv{background:var(--cvbg)!important;color:#fff!important}
+.rcard.cv b,.rcard.cv small,.mxg.cv b,.mxg.cv small{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.5)!important}
+.rcard.cv .utag{background:rgba(10,12,26,.45);color:#fff}
+.condc.cv{min-height:150px}
+.rccv{flex:none;width:52px;height:52px;border-radius:14px;background:center/cover no-repeat;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.rccv .rcemb{transform:scale(.8)}
+.mxcard .mxcv{flex:none;width:44px;height:44px;border-radius:12px;background:center/cover no-repeat;margin-right:-4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 </style>
 </body>
 </html>
