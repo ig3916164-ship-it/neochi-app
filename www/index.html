@@ -1649,7 +1649,7 @@ html.light #homeCats button{background:#f3efe8!important}
 .recent{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;scrollbar-width:none}.recent::-webkit-scrollbar{display:none}
 .recent .rc{flex:none;width:156px;scroll-snap-align:start;text-align:left;padding:12px;border-radius:18px;background:#1f2433;border:1px solid rgba(255,255,255,.08);color:var(--text);display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit}
 .recent .rc .stack2{min-height:34px}.recent .rc b{font:700 13.5px var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.recent .rc small{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.recent .rc small i{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}.recent .rc small i svg{width:11px;height:11px;fill:#151b34;margin-left:2px}
+.recent .rc small{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.recent .rc small i{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}.recent .rc small i svg{width:11px;height:11px;fill:#151b34;margin-left:0}
 html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
 .reqCard{position:relative;z-index:1;width:100%;margin:26px 0 8px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px dashed rgba(226,210,138,.55);background:rgba(226,210,138,.06);color:var(--text);text-align:left;cursor:pointer;font:inherit}
 .reqCard .rq-i{flex:none;width:42px;height:42px;border-radius:28%;display:grid;place-items:center;background:rgba(226,210,138,.14);color:#e2d28a}.reqCard .rq-i svg{width:24px;height:24px}
@@ -4584,6 +4584,7 @@ function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats
   const rl=$('#pgRail'),dt=pb.querySelectorAll('.pgdots i');rl.onscroll=()=>{const k=Math.round(rl.scrollLeft/rl.clientWidth);dt.forEach((d,i)=>d.classList.toggle('on',i===k))};
   pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{b.dataset.pk==='samp'?sampSheet():voiceSheet()});
   const last=slLog[0];const sub=slOn?`${slHM(slOn.start)} から記録中`:last?`${slDate(last.start)}・${slDur(last.end-last.start)}${last.timeOnly?'':`・いびき ${slSnore(last)}分`}`:'眠った時間と、いびき・寝言を記録';
+  rb.innerHTML='';rb.hidden=true;return;/* 睡眠の記録はアップデート後に作り直す */
   rb.innerHTML=`<button class="recrow" id="recCard" type="button"><span class="rrmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span><span class="rrt"><b>睡眠の記録${slOn?'<i class="rron"></i>':''}</b><small>${sub}</small></span><svg class="rrch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
   $('#recCard').onclick=()=>{if(slOn)slSleepScreen();else sleepHome()}}
 function renderCats(){const el=$('#homeCats');if(!el)return;try{renderCond();renderNewest()}catch(e){try{dlog('home NG '+e.message)}catch(_){}}
@@ -4611,7 +4612,7 @@ function renderRecent(){const box=$('#recentBox'),el=$('#recentList');if(!box||!
   const a=store.get('recent',[]).filter(x=>{const m=x.m;return m.recipe||(m.ids||[]).some(i=>byId[i])});box.hidden=!a.length;if(!a.length){el.innerHTML='';return}
   const ago=t=>{const d=(Date.now()-t)/6e4;return d<60?'さっき':d<1440?'今日':d<2880?'きのう':Math.floor(d/1440)+'日前'};
   el.innerHTML=a.map((x,i)=>{const m=x.m;let ids,nm,sub;if(m.recipe){const r=m.recipe;ids=[r.base,...r.steps.map(s=>s.sid)].filter(k=>k&&byId[k]);nm=r.name;sub='レシピ'}else{ids=m.ids.filter(k=>byId[k]);nm=ids.slice(0,2).map(k=>dispName(byId[k])).join('と')+(ids.length>2?'ほか':'');sub=ids.length+'つの音'}
-    return `<button class="rc" data-rc="${i}">${stackIcons(ids.map(k=>byId[k]))}<b>${nm}</b><small>${sub}・${ago(x.at)}<i><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></i></small></button>`}).join('');
+    return `<button class="rc" data-rc="${i}">${stackIcons(ids.map(k=>byId[k]))}<b>${nm}</b><small>${sub}・${ago(x.at)}<i><svg viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.6 12z"/></svg></i></small></button>`}).join('');
   el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const m=a[+b.dataset.rc].m;if(m.recipe){playRecipe(m.recipe);return}
     const ids=m.ids.filter(k=>byId[k]&&!isLocked(byId[k]));if(!ids.length){const s=m.ids.map(k=>byId[k]).find(Boolean);if(s)paywall(undefined,s);return}
     stopAll(true);ids.forEach(k=>{manual.add(k);startSound(k)});if(paused)resume();lastMix={ids};store.set('last',lastMix);syncTiles();refresh()})}
@@ -8580,7 +8581,7 @@ i.lzp{display:none!important}
 .tile.locked .tag{filter:none!important;opacity:.6}
 /* --- ホーム：あいさつ・FREE・けしきの切り替え --- */
 .hgreet{position:absolute;z-index:4;left:18px;top:calc(var(--ext,0px) + 5px);max-width:62%;font:700 17px/1.3 var(--font-display);letter-spacing:.06em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v-home>.hplan{position:fixed!important;top:calc(env(safe-area-inset-top) + 16px)!important;left:auto!important;right:14px;transform:none!important;z-index:40;background:rgba(10,14,28,.5)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#v-home>.hplan{position:absolute!important;top:calc(var(--ext,0px) + 16px)!important;left:auto!important;right:14px;transform:none!important;z-index:40;background:rgba(10,14,28,.5)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #v-home>.hplan:active{transform:scale(.96)!important}
 #tonight.short .tonight .tt small{display:none}
 .hrot{position:absolute;z-index:4;right:16px;bottom:20px;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,28,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer}
