@@ -6,3 +6,4 @@ gx/
 *.flac
 *.jpg
 *.png
+tabler/node_modules/
