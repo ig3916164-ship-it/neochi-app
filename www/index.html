@@ -5634,42 +5634,62 @@ const SP_TH=[
  {k:'fire',n:'火とあたたかい部屋',f:x=>x.sec==='火'||x.sec==='家の中',w:'ぽかぽか（ふわ息）'},
  {k:'fav',n:'お気に入り',f:x=>favs.has(x.id)},
  {k:'mix',n:'マイミックスの音',f:x=>mixes.some(m=>m.items.some(i=>i.sid===x.id))}];
-let spSet=Object.assign({th:'ear',sec:5,wh:true},store.get('spSet',{}));
+let spSet=Object.assign({th:'ear',sec:5,wh:false},store.get('spSet',{}));if(!spSet.v2){spSet.wh=false;spSet.v2=1;store.set('spSet',spSet)}
 let SP=null;
 const spPool=t=>SOUNDS.filter(x=>!x.hid&&!x.missing&&!x.bgm&&x.file&&!isLocked(x)&&t.f(x));
 function sampSheet(fromMix){if(fromMix&&!SP_TH.some(t=>t.k===spSet.th))spSet.th='mix';
-  const draw=()=>{openSheet(`<h2 class="sh-t">5秒ずつ聴く</h2><p class="sub">えらんだテーマの音が、${spSet.sec}秒ずつ次々に流れます。気に入った音で止めて、そのまま流せます。</p>
-   <div class="spth">${SP_TH.map(t=>{const n=spPool(t).length;return `<button data-th="${t.k}" aria-pressed="${spSet.th===t.k}" ${n?'':'disabled'}>${t.n}<em>${n}</em></button>`}).join('')}</div>
-   <div class="slrow"><span>1つの音の長さ</span><span class="slstep"><button data-sec="-1" aria-label="短く">−</button><b>${spSet.sec}秒</b><button data-sec="1" aria-label="長く">＋</button></span></div>
-   <label class="slrow sltg"><span>最初にささやく<small>テーマに合うささやきから始まります</small></span><input type="checkbox" id="spWh" ${spSet.wh?'checked':''}></label>
-   <button class="btn full" id="spGo" type="button" style="margin-top:12px">はじめる</button>`,'samp');
-   $('#sheetBody').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{spSet.th=b.dataset.th;store.set('spSet',spSet);draw()});
-   $('#sheetBody').querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{spSet.sec=Math.min(15,Math.max(3,spSet.sec+(+b.dataset.sec)));store.set('spSet',spSet);draw()});
-   $('#spWh').onchange=e=>{spSet.wh=e.target.checked;store.set('spSet',spSet)};
-   $('#spGo').onclick=()=>{closeSheet();sampStart()}};draw()}
+  /* 全画面：上に星空と文字盤、テーマはカードでえらぶ、下に「はじめる」 */
+  const IC={rand:'<path d="M4 7h3.5c2.5 0 3.5 1.2 5 4.2S16 17 18.5 17H20M4 17h3.5c1.2 0 2-.3 2.7-.9M15.8 7.9c.7-.6 1.5-.9 2.7-.9H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>',fav:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',mix:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'};
+  const icon=t=>{if(IC[t.k])return `<span class="sptic"><svg viewBox="0 0 24 24">${IC[t.k]}</svg></span>`;const x=spPool(t)[0];return x?`<span class="sptic">${icoMini(x)}</span>`:'<span class="sptic"></span>'};
+  const SECS=[3,5,8,10];if(!SECS.includes(spSet.sec))spSet.sec=5;
+  openZen(`<div class="sph"><div class="sphimg" style="background-image:url(img/pg/samp.jpg)"><svg class="sphdial" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="50" cy="50" r="34" stroke-width=".6" opacity=".45"/><circle cx="50" cy="50" r="24" stroke-width=".4" opacity=".22"/><path d="M50 16a34 34 0 0 1 32.3 23.5" stroke-width="1.3"/><g fill="#fff" stroke="none"><circle cx="50" cy="16" r="2.3"/><circle cx="82.3" cy="39.5" r="1.6"/><circle cx="70" cy="77.5" r="1.1" opacity=".45"/><circle cx="30" cy="77.5" r="1.1" opacity=".45"/><circle cx="17.7" cy="39.5" r="1.1" opacity=".45"/></g><text x="50" y="57" text-anchor="middle" fill="#fff" stroke="none" font-size="19" font-family="Zen Maru Gothic" font-weight="700">5</text></svg></div>
+    <small class="spkick">SLEEP PROGRAM</small><h2 class="sh-t">5秒ずつ聴く</h2><p class="sub">えらんだテーマの音が、少しずつ次々に流れます。<br>気に入った音で止めて、そのまま流せます。</p></div>
+   <section class="sps"><div class="spsh"><b>テーマ</b><small>どんな音を聴く？</small></div>
+    <div class="spgrid">${SP_TH.map(t=>{const n=spPool(t).length;return `<button class="spcard" data-th="${t.k}" aria-pressed="${spSet.th===t.k}" ${n?'':'disabled'}>${icon(t)}<b>${t.n}</b><small>${n}の音</small><i class="spck"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i></button>`}).join('')}</div></section>
+   <section class="sps"><div class="spsh"><b>聴きかた</b></div>
+    <div class="spset"><div class="sprow"><span>1つの音の長さ</span><span class="spseg">${SECS.map(v=>`<button data-sec="${v}" aria-pressed="${spSet.sec===v}">${v}秒</button>`).join('')}</span></div>
+    <label class="sprow"><span>最初にささやく<small>テーマに合うささやきから始まります</small></span><input type="checkbox" class="spsw" id="spWh" ${spSet.wh?'checked':''}></label></div></section>
+   <div class="spgo"><button class="spgob" id="spGo" type="button"><svg viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.6 12z"/></svg>はじめる</button></div>`,'samp');
+  const z=$('#zenIn');
+  z.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{spSet.th=b.dataset.th;store.set('spSet',spSet);z.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  z.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{spSet.sec=+b.dataset.sec;store.set('spSet',spSet);z.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  $('#spWh').onchange=e=>{spSet.wh=e.target.checked;store.set('spSet',spSet)};
+  $('#spGo').onclick=()=>{closeZen();sampStart()}}
 function sampStart(){const t=SP_TH.find(x=>x.k===spSet.th)||SP_TH[0];let L=spPool(t);if(!L.length){toast('この中に流せる音がありません');return}
-  L=L.sort(()=>Math.random()-.5).slice(0,40).map(x=>x.id);initAudio();stopAll(true);
+  L=L.sort(()=>Math.random()-.5).slice(0,40).map(x=>x.id);initAudio();if(SP){clearTimeout(SP.tm);spGapStop();SP=null}if(typeof VP!=='undefined'&&VP)vcStop(.3);stopAll(true);if(paused)resume();
   const w=spSet.wh&&t.w&&byName[t.w]&&!byName[t.w].missing&&!isLocked(byName[t.w])?byName[t.w].id:null;
   SP={t,L,i:w?-1:0,w,cur:null,run:true,tm:0,t0:0};spOpen();spStep()}
-function spPlay(id){const prev=SP.cur;if(prev&&prev!==id){manual.delete(prev);stopSound(prev,.6)}SP.cur=id;if(!active.has(id)){manual.add(id);startSound(id,{fade:.5})}if(paused)resume();syncTiles();refresh()}
-function spStep(){if(!SP)return;clearTimeout(SP.tm);const id=SP.i<0?SP.w:SP.L[SP.i];if(!id){spEnd();return}spPlay(id);SP.t0=Date.now();spDraw();
-  if(SP.run)SP.tm=setTimeout(()=>{if(!SP)return;SP.i++;if(SP.i>=SP.L.length){spEnd();return}spStep()},(SP.i<0?4:spSet.sec)*1000)}
-function spEnd(){if(!SP)return;clearTimeout(SP.tm);if(SP.cur){manual.delete(SP.cur);stopSound(SP.cur,1)}SP=null;spClose();syncTiles();refresh()}
+function spPlay(id){const prev=SP.cur;if(prev&&prev!==id){manual.delete(prev);stopSound(prev,.6)}SP.cur=id;if(!active.has(id)){manual.add(id);startSound(id,{fade:.5})}if(paused){SP.run=true;resume()}syncTiles();refresh()}
+const spDur=()=>SP&&SP.i<0?4:spSet.sec;
+const spIsWh=id=>!!(id&&byId[id]&&(byId[id].sec==='ささやき'||SP&&id===SP.w));
+function spNext(){if(!SP)return;SP.i++;if(SP.i>=SP.L.length){spEnd();return}spStep()}
+/* ささやきは言葉の途中で切らない：決めた秒数が過ぎたら、声がとぎれた瞬間に次へ（最大 +6秒） */
+function spGapStop(){if(SP&&SP.gap){clearInterval(SP.gap.iv);try{SP.gap.an.disconnect();SP.gap.z.disconnect()}catch(_){}SP.gap=null}}
+function spWaitGap(){const a=active.get(SP.cur);if(!a||!ctx){spNext();return}spGapStop();
+  const an=ctx.createAnalyser();an.fftSize=1024;const z=ctx.createGain();z.gain.value=0;a.g.connect(an);an.connect(z);z.connect(ctx.destination);
+  const buf=new Float32Array(an.fftSize),t0=Date.now();let q=0,peak=1e-4;
+  const iv=setInterval(()=>{if(!SP||!SP.run)return;an.getFloatTimeDomainData(buf);let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];e=Math.sqrt(e/buf.length);peak=Math.max(peak*.995,e);
+    q=e<peak*.12?q+1:0;if(q>=3||Date.now()-t0>6000){spGapStop();spNext()}},40);SP.gap={iv,an,z}}
+function spArm(ms){if(!SP)return;clearTimeout(SP.tm);SP.tm=setTimeout(()=>{if(!SP)return;if(paused){SP.run=false;SP.left=0;spDraw();return}if(spIsWh(SP.cur))spWaitGap();else spNext()},Math.max(0,ms))}
+function spStep(){if(!SP)return;clearTimeout(SP.tm);spGapStop();const id=SP.i<0?SP.w:SP.L[SP.i];if(!id){spEnd();return}spPlay(id);SP.t0=Date.now();SP.left=null;spDraw();
+  if(SP.run)spArm(spDur()*1000)}
+function spEnd(){if(!SP)return;clearTimeout(SP.tm);spGapStop();if(!SP.run&&paused)resume();if(SP.cur){manual.delete(SP.cur);stopSound(SP.cur,1)}SP=null;spClose();syncTiles();refresh()}
 function spOpen(){let w=$('#spx');if(!w){w=document.createElement('div');w.id='spx';document.body.appendChild(w)}requestAnimationFrame(()=>w.classList.add('on'))}
 function spClose(){const w=$('#spx');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},350)}
 function spDraw(){const w=$('#spx');if(!w||!SP)return;const id=SP.cur,x=byId[id],N=SP.L.length,k=Math.max(0,SP.i);const dur=(SP.i<0?4:spSet.sec);
   w.innerHTML=`<button class="omx-x" id="spX" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
    <div class="spin"><small>${SP.t.n}・${SP.i<0?'はじまりのささやき':`${k+1} / ${N}`}</small>
    <div class="spic">${x?icoMini(x):''}</div><h2>${x?dispName(x):''}</h2>
-   <div class="spbar"><i style="animation-duration:${dur}s;animation-play-state:${SP.run?'running':'paused'}"></i></div>
+   <div class="spbar"><i style="animation-duration:${dur}s;animation-delay:-${Math.min(dur,((SP.left!=null?dur*1000-SP.left:Date.now()-SP.t0)/1000)).toFixed(2)}s;animation-play-state:${SP.run?'running':'paused'}"></i></div>
    <div class="spctl"><button id="spPrev" aria-label="前の音"><svg viewBox="0 0 24 24"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg></button><button id="spPause" class="big" aria-label="${SP.run?'一時停止':'再開'}">${SP.run?'<svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>'}</button><button id="spNext" aria-label="次の音"><svg viewBox="0 0 24 24"><path d="M17 6v12M6 6l8 6-8 6z"/></svg></button></div>
    <button class="btn full" id="spKeep" type="button">この音を流しつづける</button>
    ${x?`<button class="btn ghost full" id="spFav" type="button" style="margin-top:8px">${favs.has(id)?'お気に入りから外す':'お気に入りに入れる'}</button>`:''}</div>`;
   $('#spX').onclick=spEnd;
   $('#spNext').onclick=()=>{SP.i++;if(SP.i>=N){spEnd();return}spStep()};
   $('#spPrev').onclick=()=>{SP.i=Math.max(SP.w?-1:0,SP.i-1);spStep()};
-  $('#spPause').onclick=()=>{SP.run=!SP.run;if(SP.run)spStep();else{clearTimeout(SP.tm);spDraw()}};
-  $('#spKeep').onclick=()=>{clearTimeout(SP.tm);SP=null;spClose();toast('この音を流しつづけます')};
+  $('#spPause').onclick=()=>{if(SP.run){SP.run=false;clearTimeout(SP.tm);SP.left=Math.max(0,spDur()*1000-(Date.now()-SP.t0));if(ctx&&!paused){paused=true;ctx.suspend();bgEl&&bgEl.pause();refresh()}spDraw()}
+    else{SP.run=true;if(paused)resume();const left=SP.left!=null?SP.left:spDur()*1000;SP.t0=Date.now()-(spDur()*1000-left);SP.left=null;if(!SP.gap)spArm(left);spDraw()}};
+  $('#spKeep').onclick=()=>{clearTimeout(SP.tm);spGapStop();if(!SP.run&&paused)resume();SP=null;spClose();refresh();toast('この音を流しつづけます')};
   const f=$('#spFav');if(f)f.onclick=()=>{favs.has(id)?favs.delete(id):favs.add(id);store.set('favs',[...favs]);spDraw()}}
 
 /* ===== ミックスのタブ（旧シーン）：公式ミックス16種＋マイミックス ===== */
@@ -9467,6 +9487,41 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 body.vcf-mode .mix,body.vcf-mode .tabs{visibility:hidden}
 .mini.ico.vcstk .dot{background:color-mix(in srgb,var(--ic2) 45%,#1b1630)}
 .mini.ico.vcstk .dot img{width:78%;height:auto;display:block}
+/* ===== 5秒ずつ聴く：全画面の選ぶ画面 ===== */
+.zen[data-k="samp"] .zenin{height:auto;min-height:100%;padding-bottom:110px}
+.sph{text-align:center;margin:-8px -20px 6px}
+.sphimg{position:relative;height:230px;background-size:cover;background-position:center;display:grid;place-items:center;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+.sphdial{width:118px;height:118px;filter:drop-shadow(0 0 12px rgba(255,255,255,.35))}
+.spkick{display:block;margin-top:-6px;font-size:10px;letter-spacing:.24em;color:#e7cf86}
+.sph .sh-t{margin:4px 0 6px;font-size:24px}
+.sph .sub{margin:0 22px;font-size:13px;line-height:1.7;opacity:.78}
+.sps{margin:20px 2px 0}
+.spsh{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}.spsh b{font-size:15px}.spsh small{opacity:.6;font-size:12px}
+.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;text-align:left;transition:background .2s,border-color .2s,transform .15s}
+.spcard:active{transform:scale(.97)}
+.spcard b{font-size:14px}.spcard small{font-size:11px;opacity:.6}
+.spcard[aria-pressed="true"]{background:rgba(231,207,134,.14);border-color:rgba(231,207,134,.7)}
+.spcard[disabled]{opacity:.35}
+.sptic{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08)}
+.sptic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sptic .mini.ico{transform:scale(.9)}
+.spck{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:#e7cf86;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:.2s}
+.spck svg{width:14px;height:14px;fill:none;stroke:#1a1d2b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.spcard[aria-pressed="true"] .spck{opacity:1;transform:none}
+.spset{border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:4px 14px}
+.sprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;font-size:14px}
+.sprow+.sprow{border-top:1px solid rgba(255,255,255,.08)}
+.sprow small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.spseg{display:flex;background:rgba(255,255,255,.07);border-radius:12px;padding:3px}
+.spseg button{border:0;background:none;color:#fff;font-size:12px;padding:6px 9px;border-radius:9px;opacity:.7}
+.spseg button[aria-pressed="true"]{background:#fff;color:#1a1d2b;opacity:1;font-weight:700}
+.spsw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);position:relative;transition:background .2s;flex:0 0 auto}
+.spsw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.spsw:checked{background:#e7cf86}.spsw:checked::after{transform:translateX(18px)}
+.spgo{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(10,16,28,.92) 40%);z-index:3}
+.spgob{width:100%;max-width:440px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border:0;border-radius:26px;background:#fff;color:#141a2a;font-size:16px;font-weight:700}
+.spgob svg{width:18px;height:18px;fill:#141a2a}
 </style>
 </body>
 </html>
