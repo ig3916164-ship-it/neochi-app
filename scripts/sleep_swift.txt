@@ -6,6 +6,12 @@ final class NeochiSleep: NSObject, SNResultsObserving {
     var startedAt = Date()
     var ignore: Set<String> = []
     var saveClips = true
+    var saveFull = false
+    private var fullFile: AVAudioFile?
+    private var fullPath = ""
+    private var amb = -999.0
+    private var grindT: [Date] = []
+    private var lastVoice = Date.distantPast
     private var engine: AVAudioEngine?
     private var analyzer: SNAudioStreamAnalyzer?
     private let q = DispatchQueue(label: "jp.ouchi.neochi.sleep")
@@ -40,9 +46,9 @@ final class NeochiSleep: NSObject, SNResultsObserving {
     ]
     private func ms(_ d: Date) -> Double { return (d.timeIntervalSince1970 * 1000).rounded() }
 
-    func start(ignore ig: [String], clips cl: Bool) -> String? {
+    func start(ignore ig: [String], clips cl: Bool, full fu: Bool) -> String? {
         if active { return nil }
-        ignore = Set(ig); saveClips = cl
+        ignore = Set(ig); saveClips = cl; saveFull = fu
         let ses = AVAudioSession.sharedInstance()
         do {
             try ses.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
@@ -65,6 +71,12 @@ final class NeochiSleep: NSObject, SNResultsObserving {
         q.sync {
             self.dir = d; self.analyzer = an; self.pos = 0; self.pre = []; self.preFrames = 0; self.file = nil
             self.events = []; self.clips = []; self.levels = []; self.lvSum = 0; self.lvN = 0; self.lvT = Date(); self.lastHit = .distantPast
+            self.amb = -999; self.grindT = []; self.lastVoice = .distantPast; self.fullFile = nil; self.fullPath = ""
+            if fu {
+                let url = d.appendingPathComponent("night.m4a")
+                self.fullFile = NeochiSleep.aacFile(url, fmt, 32000)
+                if self.fullFile != nil { self.fullPath = url.path }
+            }
         }
         input.installTap(onBus: 0, bufferSize: 8192, format: fmt) { [weak self] buf, _ in
             guard let self = self, let c = self.copyBuf(buf) else { return }
@@ -97,7 +109,8 @@ final class NeochiSleep: NSObject, SNResultsObserving {
             self.analyzer?.completeAnalysis()
             self.analyzer = nil
             if self.lvN > 0 { self.levels.append((self.lvSum / Double(self.lvN)).rounded()) }
-            out = ["start": self.ms(self.startedAt), "end": self.ms(Date()), "events": self.events, "clips": self.clips, "levels": self.levels]
+            self.fullFile = nil
+            out = ["start": self.ms(self.startedAt), "end": self.ms(Date()), "events": self.events, "clips": self.clips, "levels": self.levels, "full": self.fullPath]
             self.pre = []
         }
         active = false
@@ -126,18 +139,32 @@ final class NeochiSleep: NSObject, SNResultsObserving {
         // 部屋のうるささ（1分ごとの平均）
         if let p = b.floatChannelData?[0] {
             var sum: Float = 0
+            var dsum: Float = 0
             let n = Int(b.frameLength)
             for i in 0..<n { sum += p[i] * p[i] }
+            if n > 1 { for i in 1..<n { let dd = p[i] - p[i - 1]; dsum += dd * dd } }
             let rms = sqrt(sum / Float(max(n, 1)))
-            lvSum += Double(20 * log10(max(rms, 0.00001))); lvN += 1
+            let db = Double(20 * log10(max(rms, 0.00001)))
+            // 部屋の静かなときの音の大きさ（ゆっくり追いかける）
+            if amb < -900 { amb = db } else if db < amb { amb = amb * 0.9 + db * 0.1 } else if db < amb + 10 { amb = amb * 0.995 + db * 0.005 } else { amb += 0.01 }
+            // 歯ぎしり（目安）：iPhoneの聞き分けにはないので、高い音が多い短い擦れ音がくり返すかで判断する
+            let hf = Double(dsum / max(sum, 1e-12))
+            if db > amb + 14 && hf > 0.9 && now.timeIntervalSince(lastVoice) > 2 && !ignore.contains("grind") {
+                if let l = grindT.last, now.timeIntervalSince(l) < 0.25 { } else { grindT.append(now) }
+                grindT = grindT.filter { now.timeIntervalSince($0) < 8 }
+                if grindT.count >= 4 { addEvent("grind", "歯ぎしり（かも）", 0.5, now); grindT = [] }
+            }
+            lvSum += db; lvN += 1
             if now.timeIntervalSince(lvT) >= 60 {
                 if levels.count < 1500 { levels.append((lvSum / Double(lvN)).rounded()) }
                 lvSum = 0; lvN = 0; lvT = now
             }
         }
+        if let ff = fullFile { try? ff.write(from: b) }
         if let f = file {
             try? f.write(from: b)
-            if now.timeIntervalSince(clipStart) > 60 || now.timeIntervalSince(lastHit) > 8 { closeClip(now) }
+            // 鳴っているあいだは録りつづける（静かになって10秒で終わり。念のため10分まで）
+            if now.timeIntervalSince(clipStart) > 600 || now.timeIntervalSince(lastHit) > 10 { closeClip(now) }
         } else {
             pre.append(b); preFrames += AVAudioFramePosition(b.frameLength)
             while preFrames > AVAudioFramePosition(rate * 5) && pre.count > 1 {
@@ -155,16 +182,19 @@ final class NeochiSleep: NSObject, SNResultsObserving {
             guard let w = watch[c.identifier], !ignore.contains(c.identifier), c.confidence >= w.1, c.confidence > bestConf else { continue }
             bestKey = c.identifier; bestName = w.0; bestConf = c.confidence
         }
+        for c in r.classifications where (c.identifier == "speech" || c.identifier == "snoring" || c.identifier == "whispering") && c.confidence > 0.3 { lastVoice = Date() }
         if bestKey.isEmpty { return }
-        let now = Date()
+        addEvent(bestKey, bestName, bestConf, Date())
+    }
+    private func addEvent(_ key: String, _ name: String, _ conf: Double, _ now: Date) {
         let t = ms(now)
-        if let li = events.indices.last, (events[li]["n"] as? String) == bestName, let e = events[li]["e"] as? Double, t - e < 15000 {
+        if let li = events.indices.last, (events[li]["n"] as? String) == name, let e = events[li]["e"] as? Double, t - e < 15000 {
             events[li]["e"] = t
         } else if events.count < 3000 {
-            events.append(["k": bestKey, "n": bestName, "t": t, "e": t, "c": (bestConf * 100).rounded() / 100])
+            events.append(["k": key, "n": name, "t": t, "e": t, "c": (conf * 100).rounded() / 100])
         }
         lastHit = now
-        if saveClips && file == nil && clips.count < 80 { openClip(bestKey, bestName, now) }
+        if saveClips && file == nil && clips.count < 120 { openClip(key, name, now) }
     }
     func request(_ request: SNRequest, didFailWithError error: Error) { }
     func requestDidComplete(_ request: SNRequest) { }
@@ -172,9 +202,7 @@ final class NeochiSleep: NSObject, SNResultsObserving {
     private func openClip(_ key: String, _ name: String, _ now: Date) {
         guard let d = dir, let f0 = pre.first?.format else { return }
         let url = d.appendingPathComponent("c\(Int(ms(now))).m4a")
-        let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: f0.sampleRate,
-                                       AVNumberOfChannelsKey: Int(f0.channelCount), AVEncoderBitRateKey: 64000]
-        guard let f = try? AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false) else { return }
+        guard let f = NeochiSleep.aacFile(url, f0, 40000) else { return }
         for p in pre { try? f.write(from: p) }
         let preSec = Double(preFrames) / rate
         pre = []; preFrames = 0
@@ -187,6 +215,15 @@ final class NeochiSleep: NSObject, SNResultsObserving {
         clips.append(["path": clipPath, "k": clipKey, "n": clipName, "t": ms(clipStart), "dur": now.timeIntervalSince(clipStart).rounded()])
     }
 
+    // AACで書き出すファイル。指定の音質で作れなければ、少し高い音質で作り直す
+    static func aacFile(_ url: URL, _ fmt: AVAudioFormat, _ br: Int) -> AVAudioFile? {
+        for b in [br, 64000, 96000] {
+            let st: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: fmt.sampleRate, AVNumberOfChannelsKey: Int(fmt.channelCount), AVEncoderBitRateKey: b]
+            if let f = try? AVAudioFile(forWriting: url, settings: st, commonFormat: .pcmFormatFloat32, interleaved: false) { return f }
+            try? FileManager.default.removeItem(at: url)
+        }
+        return nil
+    }
     static func deleteFile(_ path: String) {
         let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("sleep").path
         guard path.hasPrefix(base) else { return }

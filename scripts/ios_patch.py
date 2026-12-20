@@ -39,10 +39,11 @@ extension AppDelegate: WKScriptMessageHandler {
         case "sleepStart":
             let ig = (d["ignore"] as? [String]) ?? []
             let cl = (d["clips"] as? Bool) ?? true
+            let fu = (d["full"] as? Bool) ?? false
             AVAudioSession.sharedInstance().requestRecordPermission { ok in
                 DispatchQueue.main.async {
                     if !ok { self.neochiSleepSend("start", ["ok": false, "err": "mic"]); return }
-                    if let err = NeochiSleep.shared.start(ignore: ig, clips: cl) {
+                    if let err = NeochiSleep.shared.start(ignore: ig, clips: cl, full: fu) {
                         self.neochiAudio()
                         self.neochiSleepSend("start", ["ok": false, "err": err])
                     } else {
