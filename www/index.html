@@ -4257,24 +4257,32 @@ function renderCond(){const box=$('#condBox');if(!box)return;const C=COND.find(c
 function renderNewest(){const box=$('#newBox');if(!box)return;const L=ALLS.filter(x=>x.nw&&!x.missing&&!x.hid&&!x.bgm&&x.file).slice(-18).reverse();if(!L.length){box.innerHTML='';return}
   box.innerHTML=`<h3 class="row-h">新しく入った音</h3><div class="newrail grid">${L.map(x=>tileHTML(x)).join('')}</div>`;bindTiles(box,toggleSound);try{syncTiles0()}catch(_){}}
 
-/* ===== 睡眠の記録：眠った時間・目標・夜のあいだの音（アプリ版はiPhoneの中だけで聞き分けて録音） ===== */
-let slSet=Object.assign({bed:'23:30',wake:'07:00',goal:7.5,clips:true,full:false,keep:30},store.get('slSet',{}));
+/* ===== 睡眠の記録（睡眠トラッカー）：今夜の準備・睡眠中の画面・ジャーナル・統計。音の聞き分けと録音はiPhoneの中だけ ===== */
+let slSet=Object.assign({bed:'23:30',wake:'07:00',alarm:true,win:30,clips:true,full:false,keep:30,view:'auto',tip:false},store.get('slSet',{}));
 let slLog=store.get('slLog',[]);
 let slOn=store.get('slOn',null);
-let slTick=0;
+let slTick=0,slTab='tonight',slSel=0,slStatW='week',slDbT=0,slDb=null;
 const slNat=()=>IS_APP&&!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.neochiNative);
 const SL_COL={'いびき':'#f0a374','寝言':'#b7a3f0','歯ぎしり（かも）':'#ff8a95','くしゃみ':'#7fd3c4','せき':'#e2d28a','息が詰まる音':'#ff6b7a','ため息':'#9fb7e8','しゃっくり':'#9fb7e8','笑い声':'#f2c4d8','泣き声':'#f2c4d8','赤ちゃんの泣き声':'#f2c4d8'};
 const slCol=n=>SL_COL[n]||'#8aa2c8';
 const SL_BODY=['いびき','寝言','歯ぎしり（かも）','くしゃみ','せき','息が詰まる音','ため息','しゃっくり','笑い声','泣き声'];
+const SL_TAGS=[['nap','お昼寝','☀'],['ex','運動した','🏃'],['bath','湯船につかった','♨'],['stretch','ストレッチ','🧘'],['caf','カフェイン','☕'],['alc','お酒','🍶'],['late','遅めの夕食','🍙'],['full','食べすぎ','🍽'],['stress','ストレス','🌀'],['sick','体調がわるい','🤒'],['pain','痛み','🩹'],['screen','寝る前にスマホ','📱']];
+const SL_MOOD=[['bad','わるい','😣'],['ok','まあまあ','🙂'],['good','すっきり','😊']];
 const p2=n=>String(n).padStart(2,'0');
 const slHM=t=>{const d=new Date(t);return `${d.getHours()}:${p2(d.getMinutes())}`};
 const slDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return m>=60?`${Math.floor(m/60)}時間${m%60?`${m%60}分`:''}`:`${m}分`};
-const slDate=t=>{const d=new Date(t-6*3600e3);return `${d.getMonth()+1}月${d.getDate()}日の夜`};
-const slGoalTxt=g=>g>=1?`${Math.floor(g)}時間${g%1?'30分':''}`:'30分';
-function slSave(){store.set('slSet',slSet);store.set('slLog',slLog.slice(0,60));store.set('slOn',slOn)}
-/* 保存しておく期間を過ぎた夜の録音を消す（★をつけた夜は残す） */
+const slDurBig=ms=>{const m=Math.max(0,Math.round(ms/60000));return `<b>${p2(Math.floor(m/60))}</b><i>時間</i><b>${p2(m%60)}</b><i>分</i>`};
+const slNightDay=t=>new Date(t-6*3600e3);
+const slKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const slDate=t=>{const d=slNightDay(t);return `${d.getMonth()+1}月${d.getDate()}日の夜`};
+const toMin=hm=>{const [h,m]=hm.split(':').map(Number);return h*60+m};
+const fromMin=m=>{m=((m%1440)+1440)%1440;return `${Math.floor(m/60)}:${p2(m%60)}`};
+const slGoalMin=()=>{let g=toMin(slSet.wake)-toMin(slSet.bed);if(g<=0)g+=1440;return g};
+const slGoalH=()=>slGoalMin()/60;
+const spl=v=>v==null?null:Math.round(Math.max(20,Math.min(95,v+96)));
+function slSave(){store.set('slSet',slSet);store.set('slLog',slLog.slice(0,90));store.set('slOn',slOn)}
 function slPrune(){if(!slSet.keep)return;const lim=Date.now()-slSet.keep*86400e3;let n=0;slLog.forEach(x=>{if(x.star||x.end>lim)return;(x.clips||[]).forEach(c=>{natPost({cmd:'sleepDel',id:'sleep',path:c.path});n++});if(x.full){natPost({cmd:'sleepDel',id:'sleep',path:x.full});x.full=null;n++}x.clips=[]});if(n)slSave()}
-const slMB=()=>{let s=0;slLog.forEach(x=>{(x.clips||[]).forEach(c=>s+=(c.dur||0)*4);if(x.full)s+=(x.end-x.start)/1000*4});return s/1024};
+const slMB=()=>{let s=0;slLog.forEach(x=>{(x.clips||[]).forEach(c=>s+=(c.dur||0)*5);if(x.full)s+=(x.end-x.start)/1000*4});return s/1024};
 function slPlayed(){try{if(rp&&rp.recipe)return 'レシピ「'+rp.recipe.name+'」'}catch(_){}
   if(typeof omPlay!=='undefined'&&omPlay){const o=OMIX.find(x=>x.k===omPlay);if(o)return 'ミックス「'+o.n+'」'}
   const L=[...active.keys()].map(k=>byId[k]).filter(Boolean);return L.length?L.slice(0,3).map(dispName).join('・')+(L.length>3?` ほか${L.length-3}`:''):''}
@@ -4283,100 +4291,214 @@ function slIgnore(){const ig=new Set();[...active.keys()].map(k=>byId[k]).filter
   if(/雷|雨/.test(x.n||''))ig.add('thunder');if(/犬|ネコ|猫/.test(x.n||'')){ig.add('dog_bark');ig.add('cat_meow')}if(/時計/.test(x.n||''))ig.add('alarm_clock');if(/耳かき|綿棒|爪|やすり|ブラシ|キーボード|叩く/.test(x.n||''))ig.add('grind')});
   try{if(document.querySelector('audio.vcaud')||(typeof vcNow!=='undefined'&&vcNow))['speech','whispering','sigh'].forEach(k=>ig.add(k))}catch(_){}
   return [...ig]}
-function slStart(){const played=slPlayed();
-  if(!slNat()){slOn={start:Date.now(),native:false,played};slSave();sleepHome();toast('記録をはじめました。おやすみなさい');return}
-  slOn={start:Date.now(),native:true,pending:true,played};
-  natPost({cmd:'sleepStart',id:'sleep',ignore:slIgnore(),clips:!!slSet.clips,full:!!slSet.full});
-  setTimeout(()=>{if(slOn&&slOn.pending){slOn=null;sleepHome();toast('記録をはじめられませんでした。もう一度お試しください')}},12000)}
+/* 次の起きる時刻（今からいちばん近い、その時刻） */
+function slNextWake(){const now=new Date(),[h,m]=slSet.wake.split(':').map(Number),t=new Date(now);t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);return t.getTime()}
+function slStart(){if(!slSet.tip){slTips();return}
+  const played=slPlayed(),al=slNat()&&slSet.alarm?{at:slNextWake(),win:slSet.win}:null;
+  if(!slNat()){slOn={start:Date.now(),native:false,played,tags:[],alarm:null};slSave();slSleepScreen();return}
+  slOn={start:Date.now(),native:true,pending:true,played,tags:[],alarm:al};
+  natPost({cmd:'sleepStart',id:'sleep',ignore:slIgnore(),clips:!!slSet.clips,full:!!slSet.full,alarm:al?al.at:0,win:al?al.win*60:0});
+  slSleepScreen();
+  setTimeout(()=>{if(slOn&&slOn.pending){slOn=null;slSave();slCloseScreen();sleepHome();toast('記録をはじめられませんでした。もう一度お試しください')}},12000)}
+function slTips(){openSheet(`<div class="sltip"><div class="sltipimg"><svg viewBox="0 0 120 80"><rect x="6" y="52" width="108" height="18" rx="6" fill="rgba(255,255,255,.08)"/><rect x="34" y="34" width="52" height="22" rx="5" fill="#26304f" stroke="#f1dc9e" stroke-width="1.5"/><path d="M60 40l-3 6h4l-3 6" stroke="#9fe3bd" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M86 45c10 0 14 6 22 6" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/></svg></div>
+  <h2 class="sh-t">おやすみの前に</h2>
+  <ol class="slsteps"><li><i>1</i><span><b>充電しながら、枕元へ</b>顔から50cmほどのところに、画面を下にして置いてください。</span></li>
+  <li><i>2</i><span><b>流す音は小さめに</b>音を流したままでも記録できますが、大きいと聞き分けにくくなります。</span></li>
+  <li><i>3</i><span><b>画面は消して大丈夫</b>アプリを閉じず（ホームに戻すのはOK）、そのまま眠ってください。</span></li></ol>
+  <button class="btn full slpri" id="slTipOk" type="button">わかった、はじめる</button></div>`,'sltip');
+  $('#slTipOk').onclick=()=>{slSet.tip=true;slSave();closeSheet();setTimeout(slStart,250)}}
 function slStop(){if(!slOn)return;if(slOn.native&&slNat()){natPost({cmd:'sleepStop',id:'sleep'});return}
   slFinish({start:slOn.start,end:Date.now(),events:[],clips:[],levels:[],timeOnly:true})}
-function slFinish(d){const n={start:d.start||(slOn&&slOn.start)||Date.now(),end:d.end||Date.now(),events:d.events||[],clips:d.clips||[],levels:d.levels||[],full:d.full||null,played:(slOn&&slOn.played)||'',goal:slSet.goal,timeOnly:!!d.timeOnly,lost:!!d.lost};
-  slOn=null;const ok=n.end-n.start>=5*60000;if(ok)slLog.unshift(n);else{(n.clips||[]).forEach(c=>natPost({cmd:'sleepDel',id:'sleep',path:c.path}));if(n.full)natPost({cmd:'sleepDel',id:'sleep',path:n.full});toast('5分より短いので、記録は残しませんでした')}
-  slPrune();slSave();try{renderCats()}catch(_){}if(ok)sleepNight(0);else sleepHome()}
+function slAbort(){if(!slOn)return;if(slOn.native&&slNat()){slOn.abort=true;natPost({cmd:'sleepStop',id:'sleep'});return}slOn=null;slSave();slCloseScreen();sleepHome()}
+function slWake(){if(!slOn)return;if(Date.now()-slOn.start<5*60000){openSheet(`<div class="slshort"><div class="slmoon2"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></div><h2 class="sh-t">短すぎて保存できません</h2><p class="sub">5分より短い記録は残りません。このまま終えると、今回の記録は消えます。</p><button class="btn full slpri" id="slCont">記録をつづける</button><button class="btn ghost full" id="slQuit" style="margin-top:8px">今すぐ終える</button></div>`,'slshort');
+    $('#slCont').onclick=closeSheet;$('#slQuit').onclick=()=>{closeSheet();slAbort()};return}
+  const b=$('#slWakeBtn');if(b){b.disabled=true;b.textContent='まとめています…'}slStop()}
+function slFinish(d){if(slOn&&slOn.abort){(d.clips||[]).forEach(c=>natPost({cmd:'sleepDel',id:'sleep',path:c.path}));if(d.full)natPost({cmd:'sleepDel',id:'sleep',path:d.full});slOn=null;slSave();slCloseScreen();sleepHome();return}
+  const n={start:d.start||(slOn&&slOn.start)||Date.now(),end:d.end||Date.now(),events:d.events||[],clips:d.clips||[],levels:d.levels||[],full:d.full||null,played:(slOn&&slOn.played)||'',tags:(slOn&&slOn.tags)||[],goal:slGoalH(),bed:slSet.bed,wake:slSet.wake,timeOnly:!!d.timeOnly,lost:!!d.lost};
+  slOn=null;slLog.unshift(n);slPrune();slSave();try{renderCats()}catch(_){}slCloseScreen();slSel=0;slTab='journal';sleepHome();setTimeout(()=>slMoodSheet(0),350)}
+function slMoodSheet(i){const n=slLog[i];if(!n)return;openSheet(`<div class="slmood"><small>おはようございます</small><h2 class="sh-t">目覚めの気分は？</h2><div class="slmoods">${SL_MOOD.map(([k,t,e])=>`<button data-md="${k}"><span>${e}</span>${t}</button>`).join('')}</div><button class="btn ghost full" onclick="closeSheet()" style="margin-top:10px">あとで</button></div>`,'slmood');
+  $('#sheetBody').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{n.mood=b.dataset.md;slSave();closeSheet();sleepHome()})}
 window.__sleep=(kind,o)=>{try{
-  if(kind==='start'){if(!slOn)return;if(o&&o.ok){delete slOn.pending;slSave();sleepHome();try{renderCats()}catch(_){}toast('記録をはじめました。おやすみなさい')}else{slOn=null;slSave();sleepHome();
+  if(kind==='start'){if(!slOn)return;if(o&&o.ok){delete slOn.pending;slSave();try{renderCats()}catch(_){}}else{slOn=null;slSave();slCloseScreen();sleepHome();
     if(o&&o.err==='mic')openSheet(`<h2 class="sh-t">マイクの許可が必要です</h2><p class="sub">iPhoneの「設定」→「ねおちレシピ」→「マイク」をオンにしてください。音の聞き分けと録音はこのiPhoneの中だけで行い、どこにも送りません。</p><button class="btn full" onclick="closeSheet()">わかった</button>`);else toast('記録をはじめられませんでした')}}
   else if(kind==='stop')slFinish(o||{});
-  else if(kind==='status'){if(slOn&&slOn.native&&o&&!o.active&&!slOn.pending)slFinish({start:slOn.start,end:Date.now(),lost:true});else if(slOn&&o&&o.active){slOn.n=o.events;const e=$('#slCnt');if(e)e.textContent=o.events?`聞き分けた音 ${o.events}回`:'まだ音は聞こえていません'}}
+  else if(kind==='alarm'){if(!slOn)return;slOn.ring=true;slSleepScreen()}
+  else if(kind==='status'){if(slOn&&slOn.native&&o&&!o.active&&!slOn.pending)slFinish({start:slOn.start,end:Date.now(),lost:true});
+    else if(slOn&&o&&o.active){slDb=o.db;const e=$('#slxDb');if(e&&o.db>-90)e.textContent=`${spl(o.db)}dB`;if(o.ring&&!slOn.ring){slOn.ring=true;slSleepScreen()}}}
 }catch(e){try{dlog('sleep NG '+e.message)}catch(_){}}};
 setTimeout(()=>{try{slPrune()}catch(_){}if(slOn&&slOn.native&&slNat())natPost({cmd:'sleepStatus',id:'sleep'})},2500);
+/* ---- 集計 ---- */
 function slStats(n){const by={};(n.events||[]).forEach(e=>{const b=by[e.n]=by[e.n]||{n:e.n,c:0,ms:0};b.c++;b.ms+=Math.max(2000,(e.e||e.t)-e.t+2000)});return Object.values(by).sort((a,b)=>b.c-a.c)}
 const slSnore=n=>{const b=slStats(n).find(x=>x.n==='いびき');return b?Math.round(b.ms/60000):0};
-function slBedAdvice(){const [h,m]=slSet.wake.split(':').map(Number);let t=h*60+m-slSet.goal*60-15;t=((t%1440)+1440)%1440;return `${Math.floor(t/60)}:${p2(t%60)}`}
-const slWakeTxt=()=>slSet.wake.replace(/^0/,'');
-function slWeek(){const N=slLog.slice(0,7).reverse();if(!N.length)return '';const mx=Math.max(10,...N.map(n=>(n.end-n.start)/3600e3)),W=300,H=110,bw=W/7;
-  const gy=H-22-(slSet.goal/mx)*(H-34);
-  return `<div class="slcard slweek"><div class="slwh"><b>この1週間</b><small>点線が目標（${slGoalTxt(slSet.goal)}）</small></div><svg viewBox="0 0 ${W} ${H}">${N.map((n,i)=>{const h=(n.end-n.start)/3600e3,bh=(h/mx)*(H-34),x=i*bw+bw*.22,short=h<(n.goal||slSet.goal);const d=new Date(n.start-6*3600e3);return `<rect x="${x}" y="${H-22-bh}" width="${bw*.56}" height="${bh}" rx="5" fill="${short?'#ffb3a0':'#f1dc9e'}" opacity=".9"/><text x="${x+bw*.28}" y="${H-6}" fill="rgba(255,255,255,.5)" font-size="10" text-anchor="middle">${d.getMonth()+1}/${d.getDate()}</text>`}).join('')}<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 4"/></svg></div>`}
-function slGuide(open){return `<details class="slguide"${open?' open':''}><summary>はじめての方へ：使い方</summary>
-  <ol class="slsteps"><li><i>1</i><span><b>目標の時間と、起きる時刻を決めます</b>何時までに布団へ入ればいいかが出ます。</span></li>
-  <li><i>2</i><span><b>寝る前に「記録をはじめる」</b>iPhoneを充電しながら、枕元（顔から50cmほど）に画面を下にして置いてください。音を流したままでも記録できます。</span></li>
-  <li><i>3</i><span><b>朝は「おはよう」で止めます</b>布団にいた時間と、夜のあいだに聞こえた音がまとめて出ます。</span></li>
-  <li><i>4</i><span><b>結果を見る・聴く</b>いびき・寝言・歯ぎしり（目安）・くしゃみ・せき・ドアの音などが、時刻つきで並びます。録音した音はその場で聴けます。</span></li></ol>
-  <p class="slnote">・音の聞き分けと録音は、このiPhoneの中だけで行います。どこにも送りません。<br>・はじめて使うとき、マイクの許可を聞かれます。「許可」を押してください。<br>・歯ぎしりはiPhoneに聞き分ける仕組みがないため、音の特徴から「かも」として表示する目安です。<br>・眠りの深さ（レム睡眠など）は分かりません。病気の診断に使うものではありません。</p></details>`}
+function slLatency(n){const L=n.levels||[];if(L.length<15)return null;const s=[...L].sort((a,b)=>a-b),base=s[Math.floor(s.length*.2)];
+  const busy=m=>(n.events||[]).some(e=>SL_BODY.includes(e.n)&&e.t>=n.start+m*60000&&e.t<n.start+(m+10)*60000);
+  for(let i=0;i+10<=L.length;i++){if(L.slice(i,i+10).every(v=>v<=base+4)&&!busy(i))return i}return null}
+const slNoise=n=>{const L=n.levels||[];return L.length?spl(L.reduce((a,b)=>a+b,0)/L.length):null};
+/* ---- 24時間の文字盤 ---- */
+function slDial(){const R=94,C=130,b=toMin(slSet.bed),w=toMin(slSet.wake),a=m=>(m/1440)*2*Math.PI-Math.PI/2,P=m=>[C+R*Math.cos(a(m)),C+R*Math.sin(a(m))];
+  const g=slGoalMin(),[x1,y1]=P(b),[x2,y2]=P(w),large=g>720?1:0;
+  let ticks='';for(let i=0;i<48;i++){const an=(i/48)*2*Math.PI-Math.PI/2,r1=R-17,r2=R-(i%12===0?26:i%2?21:23);ticks+=`<line x1="${C+r1*Math.cos(an)}" y1="${C+r1*Math.sin(an)}" x2="${C+r2*Math.cos(an)}" y2="${C+r2*Math.sin(an)}" stroke="rgba(255,255,255,${i%12===0?.55:.18})" stroke-width="${i%12===0?2:1}" stroke-linecap="round"/>`}
+  const lab=[[0,'0'],[6,'6'],[12,'12'],[18,'18']].map(([h,t])=>{const an=(h/24)*2*Math.PI-Math.PI/2,r=R+25;return `<text x="${C+r*Math.cos(an)}" y="${C+r*Math.sin(an)+4}" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="12" font-weight="700">${t}</text>`}).join('');
+  return `<svg class="sldial" viewBox="0 0 260 260"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f74ff"/><stop offset="1" stop-color="#f1dc9e"/></linearGradient></defs>
+   <circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="22"/>
+   <path d="M${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="url(#slg)" stroke-width="22" stroke-linecap="round"/>
+   ${ticks}${lab}
+   <circle cx="${x1}" cy="${y1}" r="13" fill="#2a2458"/><path transform="translate(${x1-7} ${y1-7}) scale(.58)" d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z" fill="#c9bbff"/>
+   <circle cx="${x2}" cy="${y2}" r="13" fill="#3b3420"/><circle cx="${x2}" cy="${y2}" r="5" fill="#f1dc9e"/></svg>`}
+/* ---- 画面：睡眠の記録 ---- */
 function sleepHome(){clearInterval(slTick);
-  const goalWarn=slSet.goal<7?`<p class="slwarn">大人は7〜9時間の睡眠がすすめられています。今夜は短めの目標です。</p>`:'';
-  let top;
-  if(slOn){top=`<div class="slcard slnow"><span class="slpulse"></span><small>記録中</small><b id="slEl">${slDur(Date.now()-slOn.start)}</b><p>${slHM(slOn.start)} から${slOn.native?'<br><span id="slCnt">音を聞き分けています</span>':''}</p><button class="btn full" id="slStop" type="button">おはよう（記録を止める）</button><p class="slnote" style="text-align:center">このまま画面を消して大丈夫です。</p></div>`}
-  else top=`<div class="slcard slprep"><div class="slsec">今夜の準備</div>
-   <div class="slrow"><span>目標の睡眠時間</span><span class="slstep"><button data-g="-1" aria-label="短く">−</button><b>${slGoalTxt(slSet.goal)}</b><button data-g="1" aria-label="長く">＋</button></span></div>${goalWarn}
-   <div class="slrow"><span>起きる時刻</span><input type="time" id="slWake" value="${slSet.wake}"></div>
-   <p class="sladv" id="slAdv">${slWakeTxt()}に起きるなら、<b>${slBedAdvice()}</b>ごろまでに布団へ</p>
-   ${slNat()?`<div class="slsec" style="margin-top:14px">録音</div>
-   <label class="slrow sltg"><span>音が鳴ったところを録音<small>いびきや寝言が聞こえたあいだ、止むまで録音します</small></span><input type="checkbox" id="slClips" ${slSet.clips?'checked':''}></label>
-   <label class="slrow sltg"><span>一晩まるごと録音<small>1時間でおよそ14MB。7時間で約100MBです</small></span><input type="checkbox" id="slFull" ${slSet.full?'checked':''}></label>
-   <div class="slrow"><span>録音を残す期間<small>★をつけた夜は、ずっと残ります</small></span><span class="slkeep">${[[7,'7日'],[30,'30日'],[0,'ずっと']].map(([v,t])=>`<button data-keep="${v}" aria-pressed="${slSet.keep===v}">${t}</button>`).join('')}</span></div>`:''}
-   <button class="btn full slgo" id="slGo" type="button">記録をはじめる</button>
-   ${slNat()?'':'<p class="slnote">このページでは眠った時間だけを記録します。いびきなどの聞き分けは、iPhoneアプリで使えます。</p>'}</div>`;
-  const hist=slLog.length?`<h3 class="row-h">これまでの夜</h3><div class="slhist">${slLog.slice(0,14).map((n,i)=>{const d=n.end-n.start,short=d<n.goal*3600e3,sn=slSnore(n);return `<button class="slh" data-n="${i}"><span><b>${n.star?'★ ':''}${slDate(n.start)}</b><small>${slHM(n.start)}〜${slHM(n.end)}${n.played?'・'+n.played:''}</small></span><span class="slhr"><b class="${short?'short':''}">${slDur(d)}</b>${sn?`<small>いびき ${sn}分</small>`:''}</span></button>`}).join('')}</div>`:'';
-  const mb=slMB();
-  openZen(`<div class="slwrap"><div class="slhero"><div class="slmoon2"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></div><small>SLEEP LOG</small><h2>睡眠の記録</h2><p>眠った時間と、夜のあいだに聞こえた音を残します</p></div>
-   ${top}${slGuide(!slLog.length&&!slOn)}${slWeek()}${hist}${slCompare()}
-   ${mb>0.05?`<div class="slstore"><span>録音の合計 約${mb<1?Math.round(mb*1000)+'KB':mb.toFixed(1)+'MB'}</span><button id="slDelAll" type="button">録音をすべて削除</button></div>`:''}</div>`,'sleep');
-  const z=$('#zenIn');
-  z.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{slSet.goal=Math.min(12,Math.max(.5,slSet.goal+(+b.dataset.g)*.5));slSave();sleepHome()});
-  /* 起きる時刻：ホイールを回すたびに画面を作り直すと、勝手に閉じて確定してしまう。値と案内だけ更新する */
-  const w=$('#slWake');if(w){const upd=()=>{if(!w.value)return;slSet.wake=w.value;slSave();const a=$('#slAdv');if(a)a.innerHTML=`${slWakeTxt()}に起きるなら、<b>${slBedAdvice()}</b>ごろまでに布団へ`};w.addEventListener('input',upd);w.addEventListener('change',upd);w.addEventListener('blur',upd)}
+  const seg=`<div class="slseg">${[['tonight','今夜'],['journal','ジャーナル'],['stats','統計']].map(([k,t])=>`<button data-st="${k}" aria-pressed="${slTab===k}">${t}</button>`).join('')}</div>`;
+  const body=slTab==='journal'?slJournal():slTab==='stats'?slStatsView():slTonight();
+  openZen(`<div class="slwrap sl3"><div class="slhd"><small>SLEEP TRACKER</small><h2>睡眠の記録</h2></div>${seg}<div class="slbody fadein">${body}</div></div>`,'sleep');
+  const z=$('#zenIn');z.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{slTab=b.dataset.st;sleepHome();const zz=$('#zen');if(zz)zz.scrollTop=0});
+  if(slTab==='tonight')slBindTonight(z);else if(slTab==='journal')slBindJournal(z);else slBindStats(z)}
+function slTonight(){
+  if(slOn)return `<div class="slcard slnow"><span class="slpulse"></span><small>記録中</small><b>${slHM(slOn.start)} から</b><p>${slOn.alarm?`目覚まし ${slHM(slOn.alarm.at-(slOn.alarm.win||0)*60000)}〜${slHM(slOn.alarm.at)}`:'目覚ましなし'}</p><button class="btn full slpri" id="slOpen" type="button">睡眠中の画面へ</button><button class="btn ghost full" id="slWakeBtn" type="button" style="margin-top:8px">起床（記録を止める）</button></div>`;
+  const g=slGoalMin(),warn=g<420?`<p class="slwarn">目標は${slDur(g*60000)}です。大人は7〜9時間の睡眠がすすめられています。</p>`:'';
+  return `<div class="sldialw">${slDial()}<div class="sldialc"><small>目標の睡眠時間</small><b>${slDur(g*60000)}</b><span>${slSet.bed} → ${slSet.wake}</span></div></div>${warn}
+   <div class="slcard slrows">
+    <label class="slrow"><span class="slri">🌙</span><span class="slrt">就寝時間<small>この時刻までに布団へ</small></span><input type="time" id="slBed" value="${slSet.bed}"></label>
+    <label class="slrow"><span class="slri">☀</span><span class="slrt">起きる時刻<small>${slNat()?'目覚ましもこの時刻':'目標の計算に使います'}</small></span><input type="time" id="slWk" value="${slSet.wake}"></label>
+    ${slNat()?`<label class="slrow sltg"><span class="slri">⏰</span><span class="slrt">目覚まし<small>小鳥の声で、だんだん大きく</small></span><input type="checkbox" id="slAl" ${slSet.alarm?'checked':''}></label>
+    <div class="slrow"><span class="slri">〰</span><span class="slrt">起こす幅<small>この間に寝返りなどの物音がしたら、少し早めに鳴らします</small></span><span class="slkeep">${[[0,'ぴったり'],[15,'15分'],[30,'30分']].map(([v,t])=>`<button data-win="${v}" aria-pressed="${slSet.win===v}">${t}</button>`).join('')}</span></div>`:''}
+   </div>
+   <button class="btn full slpri slgo" id="slGo" type="button">今すぐ寝る</button>
+   ${slNat()?`<details class="slguide"><summary>録音の設定</summary>
+    <label class="slrow sltg"><span class="slrt">音が鳴ったところを録音<small>いびきや寝言が聞こえたあいだ、止むまで録音</small></span><input type="checkbox" id="slClips" ${slSet.clips?'checked':''}></label>
+    <label class="slrow sltg"><span class="slrt">一晩まるごと録音<small>1時間でおよそ14MB。7時間で約100MB</small></span><input type="checkbox" id="slFull" ${slSet.full?'checked':''}></label>
+    <div class="slrow"><span class="slrt">録音を残す期間<small>★をつけた夜は、ずっと残ります</small></span><span class="slkeep">${[[7,'7日'],[30,'30日'],[0,'ずっと']].map(([v,t])=>`<button data-keep="${v}" aria-pressed="${slSet.keep===v}">${t}</button>`).join('')}</span></div>
+    ${slMB()>0.05?`<div class="slstore"><span>録音の合計 約${slMB()<1?Math.round(slMB()*1000)+'KB':slMB().toFixed(1)+'MB'}</span><button id="slDelAll" type="button">すべて削除</button></div>`:''}</details>`:'<p class="slnote">このページでは眠った時間だけを記録します。いびきなどの聞き分けと目覚ましは、iPhoneアプリで使えます。</p>'}
+   ${slGuide()}`}
+function slGuide(){return `<details class="slguide"${slLog.length?'':' open'}><summary>はじめての方へ：使い方</summary>
+  <ol class="slsteps"><li><i>1</i><span><b>就寝時間と起きる時刻を決めます</b>文字盤の色のついたところが、眠る時間です。</span></li>
+  <li><i>2</i><span><b>寝る前に「今すぐ寝る」</b>睡眠中の画面に切りかわります。好きな音を流したまま眠れます。</span></li>
+  <li><i>3</i><span><b>朝は目覚ましで起きて「起床」</b>布団にいた時間と、夜のあいだに聞こえた音がまとまります。</span></li>
+  <li><i>4</i><span><b>ジャーナルで振り返る</b>いびき・寝言・歯ぎしり（目安）・くしゃみ・せきなどが時刻つきで並び、録音もその場で聴けます。</span></li></ol>
+  <p class="slnote">・聞き分けと録音はこのiPhoneの中だけで行い、どこにも送りません。<br>・はじめて使うとき、マイクの許可を聞かれます。「許可」を押してください。<br>・歯ぎしりは、音の特徴から「かも」として出す目安です。<br>・眠りの深さは分かりません。病気の診断に使うものではありません。</p></details>`}
+function slBindTonight(z){
+  const upd=()=>{const b=$('#slBed'),w=$('#slWk');if(b&&b.value)slSet.bed=b.value;if(w&&w.value)slSet.wake=w.value;slSave();const d=z.querySelector('.sldialw');if(d)d.innerHTML=`${slDial()}<div class="sldialc"><small>目標の睡眠時間</small><b>${slDur(slGoalMin()*60000)}</b><span>${slSet.bed} → ${slSet.wake}</span></div>`};
+  /* 時刻のホイール：回すたびに画面を作り直さない（勝手に閉じないように） */
+  ['#slBed','#slWk'].forEach(q=>{const e=$(q);if(e){e.addEventListener('input',upd);e.addEventListener('change',upd)}});
+  const al=$('#slAl');if(al)al.onchange=()=>{slSet.alarm=al.checked;slSave()};
+  z.querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>{slSet.win=+b.dataset.win;slSave();z.querySelectorAll('[data-win]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.win===slSet.win)))});
   const c=$('#slClips');if(c)c.onchange=()=>{slSet.clips=c.checked;slSave()};
   const f=$('#slFull');if(f)f.onchange=()=>{slSet.full=f.checked;slSave()};
   z.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{slSet.keep=+b.dataset.keep;slSave();z.querySelectorAll('[data-keep]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.keep===slSet.keep)))});
-  const g=$('#slGo');if(g)g.onclick=()=>{initAudio();slStart();if(!slNat())return;g.disabled=true;g.textContent='準備しています…'};
-  const st=$('#slStop');if(st)st.onclick=()=>{st.disabled=true;st.textContent='まとめています…';slStop()};
-  z.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>sleepNight(+b.dataset.n));
-  const da=$('#slDelAll');if(da)da.onclick=()=>{openSheet(`<h2 class="sh-t">録音をすべて削除しますか？</h2><p class="sub">夜ごとの時間と回数の記録は残ります。録音した音は元に戻せません。</p><button class="btn full" id="slDA">削除する</button><button class="btn ghost full" onclick="closeSheet()" style="margin-top:8px">やめる</button>`);setTimeout(()=>{const b=$('#slDA');if(b)b.onclick=()=>{natPost({cmd:'sleepDelAll',id:'sleep'});slLog.forEach(n=>{n.clips=[];n.full=null});slSave();closeSheet();sleepHome();toast('録音を削除しました')}},0)};
-  if(slOn){slTick=setInterval(()=>{const e=$('#slEl');if(!e||!slOn){clearInterval(slTick);return}e.textContent=slDur(Date.now()-slOn.start)},20000);if(slOn.native&&slNat())natPost({cmd:'sleepStatus',id:'sleep'})}}
-function slCompare(){const L=slLog.filter(n=>n.played&&!n.timeOnly);const g={};L.forEach(n=>{const k=n.played;const b=g[k]=g[k]||{k,c:0,sn:0,ev:0,d:0};b.c++;b.sn+=slSnore(n);b.ev+=(n.events||[]).length;b.d+=n.end-n.start});
-  const R=Object.values(g);if(L.length<2||R.length<2)return '';
-  R.sort((a,b)=>a.sn/a.c-b.sn/b.c);
-  return `<h3 class="row-h">流した音とねむり</h3><div class="slcmp">${R.slice(0,6).map(b=>`<div><b>${b.k}</b><small>${b.c}夜・平均 ${slDur(b.d/b.c)}・いびき 平均${Math.round(b.sn/b.c)}分・音 平均${Math.round(b.ev/b.c)}回</small></div>`).join('')}</div>`}
+  const g=$('#slGo');if(g)g.onclick=()=>{initAudio();slStart()};
+  const o=$('#slOpen');if(o)o.onclick=slSleepScreen;
+  const w=$('#slWakeBtn');if(w)w.onclick=slWake;
+  const da=$('#slDelAll');if(da)da.onclick=()=>{openSheet(`<h2 class="sh-t">録音をすべて削除しますか？</h2><p class="sub">夜ごとの時間と回数の記録は残ります。録音した音は元に戻せません。</p><button class="btn full" id="slDA">削除する</button><button class="btn ghost full" onclick="closeSheet()" style="margin-top:8px">やめる</button>`);setTimeout(()=>{const b=$('#slDA');if(b)b.onclick=()=>{natPost({cmd:'sleepDelAll',id:'sleep'});slLog.forEach(n=>{n.clips=[];n.full=null});slSave();closeSheet();sleepHome();toast('録音を削除しました')}},0)}}
+/* ---- ジャーナル ---- */
+function slStrip(){const today=slNightDay(Date.now());let h='';const W='日月火水木金土';
+  for(let k=13;k>=0;k--){const d=new Date(today);d.setDate(d.getDate()-k);const key=slKey(d),i=slLog.findIndex(n=>slKey(slNightDay(n.start))===key),sel=i>=0&&i===slSel;
+    h+=`<button class="sld${sel?' on':''}${i>=0?' has':''}" ${i>=0?`data-ni="${i}"`:'disabled'}><small>${W[d.getDay()]}</small><b>${d.getDate()}</b><i></i></button>`}
+  return `<div class="slstrip" id="slStrip">${h}</div>`}
+function slJournal(){if(!slLog.length)return `${slStrip()}<div class="slempty"><div class="slmoon2"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></div><b>まだ記録がありません</b><p>「今夜」から、今すぐ寝るを押すと記録がはじまります。</p></div>`;
+  if(slSel>=slLog.length)slSel=0;const n=slLog[slSel];return slStrip()+slNightView(n)}
+function slNightView(n){const d=n.end-n.start,goal=(n.goal||slGoalH())*3600e3,diff=d-goal,st=slStats(n),cl=n.clips||[],lat=slLatency(n),noi=slNoise(n),sn=slSnore(n),cnt=(n.events||[]).length,hrs=Math.max(.5,d/3600e3);
+  const msg=n.timeOnly?'時間だけの記録です':n.lost?'途中でアプリが閉じられたため、音の記録はありません':diff>=-15*60000?'目標の時間、布団で休めました':`目標より${slDur(-diff)}短い夜でした`;
+  const mood=SL_MOOD.find(m=>m[0]===n.mood);
+  let h=`<div class="slsum2"><div class="slsumt"><span>${slDate(n.start)}</span>${n.star?'<em>★</em>':''}</div><div class="slbig">${slDurBig(d)}<small>布団にいた時間</small></div>
+    <div class="slsumr"><span>${slHM(n.start)} → ${slHM(n.end)}</span><span>目標 ${slDur(goal)}</span></div><div class="slbar"><i style="width:${Math.min(100,d/goal*100)}%"></i></div><p class="${diff<-15*60000?'slwarn2':'slok'}">${msg}</p></div>
+   <div class="slgrid">
+    <div><small>入眠まで（目安）</small><b>${lat==null?'—':lat+'分'}</b></div>
+    <div><small>目標との差</small><b class="${diff<-15*60000?'neg':''}">${diff>=0?'+':'−'}${slDur(Math.abs(diff))}</b></div>
+    <div><small>騒音（平均）</small><b>${noi==null?'—':'約'+noi+'dB'}</b></div>
+    <div><small>いびき</small><b>${n.timeOnly?'—':sn+'分'}</b></div>
+    <div><small>聞こえた音</small><b>${n.timeOnly?'—':cnt+'回'}</b></div>
+    <div><small>目覚めの気分</small><b>${mood?mood[2]+' '+mood[1]:'<button class="sllink" id="slMoodB">記録する</button>'}</b></div></div>`;
+  if(!n.timeOnly&&!n.lost){h+=`<h3 class="row-h">夜のあいだの音</h3>${slTimeline(n)}<div class="slchips">${st.length?st.map(b=>`<span style="--c:${slCol(b.n)}"><i></i>${b.n} ${b.c}回</span>`).join(''):'<span>聞き分けた音はありませんでした</span>'}</div>`;
+    if(n.full)h+=`<h3 class="row-h">一晩の録音</h3><div class="slclip"><button class="slcp" data-full="1" aria-label="再生"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><span class="slct"><b>まるごと</b><small>${slDur(d)}</small></span></div>`;
+    if(cl.length)h+=`<h3 class="row-h">クリップ<small class="omsub">${cl.length}件・タップで再生</small></h3><div class="slclips">${cl.map((c,j)=>slClipRow(c,j)).join('')}</div>`;
+    const sb=st.find(x=>x.n==='いびき');
+    h+=`<h3 class="row-h">いびき分析</h3><div class="slcard slsnore"><div class="slsn2"><div><small>いびきの時間</small><b>${sb?slDur(sb.ms):'0分'}</b></div><div><small>1時間あたり</small><b>${sb?(sb.c/hrs).toFixed(1):'0'}回</b></div></div>${slSnoreBars(n)}<p class="slnote">${sb?'いびきが多い夜は、横向きで寝る・寝る前のお酒をひかえる、などを試してみてください。':'この夜は、いびきは聞こえませんでした。'}</p></div>`;
+    const ch=st.find(x=>x.n==='息が詰まる音');if(ch)h+=`<div class="slcard slalert"><b>息が詰まるような音：${ch.c}回</b><p>何度も続く日が多いときは、いちど医師に相談してみてください。このアプリは診断はできません。</p></div>`}
+  h+=`<h3 class="row-h">睡眠メモ</h3><div class="sltags">${SL_TAGS.map(([k,t,e])=>`<button data-tg="${k}" aria-pressed="${(n.tags||[]).includes(k)}"><span>${e}</span>${t}</button>`).join('')}</div>
+   ${n.played?`<p class="slpl">流した音：${n.played}</p>`:''}
+   <button class="btn ghost full" id="slStar" type="button" style="margin-top:18px">${n.star?'★ 録音をずっと残す（解除）':'☆ この夜の録音をずっと残す'}</button>
+   <button class="btn ghost full sldelall" id="slDelN" type="button">この夜の記録を削除</button>`;
+  return h}
+function slWave(w,dur){const W=w&&w.length?w:Array.from({length:60},(_,i)=>20+15*Math.abs(Math.sin(i*1.7)));const bw=200/W.length;
+  return `<svg class="slwv" viewBox="0 0 200 28" preserveAspectRatio="none">${W.map((v,i)=>{const h=Math.max(2,v/100*26);return `<rect x="${i*bw+bw*.2}" y="${14-h/2}" width="${bw*.6}" height="${h}" rx="${bw*.3}"/>`}).join('')}</svg>`}
+function slClipRow(c,j){return `<div class="slclip" data-cj="${j}"><button class="slcp" data-cp="${j}" aria-label="再生"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><span class="slct"><b style="color:${slCol(c.n)}">${c.n}</b><small>${slHM(c.t)}・${Math.floor((c.dur||0)/60)}:${p2(Math.round((c.dur||0)%60))}</small></span><span class="slwvw">${slWave(c.w)}<i class="slprog"></i></span><button class="slcd" data-cd="${j}" aria-label="この録音を削除"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`}
+function slSnoreBars(n){const t0=n.start,H=Math.max(1,Math.ceil((n.end-t0)/3600e3)),b=Array(H).fill(0);(n.events||[]).filter(e=>e.n==='いびき').forEach(e=>{const i=Math.min(H-1,Math.floor((e.t-t0)/3600e3));b[i]+=Math.max(2,((e.e||e.t)-e.t)/1000+2)/60});
+  const mx=Math.max(5,...b),W=300,bw=W/H;return `<svg class="slbars" viewBox="0 0 ${W} 90">${b.map((v,i)=>{const h=(v/mx)*62;const d=new Date(t0+i*3600e3);return `<rect x="${i*bw+bw*.18}" y="${70-h}" width="${bw*.64}" height="${Math.max(2,h)}" rx="3" fill="${v?'#f0a374':'rgba(255,255,255,.08)'}"/>${H<=10||i%2===0?`<text x="${i*bw+bw/2}" y="86" fill="rgba(255,255,255,.45)" font-size="9" text-anchor="middle">${d.getHours()}時</text>`:''}`}).join('')}</svg>`}
 function slTimeline(n){const W=340,H=96,t0=n.start,t1=Math.max(n.end,t0+60000),X=t=>((t-t0)/(t1-t0))*W;let sv='';
-  const L=n.levels||[];if(L.length>1){const mn=-70,mx=-20,y=v=>H-26-Math.max(0,Math.min(1,(v-mn)/(mx-mn)))*44;sv+=`<path d="M0 ${H-26} ${L.map((v,i)=>`L${(i/(L.length-1))*W} ${y(v)}`).join(' ')} L${W} ${H-26}Z" fill="rgba(138,162,200,.18)" stroke="rgba(138,162,200,.45)" stroke-width="1"/>`}
+  const L=n.levels||[];if(L.length>1){const mn=-70,mx=-20,y=v=>H-26-Math.max(0,Math.min(1,(v-mn)/(mx-mn)))*44;sv+=`<path d="M0 ${H-26} ${L.map((v,i)=>`L${(i/(L.length-1))*W} ${y(v)}`).join(' ')} L${W} ${H-26}Z" fill="rgba(143,116,255,.18)" stroke="rgba(143,116,255,.5)" stroke-width="1"/>`}
   (n.events||[]).forEach(e=>{const x=X(e.t),w=Math.max(2,X(e.e||e.t)-x+1.5),body=SL_BODY.includes(e.n);sv+=`<rect x="${x}" y="${body?8:H-40}" width="${w}" height="${body?22:8}" rx="1.5" fill="${slCol(e.n)}" opacity=".85"/>`});
   let h=new Date(t0);h.setMinutes(0,0,0);h=h.getTime()+3600e3;for(;h<t1;h+=3600e3){const x=X(h),d=new Date(h);sv+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-18}" stroke="rgba(255,255,255,.07)"/>`;if((t1-t0)<5*3600e3||d.getHours()%2===0)sv+=`<text x="${x}" y="${H-4}" fill="rgba(255,255,255,.45)" font-size="10" text-anchor="middle">${d.getHours()}時</text>`}
   return `<svg class="sltl" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${sv}</svg>`}
 let slAud=null;
 const slSrc=p=>{try{return window.Capacitor.convertFileSrc(p)}catch(_){return p}};
-const slClock=s=>`${Math.floor(s/60)}:${p2(Math.round(s%60))}`;
-function sleepNight(i){const n=slLog[i];if(!n){sleepHome();return}clearInterval(slTick);const d=n.end-n.start,goal=(n.goal||slSet.goal)*3600e3,short=goal-d;
-  const st=slStats(n),cl=(n.clips||[]);
-  openZen(`<div class="slwrap"><button class="slback" id="slBack" type="button">‹ 睡眠の記録</button><h2 class="sh-t" style="margin-top:6px">${slDate(n.start)}</h2>
-   <div class="slcard slsum"><small>布団にいた時間</small><b class="${short>15*60000?'short':''}">${slDur(d)}</b><p>${slHM(n.start)} → ${slHM(n.end)}　目標 ${slGoalTxt(n.goal||slSet.goal)}</p><div class="slbar"><i style="width:${Math.min(100,d/goal*100)}%"></i></div>
-   ${short>15*60000?`<p class="slwarn">目標より${slDur(short)}短い夜でした。大人は7〜9時間の睡眠がすすめられています。今夜は${slBedAdvice()}ごろまでに布団へ入ってみましょう。</p>`:'<p class="slok">目標の時間、布団で休めました。</p>'}
-   ${n.played?`<p class="slpl">流した音：${n.played}</p>`:''}</div>
-   ${n.timeOnly?'':n.lost?'<p class="slnote">途中でアプリが閉じられたため、音の記録はありません。</p>':`<h3 class="row-h">夜のあいだの音</h3>${slTimeline(n)}
-   <div class="slchips">${st.length?st.map(b=>`<span style="--c:${slCol(b.n)}"><i></i>${b.n} ${b.c}回${b.n==='いびき'?`・約${Math.max(1,Math.round(b.ms/60000))}分`:''}</span>`).join(''):'<span>聞き分けた音はありませんでした</span>'}</div>
-   ${n.full?`<h3 class="row-h">一晩の録音</h3><div class="slc"><button class="slcp" data-full="1" aria-label="再生"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><span><b>まるごと</b><small>${slDur(d)}</small></span></div>`:''}
-   ${cl.length?`<h3 class="row-h">鳴ったところの録音（${cl.length}）</h3><div class="slclips">${cl.map((c,j)=>`<div class="slc"><button class="slcp" data-cp="${j}" aria-label="再生"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><span><b style="color:${slCol(c.n)}">${c.n}</b><small>${slHM(c.t)}・${slClock(c.dur||0)}</small></span><button class="slcd" data-cd="${j}" aria-label="この録音を削除"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`).join('')}</div>`:''}`}
-   <button class="btn ghost full" id="slStar" type="button" style="margin-top:18px">${n.star?'★ 録音をずっと残す（解除する）':'☆ この夜の録音をずっと残す'}</button>
-   <button class="btn ghost full sldelall" id="slDelN" type="button">この夜の記録を削除</button></div>`,'sleep');
-  $('#slBack').onclick=()=>{if(slAud){slAud.pause();slAud=null}sleepHome()};
-  const z=$('#zenIn');
-  const play=(b,path)=>{if(slAud){const same=slAud._p===path;slAud.pause();slAud=null;z.querySelectorAll('.slcp').forEach(x=>x.classList.remove('on'));if(same)return}
-    slAud=new Audio(slSrc(path));slAud._p=path;b.classList.add('on');slAud.onended=()=>{b.classList.remove('on');slAud=null};slAud.play().catch(()=>{toast('再生できませんでした');b.classList.remove('on')})};
-  z.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>play(b,cl[+b.dataset.cp].path));
+function slBindJournal(z){const st=$('#slStrip');if(st)st.scrollLeft=st.scrollWidth;
+  z.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{slSel=+b.dataset.ni;sleepHome()});
+  const n=slLog[slSel];if(!n)return;
+  const play=(b,path,row)=>{if(slAud){const same=slAud._p===path;slAud.pause();slAud=null;z.querySelectorAll('.slcp').forEach(x=>x.classList.remove('on'));z.querySelectorAll('.slprog').forEach(x=>x.style.width='0');if(same)return}
+    slAud=new Audio(slSrc(path));slAud._p=path;b.classList.add('on');const pg=row&&row.querySelector('.slprog');
+    slAud.ontimeupdate=()=>{if(pg&&slAud&&slAud.duration)pg.style.width=(slAud.currentTime/slAud.duration*100)+'%'};
+    slAud.onended=()=>{b.classList.remove('on');if(pg)pg.style.width='0';slAud=null};slAud.play().catch(()=>{toast('再生できませんでした');b.classList.remove('on')})};
+  z.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>play(b,n.clips[+b.dataset.cp].path,b.closest('.slclip')));
   const fb=z.querySelector('[data-full]');if(fb)fb.onclick=()=>play(fb,n.full);
-  z.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const j=+b.dataset.cd;natPost({cmd:'sleepDel',id:'sleep',path:cl[j].path});n.clips.splice(j,1);slSave();sleepNight(i)});
-  $('#slStar').onclick=()=>{n.star=!n.star;slSave();sleepNight(i)};
-  $('#slDelN').onclick=()=>{(n.clips||[]).forEach(c=>natPost({cmd:'sleepDel',id:'sleep',path:c.path}));if(n.full)natPost({cmd:'sleepDel',id:'sleep',path:n.full});slLog.splice(i,1);slSave();sleepHome();toast('この夜の記録を削除しました')}}
+  z.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const j=+b.dataset.cd;natPost({cmd:'sleepDel',id:'sleep',path:n.clips[j].path});n.clips.splice(j,1);slSave();sleepHome()});
+  z.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const k=b.dataset.tg;n.tags=n.tags||[];const i=n.tags.indexOf(k);i>=0?n.tags.splice(i,1):n.tags.push(k);slSave();b.setAttribute('aria-pressed',String(i<0))});
+  const mb=$('#slMoodB');if(mb)mb.onclick=()=>slMoodSheet(slSel);
+  $('#slStar').onclick=()=>{n.star=!n.star;slSave();sleepHome()};
+  $('#slDelN').onclick=()=>{openSheet(`<h2 class="sh-t">この夜の記録を削除しますか？</h2><p class="sub">録音もいっしょに消えます。元に戻せません。</p><button class="btn full" id="slDN">削除する</button><button class="btn ghost full" onclick="closeSheet()" style="margin-top:8px">やめる</button>`);setTimeout(()=>{$('#slDN').onclick=()=>{(n.clips||[]).forEach(c=>natPost({cmd:'sleepDel',id:'sleep',path:c.path}));if(n.full)natPost({cmd:'sleepDel',id:'sleep',path:n.full});slLog.splice(slSel,1);slSel=0;slSave();closeSheet();sleepHome();toast('削除しました')}},0)}}
+/* ---- 統計 ---- */
+function slStatsView(){const N=slStatW==='week'?7:30,today=slNightDay(Date.now()),days=[];
+  for(let k=N-1;k>=0;k--){const d=new Date(today);d.setDate(d.getDate()-k);const key=slKey(d),L=slLog.filter(n=>slKey(slNightDay(n.start))===key);days.push({d,n:L[0]||null})}
+  const has=days.filter(x=>x.n),avg=f=>has.length?has.reduce((a,x)=>a+f(x.n),0)/has.length:0;
+  const avgD=avg(n=>n.end-n.start),avgSn=avg(slSnore),clock=f=>{if(!has.length)return '—';let s=0;has.forEach(x=>{let m=new Date(f(x.n)).getHours()*60+new Date(f(x.n)).getMinutes();if(m<12*60&&f===st)m+=1440;s+=m});return fromMin(Math.round(s/has.length))},st=n=>n.start,en=n=>n.end;
+  const mx=Math.max(10,...has.map(x=>(x.n.end-x.n.start)/3600e3)),W=320,H=150,bw=W/N,gy=H-22-(slGoalH()/mx)*(H-36);
+  const bars=days.map((x,i)=>{const h=x.n?((x.n.end-x.n.start)/3600e3/mx)*(H-36):0,short=x.n&&(x.n.end-x.n.start)<(x.n.goal||slGoalH())*3600e3;return `<rect x="${i*bw+bw*.2}" y="${H-22-Math.max(2,h)}" width="${bw*.6}" height="${Math.max(2,h)}" rx="${Math.min(5,bw*.3)}" fill="${x.n?(short?'#ffb3a0':'url(#slsg)'):'rgba(255,255,255,.07)'}"/>${N===7||i%5===0?`<text x="${i*bw+bw/2}" y="${H-6}" fill="rgba(255,255,255,.45)" font-size="10" text-anchor="middle">${x.d.getMonth()+1}/${x.d.getDate()}</text>`:''}`}).join('');
+  const snx=Math.max(5,...days.map(x=>x.n?slSnore(x.n):0)),sb=days.map((x,i)=>{const v=x.n?slSnore(x.n):0,h=(v/snx)*60;return `<rect x="${i*bw+bw*.2}" y="${70-Math.max(2,h)}" width="${bw*.6}" height="${Math.max(2,h)}" rx="${Math.min(4,bw*.3)}" fill="${v?'#f0a374':'rgba(255,255,255,.07)'}"/>`}).join('');
+  return `<div class="slseg slseg2">${[['week','週'],['month','月']].map(([k,t])=>`<button data-sw="${k}" aria-pressed="${slStatW===k}">${t}</button>`).join('')}</div>
+   <div class="slgrid slgrid4"><div><small>平均の睡眠</small><b>${has.length?slDur(avgD):'—'}</b></div><div><small>記録した夜</small><b>${has.length}/${N}</b></div><div><small>平均の就寝</small><b>${clock(st)}</b></div><div><small>平均の起床</small><b>${clock(en)}</b></div></div>
+   <div class="slcard"><div class="slwh"><b>睡眠時間</b><small>点線が今の目標（${slDur(slGoalMin()*60000)}）</small></div><svg class="slstat" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="slsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dc9e"/><stop offset="1" stop-color="#8f74ff"/></linearGradient></defs>${bars}<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="rgba(255,255,255,.4)" stroke-dasharray="3 4"/></svg></div>
+   <div class="slcard"><div class="slwh"><b>いびき</b><small>平均 ${Math.round(avgSn)}分/夜</small></div><svg class="slstat" viewBox="0 0 ${W} 76">${sb}</svg></div>
+   ${slCompare()}`}
+function slBindStats(z){z.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{slStatW=b.dataset.sw;sleepHome()})}
+function slCompare(){const L=slLog.filter(n=>n.played&&!n.timeOnly);const g={};L.forEach(n=>{const k=n.played;const b=g[k]=g[k]||{k,c:0,sn:0,ev:0,d:0};b.c++;b.sn+=slSnore(n);b.ev+=(n.events||[]).length;b.d+=n.end-n.start});
+  const R=Object.values(g);if(L.length<2||R.length<2)return '';R.sort((a,b)=>a.sn/a.c-b.sn/b.c);
+  return `<h3 class="row-h">流した音とねむり</h3><div class="slcmp">${R.slice(0,6).map(b=>`<div><b>${b.k}</b><small>${b.c}夜・平均 ${slDur(b.d/b.c)}・いびき 平均${Math.round(b.sn/b.c)}分・音 平均${Math.round(b.ev/b.c)}回</small></div>`).join('')}</div>`}
+/* ---- 睡眠中の画面 ---- */
+let slxT=0;
+function slViewUrl(){if(slSet.view==='dark')return '';if(slSet.view&&slSet.view!=='auto')return cvUrl(slSet.view);const ids=[...active.keys()];return ids.length?cvUrl(cvVar(coverOf(ids),ids)):cvUrl('stars')}
+function slSleepScreen(){if(!slOn){sleepHome();return}let w=$('#slx');if(!w){w=document.createElement('div');w.id='slx';document.body.appendChild(w)}
+  clearInterval(slxT);const now=new Date(),al=slOn.alarm,bg=slViewUrl();
+  if(slOn.ring){w.innerHTML=`<div class="slxbg" style="${bg?`background-image:url(${bg})`:''}"></div><div class="slxsh ring"></div><div class="slxin slring"><small>おはようございます</small><b class="slxclk">${now.getHours()}:${p2(now.getMinutes())}</b><p>${slDur(Date.now()-slOn.start)} 布団で休みました</p>
+     <button class="btn full slpri" id="slxStop">止めて起きる</button><button class="btn ghost full" id="slxSnz" style="margin-top:10px">あと5分</button></div>`;
+    requestAnimationFrame(()=>w.classList.add('on'));
+    $('#slxStop').onclick=()=>{natPost({cmd:'sleepAlarmOff',id:'sleep'});slOn.ring=false;slWake()};
+    $('#slxSnz').onclick=()=>{natPost({cmd:'sleepSnooze',id:'sleep',min:5});slOn.ring=false;toast('5分後にもう一度鳴らします');slSleepScreen()};return}
+  const names=[...active.keys()].map(k=>byId[k]).filter(Boolean);
+  w.innerHTML=`<div class="slxbg" style="${bg?`background-image:url(${bg})`:''}"></div><div class="slxsh"></div><div class="slxdim"></div>
+   <button class="slxx" id="slxMin" aria-label="小さくする"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+   ${slOn.native?`<div class="slxdb"><small>環境音</small><span><i></i><b id="slxDb">—</b></span></div>`:''}
+   <div class="slxin"><b class="slxclk" id="slxClk">${now.getHours()}:${p2(now.getMinutes())}</b>
+    <span class="slxal">${al?`⏰ ${slHM(al.at-(al.win||0)*60000)}${al.win?'–'+slHM(al.at):''}`:'⏰ 目覚ましなし'}</span>
+    <svg class="slxwave" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30 Q25 10 50 30 T100 30 T150 30 T200 30 T250 30 T300 30 T350 30 T400 30 T450 30 T500 30 T550 30 T600 30 T650 30 T700 30 T750 30 T800 30"/></svg>
+    <button class="slxnp" id="slxNP"><span class="slxnpi">${names.slice(0,3).map(x=>icoMini(x,'sm')).join('')||'♪'}</span><span class="slxnpt"><b>${names.length?names.slice(0,2).map(dispName).join('・')+(names.length>2?` ほか${names.length-2}`:''):'音を流していません'}</b><small id="slxTm">${typeof timerEnd!=='undefined'&&timerEnd?'あと'+Math.ceil((timerEnd-Date.now())/60000)+'分で止まります':names.length?'流れています':'タップして音をえらぶ'}</small></span><span class="slxpp" id="slxPP">${names.length?(paused?'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg>'):''}</span></button>
+    <div class="slxic"><button id="slxSnd"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><small>音</small></button><button id="slxMemo"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><small>メモ</small></button><button id="slxView"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l5-4 4 3 3-2 4 3"/></svg><small>景色</small></button></div>
+    <button class="btn full slpri slxwake" id="slWakeBtn">起床</button></div>`;
+  requestAnimationFrame(()=>w.classList.add('on'));
+  $('#slxMin').onclick=()=>{slCloseScreen();sleepHome()};
+  $('#slWakeBtn').onclick=slWake;
+  $('#slxPP').onclick=e=>{e.stopPropagation();if(!names.length)return;const b=$('#playBtn');if(b)b.click();setTimeout(slSleepScreen,150)};
+  $('#slxNP').onclick=slSndSheet;$('#slxSnd').onclick=slSndSheet;$('#slxMemo').onclick=slMemoSheet;$('#slxView').onclick=slViewSheet;
+  const wake=()=>{w.classList.remove('dim');clearTimeout(w._dt);w._dt=setTimeout(()=>w.classList.add('dim'),30000)};w.onpointerdown=wake;wake();
+  slxT=setInterval(()=>{const c=$('#slxClk');if(!c){clearInterval(slxT);return}const d=new Date();c.textContent=`${d.getHours()}:${p2(d.getMinutes())}`;if(slOn&&slOn.native&&slNat())natPost({cmd:'sleepStatus',id:'sleep'});const t=$('#slxTm');if(t&&typeof timerEnd!=='undefined'&&timerEnd)t.textContent='あと'+Math.max(0,Math.ceil((timerEnd-Date.now())/60000))+'分で止まります'},3000);
+  if(slOn.native&&slNat())natPost({cmd:'sleepStatus',id:'sleep'})}
+function slCloseScreen(){clearInterval(slxT);const w=$('#slx');if(!w)return;w.classList.remove('on','dim');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},380)}
+function slSndSheet(){openSheet(`<h2 class="sh-t">眠るときの音</h2><p class="sub">記録したまま、音をえらべます。</p><div class="slom">${OMIX.map(o=>`<button data-o="${o.k}" style="background-image:linear-gradient(180deg,rgba(10,12,26,.1),rgba(10,12,26,.8)),url(${cvUrl(o.k)})"><b>${o.n}</b></button>`).join('')}</div>
+  <div class="slrow"><span class="slrt">止まるまでの時間<small>だんだん小さくなって止まります</small></span><span class="slkeep">${[[0,'なし'],[30,'30分'],[60,'60分'],[90,'90分']].map(([v,t])=>`<button data-tm="${v}" aria-pressed="${(typeof timerMin!=='undefined'?timerMin:0)===v}">${t}</button>`).join('')}</span></div>`,'slsnd');
+  const sb=$('#sheetBody');sb.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=OMIX.find(x=>x.k===b.dataset.o);initAudio();playMix({items:omItems(o)});omPlay=o.k;closeSheet();setTimeout(slSleepScreen,200)});
+  sb.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{setTimer(+b.dataset.tm);sb.querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));setTimeout(slSleepScreen,100)})}
+function slMemoSheet(){const T=slOn.tags||(slOn.tags=[]);openSheet(`<h2 class="sh-t">寝る前のメモ</h2><p class="sub">今日のことを残しておくと、ジャーナルで眠りとくらべられます。</p><div class="sltags">${SL_TAGS.map(([k,t,e])=>`<button data-tg="${k}" aria-pressed="${T.includes(k)}"><span>${e}</span>${t}</button>`).join('')}</div><button class="btn full slpri" onclick="closeSheet()" style="margin-top:14px">保存</button>`,'slmemo');
+  $('#sheetBody').querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const k=b.dataset.tg,i=T.indexOf(k);i>=0?T.splice(i,1):T.push(k);slSave();b.setAttribute('aria-pressed',String(i<0))})}
+function slViewSheet(){const K=['auto','dark',...Object.keys(CV_MAP).map(k=>CV_MAP[k]).filter((v,i,a)=>a.indexOf(v)===i),'cave','space','aurora','desert','garden'];const U=[...new Set(K)];const all=[];U.forEach(k=>{all.push(k);if(k!=='auto'&&k!=='dark'&&CV2.has(k))all.push(k+'2')});
+  openSheet(`<h2 class="sh-t">景色をえらぶ</h2><p class="sub">睡眠中の画面のうしろに出す景色です。</p><div class="slviews">${all.map(k=>`<button data-v="${k}" aria-pressed="${slSet.view===k}" style="${k==='auto'||k==='dark'?'':`background-image:url(${cvUrl(k)})`}" class="${k==='dark'?'dk':k==='auto'?'au':''}">${k==='auto'?'<b>流している<br>音に合わせる</b>':k==='dark'?'<b>まっくら</b>':''}</button>`).join('')}</div>`,'slview');
+  $('#sheetBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{slSet.view=b.dataset.v;slSave();closeSheet();setTimeout(slSleepScreen,150)})}
 /* ホーム：睡眠プログラム（左右にスワイプ）と、記録 */
 function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats');if(!hc)return;
   if(!pb){hc.insertAdjacentHTML('afterend','<div id="progBox"></div><div id="recBox"></div>');pb=$('#progBox');rb=$('#recBox')}
@@ -4385,12 +4507,18 @@ function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats
    <button class="pgc pg-samp" data-prog="samp"><span class="pgk">PROGRAM 02</span><span class="spdots big"><i></i><i></i><i></i><i></i><i></i></span><b>5秒ずつ聴く</b><small>ささやきのあと、テーマの音が5秒ずつ次々に。気に入った音でそのまま止められます。</small><em>ひらく ›</em></button></div><div class="pgdots"><i class="on"></i><i></i></div>`;
   const rail=$('#progRail'),dots=pb.querySelectorAll('.pgdots i');rail.onscroll=()=>{const k=Math.round(rail.scrollLeft/rail.clientWidth);dots.forEach((d,i)=>d.classList.toggle('on',i===k))};
   pb.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>{b.dataset.prog==='voice'?voiceSheet():sampSheet()});
-  const last=slLog[0];let body;
-  if(slOn)body=`<span class="rcst on">記録中</span><b>${slHM(slOn.start)} から記録しています</b><small>朝になったら、ここから「おはよう」で止めてください。</small>`;
-  else if(last){const d=last.end-last.start,sn=slSnore(last),cnt=(last.events||[]).length;body=`<span class="rcst">${slDate(last.start)}</span><b>${slDur(d)}<i>／目標 ${slGoalTxt(last.goal||slSet.goal)}</i></b><span class="rcbar"><i style="width:${Math.min(100,d/((last.goal||slSet.goal)*3600e3)*100)}%"></i></span><small>${last.timeOnly?'時間だけの記録':`いびき ${sn}分・聞こえた音 ${cnt}回`}</small>`}
-  else body=`<span class="rcst">はじめての方へ</span><b>枕元に置くだけで、夜の記録</b><small>眠った時間と、いびき・寝言・歯ぎしり（目安）などの音を、このiPhoneの中だけで記録します。</small>`;
-  rb.innerHTML=`<h3 class="row-h">記録</h3><button class="reccard" id="recCard"><span class="rcmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span><span class="rct"><small class="rck">睡眠の記録</small>${body}</span><i class="vcgo">›</i></button>`;
-  $('#recCard').onclick=sleepHome}
+  const last=slLog[0],today=slNightDay(Date.now()),wk=[];for(let k=6;k>=0;k--){const d=new Date(today);d.setDate(d.getDate()-k);const n=slLog.find(x=>slKey(slNightDay(x.start))===slKey(d));wk.push(n?(n.end-n.start)/3600e3:0)}
+  const mx=Math.max(8,...wk),bars=wk.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%;${v?'':'opacity:.25'}"></i>`).join('');
+  let top;
+  if(slOn)top=`<span class="rcst on"><span class="slpulse s"></span>記録中</span><b class="rcbig">${slHM(slOn.start)} から</b><small>朝になったら「起床」で止めてください</small>`;
+  else if(last){const d=last.end-last.start,sn=slSnore(last);top=`<span class="rcst">${slDate(last.start)}</span><b class="rcbig">${slDurBig(d)}</b><small>${last.timeOnly?'時間だけの記録':`いびき ${sn}分・聞こえた音 ${(last.events||[]).length}回`}</small>`}
+  else top=`<span class="rcst">はじめての方へ</span><b class="rcbig2">枕元に置くだけで、<br>夜の記録</b><small>眠った時間と、いびき・寝言・歯ぎしり（目安）を、このiPhoneの中だけで記録します。</small>`;
+  rb.innerHTML=`<h3 class="row-h">記録</h3><div class="reccard2" id="recCard" role="button" tabindex="0"><span class="rcstars"></span><div class="rctop"><span class="rck">SLEEP TRACKER</span><span class="rcmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span></div>
+   <div class="rcmain"><div class="rct">${top}</div><div class="rcweek">${bars}</div></div>
+   <div class="rcbtns"><button class="rcgo" id="recGo" type="button">${slOn?'睡眠中の画面へ':'今すぐ寝る'}</button><button class="rcj" id="recJ" type="button">ジャーナル ›</button></div></div>`;
+  $('#recCard').onclick=e=>{if(e.target.closest('button'))return;slTab='tonight';sleepHome()};
+  $('#recGo').onclick=()=>{if(slOn)slSleepScreen();else{slTab='tonight';sleepHome();setTimeout(()=>{initAudio();slStart()},150)}};
+  $('#recJ').onclick=()=>{slTab=slLog.length?'journal':'tonight';slSel=0;sleepHome()}}
 
 function renderCats(){const el=$('#homeCats');if(!el)return;try{renderCond();renderNewest()}catch(e){try{dlog('home NG '+e.message)}catch(_){}}
   el.innerHTML=['sound','music','kei','water','winter','fav'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}" style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('');try{renderProg()}catch(e){dlog('prog NG '+e.message)}
@@ -9081,6 +9209,84 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 
 .hsghost{overflow:hidden;contain:layout paint;will-change:transform}
 #xchips .chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:4px;vertical-align:-2px}
+
+/* ===== 睡眠トラッカー（作り直し） ===== */
+.sl3{--sv:#8f74ff;--sv2:#5b45d6;width:100%;box-sizing:border-box;min-width:0}.sl3 .slbody,.sl3 .slseg{width:100%;min-width:0;box-sizing:border-box}.sl3 .slseg2{width:160px}
+.slwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.slwh b{font-size:14px}.slwh small{font-size:11px;color:var(--muted)}
+.sldialc b{font-size:20px!important}
+.slhd{padding:2px 2px 10px}.slhd small{font-size:10px;letter-spacing:.24em;color:var(--muted)}.slhd h2{font:700 24px var(--font-display);margin:2px 0 0}
+.slseg{display:flex;background:rgba(255,255,255,.06);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}.slseg button{flex:1;border:0;border-radius:11px;background:none;color:var(--muted);font:600 13.5px var(--font-body);padding:9px 0;transition:background .2s,color .2s}
+.slseg button[aria-pressed=true]{background:linear-gradient(135deg,#7b5cf0,#5b45d6);color:#fff;box-shadow:0 4px 14px rgba(91,69,214,.35)}
+.slseg2{width:160px;margin:0 auto 14px}
+.slpri{background:linear-gradient(135deg,#7b5cf0,#5b45d6)!important;color:#fff!important;border:0!important;box-shadow:0 6px 22px rgba(91,69,214,.4)}
+.sldialw{position:relative;width:260px;max-width:78vw;margin:4px auto 6px;aspect-ratio:1}
+.sldial{width:100%;height:100%;display:block;filter:drop-shadow(0 0 24px rgba(143,116,255,.18))}
+.sldialc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.sldialc small{font-size:11px;color:var(--muted)}.sldialc b{font:700 22px var(--font-display);margin:3px 0}.sldialc span{font-size:12px;color:#c9bbff}
+.slrows{padding:6px 14px}.slrows .slrow{border-bottom:1px solid rgba(255,255,255,.06);padding:11px 0}.slrows .slrow:last-child{border-bottom:0}
+.slri{flex:none;width:30px;height:30px;border-radius:10px;background:rgba(143,116,255,.16);display:grid;place-items:center;font-size:14px;margin-right:10px}
+.slrt{flex:1;min-width:0;font-size:14px}.slrt small{display:block;font-size:11px;color:var(--muted);margin-top:1px;line-height:1.5}
+.sl3 .slgo{margin:16px 0 4px;padding:16px!important;font-size:16px!important;border-radius:18px!important}
+.slsum2{border-radius:24px;padding:18px;background:radial-gradient(120% 120% at 100% 0%,rgba(143,116,255,.35),transparent 60%),linear-gradient(160deg,#241f4a,#161a33);border:1px solid rgba(143,116,255,.25);margin:6px 0 12px}
+.slsumt{display:flex;justify-content:space-between;font-size:12px;color:#c9bbff}.slsumt em{font-style:normal;color:#f1dc9e}
+.slbig{display:flex;align-items:baseline;gap:3px;margin:8px 0 2px;flex-wrap:wrap}.slbig b{font:700 40px/1 var(--font-display)}.slbig i{font-style:normal;font-size:13px;color:var(--muted);margin-right:6px}.slbig small{width:100%;font-size:11px;color:var(--muted);margin-top:4px}
+.slsumr{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0 6px}
+.slsum2 .slbar i{background:linear-gradient(90deg,#8f74ff,#f1dc9e)}
+.slwarn2{font-size:12.5px;color:#ffb3a0;margin:10px 0 0}.slsum2 .slok{margin:10px 0 0}
+.slgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}.slgrid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slgrid>div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:11px 10px}.slgrid small{display:block;font-size:10.5px;color:var(--muted)}.slgrid b{display:block;font:700 15px var(--font-display);margin-top:4px}.slgrid b.neg{color:#ffb3a0}
+.sllink{background:none;border:0;color:#c9bbff;font:600 13px var(--font-body);padding:0;text-decoration:underline}
+.slstrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 12px;padding:2px 4px}.slstrip::-webkit-scrollbar{display:none}
+.sld{flex:0 0 42px;height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit}
+.sld small{font-size:10px}.sld b{font:700 15px var(--font-display)}.sld i{width:5px;height:5px;border-radius:50%;background:transparent}.sld.has{color:var(--text)}.sld.has i{background:#8f74ff}
+.sld.on{background:linear-gradient(160deg,#7b5cf0,#5b45d6);border-color:transparent;color:#fff}.sld.on i{background:#fff}
+.slempty{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px}.slempty b{display:block;color:var(--text);font-size:15px;margin-top:8px}
+.slclip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:9px 10px;margin-bottom:6px}
+.slct{flex:none;width:76px}.slct b{font-size:13px;display:block}.slct small{font-size:10.5px;color:var(--muted)}
+.slwvw{position:relative;flex:1;min-width:0;height:28px}.slwv{width:100%;height:100%;display:block;fill:rgba(201,187,255,.55)}.slprog{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(143,116,255,.25),rgba(143,116,255,.05));border-right:2px solid #c9bbff;pointer-events:none;transition:width .25s linear}
+.sl3 .slcp{background:linear-gradient(135deg,#7b5cf0,#5b45d6)}.sl3 .slcp svg{fill:#fff}.sl3 .slcp.on{background:#ff8a95}
+.slsn2{display:flex;gap:10px;margin-bottom:6px}.slsn2>div{flex:1}.slsn2 small{font-size:11px;color:var(--muted)}.slsn2 b{display:block;font:700 18px var(--font-display)}
+.slbars,.slstat{width:100%;height:auto;display:block}
+.slalert{border-color:rgba(255,107,122,.35)!important;background:rgba(255,107,122,.08)!important}.slalert b{font-size:13.5px;color:#ffb3a0}.slalert p{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+.sltags{display:flex;flex-wrap:wrap;gap:7px}.sltags button{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:7px 12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text);font:600 12.5px var(--font-body)}
+.sltags button[aria-pressed=true]{background:rgba(143,116,255,.28);border-color:#8f74ff}
+.slmood{text-align:center}.slmood small{color:#c9bbff;font-size:12px}.slmoods{display:flex;gap:10px;justify-content:center;margin:14px 0 4px}.slmoods button{flex:1;max-width:100px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:18px;padding:12px 0;color:var(--text);font:600 12.5px var(--font-body);display:flex;flex-direction:column;align-items:center;gap:6px}.slmoods span{font-size:32px}
+.sltip .sltipimg{width:160px;margin:0 auto 6px}.sltip svg{width:100%;display:block}
+.slshort{text-align:center}
+/* 睡眠中の画面 */
+#slx{position:fixed;inset:0;z-index:160;color:#fff;opacity:0;transition:opacity .38s;display:flex;flex-direction:column;justify-content:flex-end;background:#06070f}
+#slx.on{opacity:1}
+.slxbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,#2a2458,#0b0d1c 70%) center/cover no-repeat;transform:scale(1.04)}
+.slxsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,15,.55) 0%,rgba(6,7,15,.25) 35%,rgba(6,7,15,.92) 75%)}.slxsh.ring{background:linear-gradient(180deg,rgba(6,7,15,.3),rgba(6,7,15,.85))}
+.slxdim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.2s;pointer-events:none}#slx.dim .slxdim{opacity:.9;transition:opacity 20s}
+.slxx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);display:grid;place-items:center;z-index:2}.slxx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.slxdb{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;z-index:2;font-size:11px;color:rgba(255,255,255,.6)}.slxdb span{display:flex;align-items:center;gap:5px;margin-top:2px}.slxdb i{width:7px;height:7px;border-radius:50%;background:#7be0a0;animation:slp 2s infinite}.slxdb b{font:700 13px var(--font-body);color:#fff}
+.slxin{position:relative;z-index:1;width:100%;max-width:480px;margin:0 auto;padding:0 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.slxclk{font:700 72px/1 var(--font-display);letter-spacing:.02em;text-shadow:0 2px 30px rgba(0,0,0,.4);margin-bottom:12px}
+.slxal{font-size:13px;background:rgba(255,255,255,.1);border-radius:99px;padding:6px 14px;margin-bottom:22px}
+.slxwave{width:100%;height:46px;margin-bottom:18px;overflow:visible}.slxwave path{fill:none;stroke:#8f74ff;stroke-width:2;filter:drop-shadow(0 0 6px #8f74ff);animation:slw 6s linear infinite}
+@keyframes slw{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+.slxnp{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:10px 12px;color:#fff;font:inherit;margin-bottom:16px}
+.slxnpi{display:flex;gap:3px;flex:none}.slxnpt{flex:1;min-width:0}.slxnpt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slxnpt small{font-size:11px;color:rgba(255,255,255,.6)}
+.slxpp{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}.slxpp svg{width:18px;height:18px;fill:#fff;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.slxic{display:flex;justify-content:space-around;width:100%;margin-bottom:16px}.slxic button{background:none;border:0;color:rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit}.slxic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.slxic small{font-size:11px}
+.slxwake{padding:16px!important;font-size:16px!important;border-radius:18px!important}
+#slx.dim .slxin{opacity:.35;transition:opacity 20s}
+.slring{padding-bottom:calc(60px + env(safe-area-inset-bottom))}.slring small{font-size:14px;color:#f1dc9e;margin-bottom:6px}.slring p{color:rgba(255,255,255,.7);margin:0 0 30px}
+.slom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 14px}.slom button{height:70px;border-radius:14px;border:0;background:center/cover;display:flex;align-items:flex-end;padding:8px 10px;color:#fff;font:600 13px var(--font-body);text-align:left}
+.slviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.slviews button{aspect-ratio:3/4;border-radius:14px;border:2px solid transparent;background:center/cover #151a2e;color:#fff;font:600 11.5px var(--font-body);display:grid;place-items:center;text-align:center}
+.slviews button.dk{background:#000}.slviews button.au{background:linear-gradient(160deg,#2a2458,#151a2e)}.slviews button[aria-pressed=true]{border-color:#8f74ff}
+/* ホーム：記録カード */
+.reccard2{position:relative;overflow:hidden;border-radius:24px;padding:16px;background:radial-gradient(120% 90% at 100% 0%,rgba(143,116,255,.45),transparent 55%),linear-gradient(160deg,#211c46 0%,#161a33 70%);border:1px solid rgba(143,116,255,.28);cursor:pointer}
+.rcstars{position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 15% 25%,#fff9,transparent),radial-gradient(1px 1px at 70% 15%,#fff7,transparent),radial-gradient(1.4px 1.4px at 85% 60%,#fff6,transparent),radial-gradient(1px 1px at 40% 70%,#fff5,transparent);pointer-events:none}
+.rctop{position:relative;display:flex;justify-content:space-between;align-items:center}.reccard2 .rck{font-size:10px;letter-spacing:.2em;color:#c9bbff}
+.reccard2 .rcmoon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 35%,rgba(241,220,158,.35),rgba(241,220,158,.05) 70%)}.reccard2 .rcmoon svg{width:20px;height:20px;fill:#f1dc9e}
+.rcmain{position:relative;display:flex;align-items:flex-end;gap:12px;margin:6px 0 14px}.reccard2 .rct{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.reccard2 .rcst{font-size:11.5px;color:#f1dc9e;display:flex;align-items:center;gap:6px}.reccard2 .rcst.on{color:#ff8a95}
+.rcbig{display:flex;align-items:baseline;gap:2px}.rcbig b{font:700 30px/1 var(--font-display)}.rcbig i{font-style:normal;font-size:11px;color:var(--muted);margin-right:4px}.rcbig2{font:700 19px/1.4 var(--font-display)}
+.reccard2 .rct small{font-size:11.5px;color:rgba(255,255,255,.65);line-height:1.6}
+.rcweek{flex:none;width:86px;height:52px;display:flex;align-items:flex-end;gap:4px}.rcweek i{flex:1;border-radius:3px;background:linear-gradient(180deg,#f1dc9e,#8f74ff)}
+.rcbtns{position:relative;display:flex;gap:8px}.rcgo{flex:1;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#7b5cf0,#5b45d6);color:#fff;font:700 14px var(--font-body);box-shadow:0 6px 18px rgba(91,69,214,.4)}.rcj{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.05);color:var(--text);font:600 13px var(--font-body)}
+.slpulse.s{position:static;width:8px;height:8px;margin:0}
 </style>
 </body>
 </html>

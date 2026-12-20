@@ -7,6 +7,13 @@ final class NeochiSleep: NSObject, SNResultsObserving {
     var ignore: Set<String> = []
     var saveClips = true
     var saveFull = false
+    var alarmAt: Double = 0
+    var alarmWin: Double = 0
+    var onEvent: ((String, [String: Any]) -> Void)?
+    private var alarmFired = false
+    private var alarmPlayer: AVAudioPlayer?
+    private var lastDb = -99.0
+    private var clipW: [Int] = []
     private var fullFile: AVAudioFile?
     private var fullPath = ""
     private var amb = -999.0
@@ -71,7 +78,7 @@ final class NeochiSleep: NSObject, SNResultsObserving {
         q.sync {
             self.dir = d; self.analyzer = an; self.pos = 0; self.pre = []; self.preFrames = 0; self.file = nil
             self.events = []; self.clips = []; self.levels = []; self.lvSum = 0; self.lvN = 0; self.lvT = Date(); self.lastHit = .distantPast
-            self.amb = -999; self.grindT = []; self.lastVoice = .distantPast; self.fullFile = nil; self.fullPath = ""
+            self.amb = -999; self.alarmFired = false; self.clipW = []; self.grindT = []; self.lastVoice = .distantPast; self.fullFile = nil; self.fullPath = ""
             if fu {
                 let url = d.appendingPathComponent("night.m4a")
                 self.fullFile = NeochiSleep.aacFile(url, fmt, 32000)
@@ -101,6 +108,7 @@ final class NeochiSleep: NSObject, SNResultsObserving {
     }
 
     func stop() -> [String: Any] {
+        alarmOff()
         if let eng = engine { eng.inputNode.removeTap(onBus: 0); eng.stop() }
         engine = nil
         var out: [String: Any] = [:]
@@ -119,9 +127,19 @@ final class NeochiSleep: NSObject, SNResultsObserving {
 
     func status() -> [String: Any] {
         var n = 0
-        q.sync { n = self.events.count }
-        return ["active": active, "start": ms(startedAt), "events": n]
+        var db = -99.0
+        q.sync { n = self.events.count; db = self.lastDb }
+        return ["active": active, "start": ms(startedAt), "events": n, "db": (db * 10).rounded() / 10, "ring": alarmPlayer?.isPlaying ?? false, "alarm": alarmAt]
     }
+    func ringAlarm() {
+        if alarmPlayer?.isPlaying == true { return }
+        if let url = Bundle.main.url(forResource: "9_40", withExtension: "mp3", subdirectory: "public/snd/k"), let p = try? AVAudioPlayer(contentsOf: url) {
+            p.numberOfLoops = -1; p.volume = 0.04; p.prepareToPlay(); p.play(); p.setVolume(1.0, fadeDuration: 40); alarmPlayer = p
+        }
+        onEvent?("alarm", ["t": ms(Date())])
+    }
+    func alarmOff() { alarmPlayer?.stop(); alarmPlayer = nil }
+    func snooze(_ min: Double) { alarmOff(); q.async { self.alarmAt = self.ms(Date()) + min * 60000; self.alarmWin = 0; self.alarmFired = false } }
 
     private func copyBuf(_ b: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
         guard b.frameLength > 0, let c = AVAudioPCMBuffer(pcmFormat: b.format, frameCapacity: b.frameLength) else { return nil }
@@ -153,6 +171,14 @@ final class NeochiSleep: NSObject, SNResultsObserving {
                 if let l = grindT.last, now.timeIntervalSince(l) < 0.25 { } else { grindT.append(now) }
                 grindT = grindT.filter { now.timeIntervalSince($0) < 8 }
                 if grindT.count >= 4 { addEvent("grind", "歯ぎしり（かも）", 0.5, now); grindT = [] }
+            }
+            lastDb = db
+            if file != nil && clipW.count < 2000 { clipW.append(Int(max(0, min(100, (db + 72) * 1.7)))) }
+            // 目覚まし：起きる時刻になったら鳴らす。幅があるときは、その間に寝返りなどの物音がしたら少し早めに
+            if alarmAt > 0 && !alarmFired {
+                let nowMs = ms(now)
+                let early = alarmWin > 0 && amb > -900 && nowMs >= alarmAt - alarmWin * 1000 && db > amb + 12
+                if nowMs >= alarmAt || early { alarmFired = true; DispatchQueue.main.async { self.ringAlarm() } }
             }
             lvSum += db; lvN += 1
             if now.timeIntervalSince(lvT) >= 60 {
@@ -206,13 +232,15 @@ final class NeochiSleep: NSObject, SNResultsObserving {
         for p in pre { try? f.write(from: p) }
         let preSec = Double(preFrames) / rate
         pre = []; preFrames = 0
-        file = f; clipKey = key; clipName = name; clipPath = url.path
+        file = f; clipKey = key; clipName = name; clipPath = url.path; clipW = []
         clipStart = now.addingTimeInterval(-preSec)
     }
     private func closeClip(_ now: Date) {
         guard file != nil else { return }
         file = nil
-        clips.append(["path": clipPath, "k": clipKey, "n": clipName, "t": ms(clipStart), "dur": now.timeIntervalSince(clipStart).rounded()])
+        var w: [Int] = []
+        if !clipW.isEmpty { let n = 60; for i in 0..<n { let a = i * clipW.count / n, b = max(a + 1, (i + 1) * clipW.count / n); w.append(clipW[a..<min(b, clipW.count)].max() ?? 0) } }
+        clips.append(["path": clipPath, "k": clipKey, "n": clipName, "t": ms(clipStart), "dur": now.timeIntervalSince(clipStart).rounded(), "w": w])
     }
 
     // AACで書き出すファイル。指定の音質で作れなければ、少し高い音質で作り直す

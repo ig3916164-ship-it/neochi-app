@@ -40,6 +40,9 @@ extension AppDelegate: WKScriptMessageHandler {
             let ig = (d["ignore"] as? [String]) ?? []
             let cl = (d["clips"] as? Bool) ?? true
             let fu = (d["full"] as? Bool) ?? false
+            NeochiSleep.shared.alarmAt = (d["alarm"] as? Double) ?? 0
+            NeochiSleep.shared.alarmWin = (d["win"] as? Double) ?? 0
+            NeochiSleep.shared.onEvent = { [weak self] k, o in self?.neochiSleepSend(k, o) }
             AVAudioSession.sharedInstance().requestRecordPermission { ok in
                 DispatchQueue.main.async {
                     if !ok { self.neochiSleepSend("start", ["ok": false, "err": "mic"]); return }
@@ -57,6 +60,13 @@ extension AppDelegate: WKScriptMessageHandler {
             neochiSleepSend("stop", r)
         case "sleepStatus":
             neochiSleepSend("status", NeochiSleep.shared.status())
+        case "sleepAlarmOff":
+            NeochiSleep.shared.alarmOff()
+        case "sleepSnooze":
+            NeochiSleep.shared.snooze((d["min"] as? Double) ?? 5)
+        case "sleepAlarm":
+            NeochiSleep.shared.alarmAt = (d["alarm"] as? Double) ?? 0
+            NeochiSleep.shared.alarmWin = (d["win"] as? Double) ?? 0
         case "sleepDel":
             if let p = d["path"] as? String { NeochiSleep.deleteFile(p) }
         case "sleepDelAll":
