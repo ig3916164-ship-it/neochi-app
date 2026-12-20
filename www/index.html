@@ -4170,13 +4170,14 @@ const CATS=[['sound','サウンド','#f0a374','<path d="M4 10v4M8 6v12M12 3v18M1
 const VC_IC={sheep:'<path d="M7.5 15.5c-2 0-3.5-1.4-3.5-3.2 0-1.3.8-2.4 2-2.9.3-1.6 1.7-2.8 3.4-2.8.8 0 1.6.3 2.2.8.6-.5 1.4-.8 2.2-.8 1.7 0 3.1 1.2 3.4 2.8 1.2.5 2 1.6 2 2.9 0 1.8-1.5 3.2-3.5 3.2z"/><path d="M9 15.5V19M15 15.5V19"/><circle cx="18.6" cy="9.4" r="1.6"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zM12 6v13.5"/>',medi:'<path d="M12 4.5c1.6 1.8 2.4 3.6 2.4 5.4S13.6 13.6 12 15c-1.6-1.4-2.4-3.2-2.4-5.1S10.4 6.3 12 4.5z"/><path d="M12 15c-2.4.2-4.8-.6-7-2.4.6 3.3 3.3 5.4 7 5.4s6.4-2.1 7-5.4c-2.2 1.8-4.6 2.6-7 2.4z"/>',voice:'<path d="M15 4.5a6.5 6.5 0 1 0 4.5 11.2A7.5 7.5 0 0 1 15 4.5z"/><path d="M5 18.5c1.2-.8 2.2-.8 3.4 0s2.2.8 3.4 0" opacity=".6"/>'};
 VC_IC.story=VC_IC.book;VC_IC.gear='<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>';
 const VC_LIST=[
- {k:'vc_sheepA',g:'sheep',t:'声 A',d:'やわらかく、ゆっくり数えます',min:41,c:'#8fa6ee',c2:'#3b4a86'},
- {k:'vc_sheepD',g:'sheep',t:'声 D',d:'低めの、落ちついた声',min:41,c:'#b49af0',c2:'#4a3a82'},
- {k:'vc_sheepY',g:'sheep',t:'夜凪 栞',d:'息まじりの、ささやく声',min:44,c:'#f0a8c4',c2:'#7a3a5c'},
+ {k:'vc_sheepA',g:'sheep',t:'ひだまりの声',d:'やわらかく、ゆっくり数えます',img:'one2',min:41,c:'#8fa6ee',c2:'#3b4a86'},
+ {k:'vc_sheepD',g:'sheep',t:'夜更けの低い声',d:'低めで、落ちついた声が数えます',img:'one8',min:41,c:'#b49af0',c2:'#4a3a82'},
+ {k:'vc_sheepY',g:'sheep',t:'耳もとのささやき',d:'夜凪 栞・息まじりの、ささやく声',img:'one7',min:44,c:'#f0a8c4',c2:'#7a3a5c'},
  {k:'vc_story1',g:'story',t:'眠たくなる、ところまで',d:'夜凪 栞・夜の駅と最後の列車のおはなし',min:1,c:'#f5d98a'},
  {k:'vc_medi1',g:'medi',t:'からだを感じる時間',d:'夜凪 栞・呼吸から足先まで、ゆっくり',min:4,c:'#9fdcc4'}];
 const VC_DELAY={sheep:15,story:8,medi:8};
-const vcSet=()=>Object.assign({bgm:'m7',bv:.45,vv:.9},store.get('vcSet',{}));
+const vcSet=()=>{let c=store.get('vcSet',{});if(!c.v2){c=Object.assign({},c,{vv:.45,bv:.33,v2:1});store.set('vcSet',c)}return Object.assign({bgm:'m7',bv:.33,vv:.45},c)};
+const vcGain=v=>v*2;/* 声はバーの半分弱で、これまでと同じ大きさ */
 const vcSave=o=>store.set('vcSet',Object.assign(vcSet(),o));
 let VP=null;const VDL={};let vcOpenSet=false,vcIdx=0;
 async function vcBlob(k,onp){const key=k+'.m4a';try{const b=await rIdb('readonly',st=>st.get(key));if(b)return b}catch(_){}
@@ -4186,22 +4187,27 @@ async function vcBlob(k,onp){const key=k+'.m4a';try{const b=await rIdb('readonly
 const vcFmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function vcBgmStart(){const o=VP;if(!o)return;const id=vcSet().bgm;if(!id||!byId[id]||byId[id].missing){o.bgm=null;return}if(bgmId!==id)toggleBgm(id,true);o.bgm=id;setTimeout(()=>{try{setUi(id,vcSet().bv)}catch(_){}},60)}
 function vcBgmStop(o){if(o&&o.bgm&&bgmId===o.bgm){toggleBgm(o.bgm)}}
-function vcStop(fade=1.2){if(!VP)return;const o=VP;VP=null;clearTimeout(o.tm);vcBgmStop(o);try{const t=ctx.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,fade/4)}catch(_){}setTimeout(()=>{try{o.el.pause();URL.revokeObjectURL(o.el.src);o.src&&o.src.disconnect()}catch(_){}},fade*1000+200);vcSync()}
-async function vcPlay(k){if(VP&&VP.k===k){if(VP.wait){vcStop(.4);return}if(VP.el.paused){VP.el.play()}else VP.el.pause();vcSync();return}
-  vcStop(.6);initAudio();try{ctx.resume()}catch(_){}const v=VC_LIST.find(x=>x.k===k);const o={k,el:new Audio(),dl:0,loading:true};VP=o;vcSync();
+function vcStop(fade=1.2){if(!VP)return;const o=VP;VP=null;clearTimeout(o.tm);vcBgmStop(o);try{const t=ctx.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,fade/4)}catch(_){}setTimeout(()=>{try{o.el.pause();URL.revokeObjectURL(o.el.src);o.src&&o.src.disconnect()}catch(_){}},fade*1000+200);vcSync();try{refresh()}catch(_){}}
+const vcPaused=()=>!!(VP&&!VP.loading&&(VP.hold||(!VP.wait&&VP.el.paused)));
+function vcToggle(){const o=VP;if(!o||o.loading)return;
+  if(vcPaused()){o.hold=false;if(paused)resume();if(o.wait){o.t0=Date.now()-(o.d*1000-o.left);clearTimeout(o.tm);o.tm=setTimeout(o.go,o.left)}else o.el.play().catch(()=>{})}
+  else{o.hold=true;if(o.wait){clearTimeout(o.tm);o.left=Math.max(300,o.d*1000-(Date.now()-o.t0))}else o.el.pause();if(!paused&&ctx){if(rp&&rp.ev){rp.pp=rpPos();rp.st.forEach(clearTimeout);rp.st=[]}paused=true;ctx.suspend();bgEl&&bgEl.pause()}}
+  vcSync();refresh()}
+async function vcPlay(k){if(VP&&VP.k===k){vcToggle();return}
+  vcStop(.6);initAudio();try{ctx.resume()}catch(_){}const v=VC_LIST.find(x=>x.k===k);const o={k,el:new Audio(),dl:0,loading:true};VP=o;vcSync();refresh();
   try{const b=await vcBlob(k,p=>{o.dl=p;vcSync()});if(VP!==o)return;o.el.src=URL.createObjectURL(b);o.loading=false;
-    o.src=ctx.createMediaElementSource(o.el);o.g=ctx.createGain();o.g.gain.value=vcSet().vv;o.src.connect(o.g);o.g.connect(volGain);
+    o.src=ctx.createMediaElementSource(o.el);o.g=ctx.createGain();o.g.gain.value=vcGain(vcSet().vv);o.src.connect(o.g);o.g.connect(volGain);
     o.el.addEventListener('timeupdate',vcSync);o.el.addEventListener('ended',()=>{if(VP===o){vcStop(4)}});
-    vcBgmStart();const d=o.bgm?VC_DELAY[v.g]:0;o.wait=d>0;o.t0=Date.now();
-    const go=async()=>{if(VP!==o)return;o.wait=false;try{await o.el.play()}catch(e){dlog('vc play NG '+(e&&e.name))}vcSync()};
-    if(d){o.tm=setTimeout(go,d*1000);o.iv=setInterval(()=>{if(VP!==o||!o.wait){clearInterval(o.iv);return}vcSync()},500)}else go();
+    if(paused)resume();vcBgmStart();const d=o.bgm?VC_DELAY[v.g]:0;o.wait=d>0;o.t0=Date.now();
+    o.d=d;const go=o.go=async()=>{if(VP!==o||o.hold)return;o.wait=false;try{await o.el.play()}catch(e){dlog('vc play NG '+(e&&e.name))}vcSync()};
+    if(d){o.tm=setTimeout(go,d*1000);o.iv=setInterval(()=>{if(VP!==o||!o.wait){clearInterval(o.iv);return}if(!o.hold)vcSync()},500)}else go();
     try{if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:v.g==='sheep'?'羊をかぞえる（'+v.t+'）':v.t,artist:'ねおちレシピ'})}catch(_){}vcSync()}
   catch(e){dlog('vc NG '+k+' '+(e&&e.message));if(VP===o)VP=null;vcSync();toast('ダウンロードできませんでした。ネットにつながっているか確かめてください')}}
 const VC_PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',VC_PAUSE='<svg viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>';
-function vcSync(){document.querySelectorAll('[data-vc]').forEach(b=>{const k=b.dataset.vc,on=VP&&VP.k===k,pl=on&&!VP.loading&&(VP.wait||!VP.el.paused);b.classList.toggle('on',!!on);b.classList.toggle('pl',!!pl);
+function vcSync(){vcFullSync();vcMixSync();document.querySelectorAll('[data-vc]').forEach(b=>{const k=b.dataset.vc,on=VP&&VP.k===k,pl=on&&!VP.loading&&!vcPaused();b.classList.toggle('on',!!on);b.classList.toggle('pl',!!pl);
   const bar=b.querySelector('.vcbar i'),tm=b.querySelector('.vct');if(!bar||!tm)return;
   if(on&&VP.loading){bar.style.width=Math.round((VP.dl||0)*100)+'%';tm.textContent='準備中 '+Math.round((VP.dl||0)*100)+'%'}
-  else if(on&&VP.wait){const v=VC_LIST.find(x=>x.k===k),left=Math.max(0,VC_DELAY[v.g]-(Date.now()-VP.t0)/1000);bar.style.width='0';tm.textContent='まもなく声が始まります '+Math.ceil(left)+'秒'}
+  else if(on&&VP.wait){const v=VC_LIST.find(x=>x.k===k),left=VP.hold?VP.left/1000:Math.max(0,VC_DELAY[v.g]-(Date.now()-VP.t0)/1000);bar.style.width='0';tm.textContent='まもなく声が始まります '+Math.ceil(left)+'秒'}
   else if(on){const a=VP.el,d=a.duration||0;bar.style.width=(d?a.currentTime/d*100:0)+'%';tm.textContent=d?'のこり '+vcFmt(d-a.currentTime):''}else{bar.style.width='0';tm.textContent=''}
   const ic=b.querySelector('.vcp');if(ic){const h=pl?VC_PAUSE:VC_PLAY;if(ic.innerHTML!==h)ic.innerHTML=h}})}
 function vcSetHTML(){const c=vcSet(),PRI=['m7','m25','m24','m26','m9','m13','m8'],M0=MUSIC.filter(m=>m.use==='睡眠用'),M=[...PRI.map(id=>M0.find(m=>m.id===id)).filter(Boolean),...M0.filter(m=>!PRI.includes(m.id))].slice(0,10);
@@ -4213,21 +4219,19 @@ function vcSetHTML(){const c=vcSet(),PRI=['m7','m25','m24','m26','m9','m13','m8'
 function vcBindSet(){const z=$('#zenIn');z.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const id=b.dataset.vb;vcSave({bgm:id});z.querySelectorAll('[data-vb]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     const bv=$('#vcBV');bv.disabled=!id;bv.closest('.vcsl').classList.toggle('off',!id);
     if(VP){if(VP.bgm&&VP.bgm!==id){if(bgmId===VP.bgm)toggleBgm(VP.bgm);VP.bgm=null}if(id)vcBgmStart()}});
-  $('#vcVV').oninput=e=>{const v=e.target.value/100;vcSave({vv:v});if(VP&&VP.g)try{VP.g.gain.setTargetAtTime(v,ctx.currentTime,.05)}catch(_){}};
+  $('#vcVV').oninput=e=>{const v=e.target.value/100;vcSave({vv:v});if(VP&&VP.g)try{VP.g.gain.setTargetAtTime(vcGain(v),ctx.currentTime,.05)}catch(_){}};
   $('#vcBV').oninput=e=>{const v=e.target.value/100;vcSave({bv:v});if(VP&&VP.bgm&&active.has(VP.bgm))setUi(VP.bgm,v)}}
 function voiceSheet(){const sheep=VC_LIST.filter(v=>v.g==='sheep'),R=3;
   const card=v=>`<div class="vcc" data-vc="${v.k}" role="button" tabindex="0" style="--vc:${v.c};--vc2:${v.c2}"><span class="vccstars"></span><button class="vcgear" data-vgear aria-label="BGMと大きさの調整"><svg viewBox="0 0 24 24">${VC_IC.gear}</svg></button>
     <span class="vcclab">羊をかぞえる</span><b class="vcct">${v.t}</b><span class="vccd">${v.d}</span>
-    <span class="vccsheep">${[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" style="--i:${i}">${VC_IC.sheep}</svg>`).join('')}<i class="vcfence"></i></span>
+    <img class="vccone" src="img/vc/${v.img||'one2'}.png" alt=""><span class="vccsp"></span>
     <span class="vccbot"><span class="vcp"></span><span class="vccmeta"><em class="vct"></em><em class="vcm">400匹・約${v.min}分</em><span class="vcbar"><i></i></span></span></span></div>`;
-  openZen(`<div class="vch"><div class="vcmoon"><svg viewBox="0 0 24 24">${VC_IC.voice}</svg></div><h2 class="sh-t">声で眠る</h2><p class="sub">やさしい声に、眠りをまかせる</p></div>
-  <section class="vcs"><div class="vcsh"><svg viewBox="0 0 24 24">${VC_IC.sheep}</svg><b>羊をかぞえる</b><small>横にすべらせて、声をえらぶ</small></div>
+  openZen(`<div class="vch"><div class="vcflock"><img src="img/vc/flock.png" alt=""></div><h2 class="sh-t">羊を数える</h2><p class="sub">やさしい声が、1匹ずつ数えてくれます</p></div>
+  <section class="vcs"><div class="vcsh"><b>声をえらぶ</b><small>横にすべらせて</small></div>
    <div class="vcrail" id="vcRail">${Array.from({length:R}).flatMap(()=>sheep).map(card).join('')}</div>
    <div class="vcdots">${sheep.map((v,i)=>`<i style="--vc:${v.c}" data-vd="${i}"></i>`).join('')}</div>${vcSetHTML()}</section>
-  ${[['story','朗読','やさしい声で読む、短いおはなし'],['medi','瞑想','何もしなくていい時間']].map(([g,n,sub])=>`<section class="vcs"><div class="vcsh"><svg viewBox="0 0 24 24">${VC_IC[g]}</svg><b>${n}</b><small>${sub}</small></div>
-   ${VC_LIST.filter(v=>v.g===g).map(v=>`<div class="vcard" data-vc="${v.k}" role="button" tabindex="0" style="--vc:${v.c}"><span class="vci"><svg viewBox="0 0 24 24">${VC_IC[g]}</svg></span><span class="vctx"><b>${v.t}</b><small>${v.d}</small><span class="vcbar"><i></i></span></span><span class="vcr"><span class="vcp"></span><em class="vct"></em><em class="vcm">約${v.min}分</em></span></div>`).join('')}</section>`).join('')}
-  <p class="note" style="margin-top:14px">テスト版です。初めて流すときだけダウンロードします（羊は約20MB）。BGMと声の大きさは、羊のカードの右上の歯車から変えられます。</p>`,'voice');
-  const z=$('#zenIn');z.querySelectorAll('[data-vc]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-vgear]')){vcOpenSet=!vcOpenSet;$('#vcSet').classList.toggle('open',vcOpenSet);return}vcPlay(b.dataset.vc)});
+  <p class="note" style="margin-top:14px">初めて流すときだけダウンロードします（1つの声で約20MB）。カードをタップすると全画面になり、画面をタップすると声とBGMの大きさを変えられます。</p>`,'voice');
+  const z=$('#zenIn');z.querySelectorAll('[data-vc]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-vgear]')){vcOpenSet=!vcOpenSet;$('#vcSet').classList.toggle('open',vcOpenSet);return}const k=b.dataset.vc;if(!(VP&&VP.k===k))vcPlay(k);vcFull(k)});
   vcBindSet();
   /* 羊のカード：横に無限ループ。指を離して止まったときだけ、真ん中の組へそっと戻す */
   const rail=$('#vcRail'),n=sheep.length,cw=()=>rail.children[1].offsetLeft-rail.children[0].offsetLeft,per=()=>cw()*n;
@@ -4238,6 +4242,40 @@ function voiceSheet(){const sheep=VC_LIST.filter(v=>v.g==='sheep'),R=3;
   rail.addEventListener('touchstart',()=>{touch=true},{passive:true});rail.addEventListener('touchend',()=>{touch=false;clearTimeout(tm);tm=setTimeout(wrap,220)},{passive:true});
   rail.addEventListener('scroll',()=>{dots();clearTimeout(tm);tm=setTimeout(wrap,200)},{passive:true});if('onscrollend'in window)rail.addEventListener('scrollend',wrap);
   vcSync()}
+
+/* ===== 羊をかぞえる：全画面（声ごとの色の世界）。画面をタップすると調整が出る ===== */
+function vcRemain(){if(!VP)return '';const v=VC_LIST.find(x=>x.k===VP.k);if(VP.loading)return '準備中 '+Math.round((VP.dl||0)*100)+'%';
+  if(VP.wait){const l=VP.hold?VP.left/1000:Math.max(0,VC_DELAY[v.g]-(Date.now()-VP.t0)/1000);return 'まもなく声が始まります '+Math.ceil(l)+'秒'}
+  const a=VP.el,d=a.duration||0;return d?'のこり '+vcFmt(d-a.currentTime):''}
+function vcMixSync(){if(!VP)return;const s=$('#mixSub');if(s&&s.dataset.vc)s.textContent=vcRemain()+(bgmId?'・♪ '+(MUSIC_JA[bgmId]||byId[bgmId].n):'')+(vcPaused()?'・一時停止中':'')}
+function vcFull(k){const v=VC_LIST.find(x=>x.k===k);if(!v)return;let w=$('#vcf');if(!w){w=document.createElement('div');w.id='vcf';document.body.appendChild(w)}
+  const stars=Array.from({length:54},()=>{const r=Math.random(),q=Math.random();return `<i style="left:${(r*100).toFixed(1)}%;top:${(q*62).toFixed(1)}%;--d:${(2+r*4).toFixed(1)}s;--o:${(.25+q*.6).toFixed(2)};width:${q>.85?3:2}px;height:${q>.85?3:2}px"></i>`}).join('');
+  w.style.setProperty('--vc',v.c);w.style.setProperty('--vc2',v.c2);w.dataset.k=k;w.classList.remove('set');
+  w.innerHTML=`<div class="vcfsky">${stars}</div><div class="vcfglow"></div><div class="vcfhill"></div><img class="vcfflock" src="img/vc/flock.png" alt="">
+   <button class="vcfx" id="vcfX" aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+   <div class="vcfin"><small class="vcfk">羊をかぞえる</small><h2>${v.t}</h2><p>${v.d}</p>
+    <div class="vcfsheep"><img src="img/vc/${v.img||'one2'}.png" alt=""></div>
+    <button class="vcfp" id="vcfP" aria-label="再生・一時停止"></button>
+    <div class="vcft" id="vcfT"></div><div class="vcfbar"><i id="vcfB"></i></div>
+    <small class="vcfhint">画面をタップすると、声とBGMの大きさを変えられます</small></div>
+   <div class="vcfset" id="vcfSet"><div class="vcfgrab"></div>${vcSetHTML().replace(' id="vcSet"','').replace('class="vcset','class="vcset open')}</div>`;
+  requestAnimationFrame(()=>w.classList.add('on'));document.body.classList.add('vcf-mode');
+  $('#vcfX').onclick=e=>{e.stopPropagation();vcFullClose()};
+  $('#vcfP').onclick=e=>{e.stopPropagation();if(VP&&VP.k===k)vcToggle();else vcPlay(k)};
+  w.onclick=e=>{if(e.target.closest('#vcfSet,#vcfP,#vcfX'))return;w.classList.toggle('set')};
+  const S=$('#vcfSet');S.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const id=b.dataset.vb;vcSave({bgm:id});S.querySelectorAll('[data-vb]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const bv=S.querySelector('#vcBV');bv.disabled=!id;bv.closest('.vcsl').classList.toggle('off',!id);
+    if(VP){if(VP.bgm&&VP.bgm!==id){if(bgmId===VP.bgm)toggleBgm(VP.bgm);VP.bgm=null}if(id)vcBgmStart()}refresh()});
+  S.querySelector('#vcVV').oninput=e=>{const x=e.target.value/100;vcSave({vv:x});if(VP&&VP.g)try{VP.g.gain.setTargetAtTime(vcGain(x),ctx.currentTime,.05)}catch(_){}};
+  S.querySelector('#vcBV').oninput=e=>{const x=e.target.value/100;vcSave({bv:x});if(VP&&VP.bgm&&active.has(VP.bgm))setUi(VP.bgm,x)};
+  vcFullSync()}
+function vcFullClose(){const w=$('#vcf');if(!w)return;w.classList.remove('on','set');document.body.classList.remove('vcf-mode');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},450);
+  const z=$('#zenIn');if(z&&z.querySelector('#vcSet')){const c=vcSet();const vv=z.querySelector('#vcVV'),bv=z.querySelector('#vcBV');if(vv)vv.value=Math.round(c.vv*100);if(bv){bv.value=Math.round(c.bv*100);bv.disabled=!c.bgm;bv.closest('.vcsl').classList.toggle('off',!c.bgm)}z.querySelectorAll('[data-vb]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.vb===(c.bgm||''))))}
+  refresh()}
+function vcFullSync(){const w=$('#vcf');if(!w)return;const k=w.dataset.k,on=VP&&VP.k===k,pl=on&&!VP.loading&&!vcPaused();
+  const p=$('#vcfP');if(p){const h=pl?VC_PAUSE:VC_PLAY;if(p.innerHTML!==h)p.innerHTML=h}w.classList.toggle('pl',!!pl);
+  const t=$('#vcfT');if(t)t.textContent=on?vcRemain()+(vcPaused()?'・一時停止中':''):'タップして流す';
+  const b=$('#vcfB');if(b){const a=on&&VP.el;b.style.width=(a&&a.duration&&!VP.wait?a.currentTime/a.duration*100:0)+'%'}}
 
 /* ===== ホーム：いまの気分に合わせる（公式ミックスの提案）・新しく入った音 ===== */
 const COND=[
@@ -5532,17 +5570,19 @@ const myPlayIco=i=>rp&&rp.recipe===myRecipes[i]&&!paused?MP_PAUSE:MP_PLAY;
 function syncMyPlay(){document.querySelectorAll('[data-mplay]').forEach(b=>{const i=+b.dataset.mplay,on=rp&&rp.recipe===myRecipes[i]&&!paused;b.classList.toggle('on',!!on);const h=on?MP_PAUSE:MP_PLAY;if(b.innerHTML!==h)b.innerHTML=h})}
 function refresh(){try{syncMyPlay()}catch(_){}
   if(curTab==='scene'&&sceneIdx>=0)syncScene(sceneIdx);
-  const all=[...active.keys()],ids=all.filter(i=>rp?!byId[i].bgm:true),show=all.length>0||!!rp;
+  const all=[...active.keys()],ids=all.filter(i=>rp?!byId[i].bgm:true),vcOn=typeof VP!=='undefined'&&!!VP,show=all.length>0||!!rp||vcOn;
   $('#mix').classList.toggle('show',show);if(!show&&mixSwiped)closeSwipe();
   $('#stack').innerHTML=(all.length?barStack(all):'')||(rp?`${icoMini({icon:'music',bgm:1})}`:'');
   let title='現在のミックス',sub=`${ids.length}つの音`;
   if(rp){const r=rp.recipe,n=r.steps.length;title=r.name+(rp.fast?'（早送り）':'');
     sub=rp.idx<0?'バックサウンドから、ゆっくり始まります':rp.idx>=n?'朝まで小さく流れています':`${rp.idx+1}/${n}：${byId[r.steps[rp.idx]?.sid]?.n||''}`;}
   if(bgmId&&rp)sub+='・♪ '+byId[bgmId].n;
-  if(paused)sub+='・一時停止中';
+  const ms=$('#mixSub');ms.dataset.vc='';
+  if(vcOn){const v=VC_LIST.find(x=>x.k===VP.k);title='羊をかぞえる（'+v.t+'）';sub=vcRemain()+(bgmId?'・♪ '+(MUSIC_JA[bgmId]||byId[bgmId].n):'');ms.dataset.vc='1';$('#stack').innerHTML=`<span class="mini ico vcstk" style="--ic2:${v.c}"><span class="dot"><img src="img/vc/${v.img||'one2'}.png" alt=""></span></span>`}
+  if(paused||(vcOn&&vcPaused()))sub+='・一時停止中';
   if(timerEnd){const l=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));sub+=`・残り ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`}
-  $('#mixTitle').textContent=title;$('#mixSub').textContent=sub;try{const mb=$('#mixBars'),L=rp?[]:ids.filter(i=>!byId[i].bgm);mb.innerHTML=L.map(i=>{const a=active.get(i);return `<i style="flex:${Math.max(.08,uiOf(i,a)).toFixed(2)};background:${iconCol(byId[i])}"></i>`}).join('');mb.hidden=!L.length}catch(_){}tickProg();
-  $('#playIcon').innerHTML=paused?ICON_PLAY:ICON_PAUSE;$('#playBtn').setAttribute('aria-label',paused?'再生':'一時停止');
+  $('#mixTitle').textContent=title;$('#mixSub').textContent=sub;try{const mb=$('#mixBars'),L=rp||vcOn?[]:ids.filter(i=>!byId[i].bgm);mb.innerHTML=L.map(i=>{const a=active.get(i);return `<i style="flex:${Math.max(.08,uiOf(i,a)).toFixed(2)};background:${iconCol(byId[i])}"></i>`}).join('');mb.hidden=!L.length}catch(_){}tickProg();
+  {const pz=paused||(vcOn&&vcPaused());$('#playIcon').innerHTML=pz?ICON_PLAY:ICON_PAUSE;$('#playBtn').setAttribute('aria-label',pz?'再生':'一時停止')}
   const key=ids.join(',')+'|'+bgmId+'|'+bw+'|'+timerMin+'|'+(rp?rp.idx:'');if(sheetKind==='mix'&&key!==mixKey){mixKey=key;drawMix(true)}
 }
 /* recipe progress: one segment per step, current one fills with time */
@@ -5551,7 +5591,7 @@ function progHTML(){if(!rp||!rp.plan.length)return'';const T=rp.total||1,now=rpP
 function tickProg(){const el=$('#rprog');if(!el)return;const on=!!rp&&rp.idx<(rp.recipe.steps.length)&&!(curTab==='scene'&&pagerOpen);el.hidden=!on;if(on)el.innerHTML=progHTML();const sp=$('#sheetProg');if(sp)sp.innerHTML=rp?progHTML():''}
 setInterval(tickProg,1000);
 function resume(){const wasP=paused;paused=false;ctx&&ctx.resume();if(rp&&rp.pp!=null&&rp.ev){const pos=rp.pp,sk=rp._seekPending;rp._seekPending=false;schedSteps(pos,sk)}bgEl&&bgEl.play().catch(()=>{});silentEl&&silentEl.play().catch(()=>{});refresh()}
-$('#playBtn').onclick=()=>{if(!ctx)return;if(paused)resume();else{if(rp&&rp.ev){rp.pp=rpPos();rp.st.forEach(clearTimeout);rp.st=[]}paused=true;ctx.suspend();bgEl&&bgEl.pause();refresh()}};
+$('#playBtn').onclick=()=>{if(typeof VP!=='undefined'&&VP){vcToggle();return}if(!ctx)return;if(paused)resume();else{if(rp&&rp.ev){rp.pp=rpPos();rp.st.forEach(clearTimeout);rp.st=[]}paused=true;ctx.suspend();bgEl&&bgEl.pause();refresh()}};
 function stopAll(keepTimer){stopRecipe();manual.clear();bgmId=null;for(const k of [...active.keys()])stopSound(k,.8);if(!keepTimer)setTimer(0);if(sleepGain){const now=ctx.currentTime;sleepGain.gain.cancelScheduledValues(now);sleepGain.gain.setValueAtTime(1,now+.9)}syncTiles();refresh()}
 function setTimer(min){
   clearTimeout(timerId);clearInterval(tickId);timerEnd=0;
@@ -5758,7 +5798,7 @@ function setBrainwave(x){
   if(x!=='なし'){const s=byName[map[x]];if(isLocked(s)){paywall('この脳波はプレミアムで使えます。');return}startSound(s.id,{vol:.6})}
   bw=x;syncTiles();refresh();
 }
-$('#openMix').onclick=()=>{if(Date.now()-(window._noClick||0)<600)return;if(mixSwiped){closeSwipe();return}drawMix()};
+$('#openMix').onclick=()=>{if(Date.now()-(window._noClick||0)<600)return;if(mixSwiped){closeSwipe();return}if(typeof VP!=='undefined'&&VP){vcFull(VP.k);return}drawMix()};
 /* 再生バー：左にスワイプすると「終了」ボタン */
 let mixSwiped=false;
 function closeSwipe(){mixSwiped=false;$('#mix').style.transform='';$('#mixDel').classList.remove('show');$('#mixEdit').classList.remove('show')}
@@ -5777,7 +5817,7 @@ document.addEventListener('click',e=>{if(Date.now()-(window._mixClosed||0)<400&&
   ['pointerup','pointercancel','pointerleave'].forEach(k=>m.addEventListener(k,lpCancel));
   m.addEventListener('click',e=>{if(Date.now()-(window._mixLp||0)<600){e.stopPropagation();e.preventDefault()}},true);
   m.addEventListener('contextmenu',e=>e.preventDefault());
-  $('#mixDel').onclick=()=>{closeSwipe();stopAll();closeSheet();toast('終了しました')};
+  $('#mixDel').onclick=()=>{closeSwipe();vcStop(.4);stopAll();closeSheet();toast('終了しました')};
   /* 編集：マイレシピならそのレシピの編集、公式ならコピーして編集、サウンドだけなら今の音の画面 */
   $('#mixEdit').onclick=()=>{closeSwipe();if(rp&&rp.recipe){const k=myRecipes.indexOf(rp.recipe);if(k>=0){editRecipe(rp.recipe,k);return}
     if(myLimitHit())return;
@@ -9385,6 +9425,48 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 #progBox .pgbbody p{font-size:13px;line-height:1.6;color:rgba(255,255,255,.82);margin:12px 0 16px}
 #progBox .pgbgo{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:99px;background:#fff;color:#111318;font:700 16px var(--font-body);letter-spacing:.04em}
 #progBox .pgbgo svg{width:20px;height:20px}
+/* ===== 羊をかぞえる：見出しの群れ・カードの羊 ===== */
+.vcflock{width:min(78vw,330px);margin:4px auto 10px}.vcflock img{width:100%;height:auto;display:block;opacity:.9}
+.vcc .vccsp{flex:1}
+.vcc .vccone{position:absolute;right:16px;bottom:18px;width:88px;height:80px;object-fit:contain;object-position:right bottom;opacity:.95;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));pointer-events:none}
+.vcc.pl .vccone{animation:vcfFl 6s ease-in-out infinite}
+/* ===== 羊をかぞえる：全画面 ===== */
+#vcf{position:fixed;inset:0;z-index:140;color:#fff;overflow:hidden;opacity:0;transform:scale(1.02);transition:opacity .45s ease,transform .45s ease;
+ background:radial-gradient(130% 70% at 50% 18%,color-mix(in srgb,var(--vc) 55%,#1a1430) 0%,color-mix(in srgb,var(--vc2) 85%,#07060f) 52%,#07060f 100%)}
+#vcf.on{opacity:1;transform:none}
+#vcf .vcfsky{position:absolute;inset:0;pointer-events:none}
+#vcf .vcfsky i{position:absolute;border-radius:50%;background:#fff;opacity:var(--o);animation:vcfTw var(--d) ease-in-out infinite alternate}
+@keyframes vcfTw{from{opacity:calc(var(--o)*.25)}to{opacity:var(--o)}}
+#vcf .vcfglow{position:absolute;left:50%;top:40%;width:120vw;height:120vw;max-width:620px;max-height:620px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--vc) 38%,transparent),transparent);filter:blur(10px);pointer-events:none;animation:vcfBr 7s ease-in-out infinite}
+#vcf.pl .vcfglow{animation-duration:5s}
+@keyframes vcfBr{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.04)}}
+#vcf .vcfhill{position:absolute;left:-10%;right:-10%;bottom:-6vh;height:34vh;border-radius:50% 50% 0 0/38% 38% 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--vc2) 70%,#000),#05040a);box-shadow:0 -1px 0 color-mix(in srgb,var(--vc) 40%,transparent);pointer-events:none}
+#vcf .vcfflock{position:absolute;left:50%;bottom:calc(3vh + env(safe-area-inset-bottom));width:min(86vw,380px);transform:translateX(-50%);opacity:.4;pointer-events:none;transition:opacity .4s}
+#vcf.set .vcfflock{opacity:0}
+#vcf .vcfx{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center}
+#vcf .vcfx svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+#vcf .vcfin{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(60px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));box-sizing:border-box;transition:transform .45s ease,opacity .45s}
+#vcf.set .vcfin{transform:translateY(-16vh) scale(.9)}
+#vcf .vcfk{letter-spacing:.2em;font-size:11px;opacity:.7}
+#vcf h2{margin:6px 0 4px;font-size:26px;font-weight:700;letter-spacing:.04em}
+#vcf .vcfin>p{margin:0;font-size:13px;opacity:.75}
+#vcf .vcfsheep{margin:4vh 0 3vh;width:min(46vw,200px);aspect-ratio:1;display:grid;place-items:center}
+#vcf .vcfsheep img{width:100%;height:auto;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--vc) 70%,transparent));animation:vcfFl 6s ease-in-out infinite}
+@keyframes vcfFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#vcf .vcfp{width:76px;height:76px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 8px 30px color-mix(in srgb,var(--vc) 55%,transparent)}
+#vcf .vcfp svg{width:30px;height:30px;fill:color-mix(in srgb,var(--vc2) 80%,#000)}
+#vcf .vcft{margin-top:16px;font-size:13px;opacity:.85;min-height:1.4em;font-variant-numeric:tabular-nums}
+#vcf .vcfbar{margin-top:10px;width:min(64vw,260px);height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#vcf .vcfbar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .5s linear}
+#vcf .vcfhint{margin-top:22px;font-size:11px;opacity:.5;transition:opacity .3s}
+#vcf.set .vcfhint{opacity:0}
+#vcf .vcfset{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(12,10,24,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.12);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+#vcf.set .vcfset{transform:none}
+#vcf .vcfgrab{width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 10px}
+#vcf .vcfset input[type=range]{accent-color:var(--vc)}
+body.vcf-mode .mix,body.vcf-mode .tabs{visibility:hidden}
+.mini.ico.vcstk .dot{background:color-mix(in srgb,var(--ic2) 45%,#1b1630)}
+.mini.ico.vcstk .dot img{width:78%;height:auto;display:block}
 </style>
 </body>
 </html>
