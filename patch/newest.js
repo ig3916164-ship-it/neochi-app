@@ -1,0 +1,5 @@
+function renderNewest(){const box=$('#newBox');if(!box)return;const R=(typeof RECENT_ADD!=='undefined'?RECENT_ADD:[]).map(id=>byId[id]).filter(x=>x&&!x.missing&&!x.hid&&!x.bgm&&x.file);
+  const L=(R.length?R:ALLS.filter(x=>x.nw&&!x.missing&&!x.hid&&!x.bgm&&x.file).slice(-18).reverse()).slice(0,18);if(!L.length){box.innerHTML='';return}
+  const EQ='<span class="nweq"><i></i><i></i><i></i></span>';
+  box.innerHTML=`<h3 class="row-h">最近追加された音</h3><div class="nwrail">${L.map(x=>{const on=active.has(x.id),lk=isLocked(x);return `<button class="nwc${on?' on':''}${lk?' lk':''}" data-nw="${x.id}" style="--ic2:${iconCol(x)}"><span class="nwnew">NEW</span><span class="nwico">${svg(x.icon)}</span><b>${dispName(x)}</b><small>${x.sec}</small>${EQ}${lk?'<span class="nwlk">プレミアム</span>':''}</button>`}).join('')}</div>`;
+  box.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{const id=b.dataset.nw;const r=box.querySelector('.nwrail'),x=r?r.scrollLeft:0;toggleSound(id);renderNewest();const r2=box.querySelector('.nwrail');if(r2)r2.scrollLeft=x})}
