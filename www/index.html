@@ -4532,8 +4532,8 @@ function pgOpen(k){let w=$('#pgx');if(!w){w=document.createElement('div');w.id='
 function pgClose(){const w=$('#pgx');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},330)}
 function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats');if(!hc)return;
   if(!pb){hc.insertAdjacentHTML('afterend','<div id="progBox"></div><div id="recBox"></div>');pb=$('#progBox');rb=$('#recBox')}
-  const HP=[['sheep','羊を数える','やさしい声が、<br>羊を1匹ずつかぞえます。','img/pg/sheep.jpg',`<img class="pgl pgimg" src="img/pg/sheep_line.svg" alt="">`,'声をえらぶ'],['samp','5秒ずつ聴く','ささやきのあと、<br>テーマの音が次々に。','img/pg/samp.jpg',`<svg class="pgl pgdial" viewBox="0 0 100 100" fill="none" stroke="#f3ecd8" stroke-linecap="round"><circle cx="50" cy="50" r="34" stroke-width=".6" opacity=".45"/><circle cx="50" cy="50" r="24" stroke-width=".4" opacity=".22"/><path d="M50 16a34 34 0 0 1 32.3 23.5" stroke-width="1.3"/><g fill="#f3ecd8" stroke="none"><circle cx="50" cy="16" r="2.3"/><circle cx="82.3" cy="39.5" r="1.6"/><circle cx="70" cy="77.5" r="1.1" opacity=".45"/><circle cx="30" cy="77.5" r="1.1" opacity=".45"/><circle cx="17.7" cy="39.5" r="1.1" opacity=".45"/></g><text x="50" y="57" text-anchor="middle" fill="#f3ecd8" stroke="none" font-size="19" font-family="Zen Maru Gothic" font-weight="700">5</text></svg>`,'テーマをえらぶ']];
-  pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(([k,t,d,img,art,go])=>`<div class="pga" data-pk="${k}" role="button" tabindex="0"><div class="pgaart" style="background-image:url(${img})"></div><div class="pgafade"></div>${art}<div class="pgatx"><small>SLEEP PROGRAM</small><b>${t}</b><p>${d}</p><span class="pggo">${go}<svg viewBox="0 0 10 10"><path d="M3.5 1.8L6.7 5L3.5 8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>`).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
+  const HP=[['sheep','羊を数える','やさしい声が、<br>羊を1匹ずつかぞえます。','img/pg/sheep.jpg',`<img class="pgl pgimg" src="img/pg/sheep_line.svg" alt="">`,'声をえらぶ','睡眠プログラム - やさしい声, BGM'],['samp','5秒ずつ聴く','ささやきのあと、<br>テーマの音が次々に。','img/pg/samp.jpg',`<svg class="pgl pgdial" viewBox="0 0 100 100" fill="none" stroke="#f3ecd8" stroke-linecap="round"><circle cx="50" cy="50" r="34" stroke-width=".6" opacity=".45"/><circle cx="50" cy="50" r="24" stroke-width=".4" opacity=".22"/><path d="M50 16a34 34 0 0 1 32.3 23.5" stroke-width="1.3"/><g fill="#f3ecd8" stroke="none"><circle cx="50" cy="16" r="2.3"/><circle cx="82.3" cy="39.5" r="1.6"/><circle cx="70" cy="77.5" r="1.1" opacity=".45"/><circle cx="30" cy="77.5" r="1.1" opacity=".45"/><circle cx="17.7" cy="39.5" r="1.1" opacity=".45"/></g><text x="50" y="57" text-anchor="middle" fill="#f3ecd8" stroke="none" font-size="19" font-family="Zen Maru Gothic" font-weight="700">5</text></svg>`,'テーマをえらぶ','睡眠プログラム - ささやき, テーマの音']];
+  pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(([k,t,d,img,art,go,meta])=>`<div class="pga pgc" data-pk="${k}" role="button" tabindex="0"><div class="pgbimg" style="background-image:url(${img})">${art}</div><div class="pgbbody"><b>${t}</b><small>${meta}</small><p>${d.replace('<br>','')}</p><span class="pgbgo"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${go}</span></div></div>`).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
   const rl=$('#pgRail'),dt=pb.querySelectorAll('.pgdots i');rl.onscroll=()=>{const k=Math.round(rl.scrollLeft/rl.clientWidth);dt.forEach((d,i)=>d.classList.toggle('on',i===k))};
   pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{b.dataset.pk==='samp'?sampSheet():voiceSheet()});
   const last=slLog[0];const sub=slOn?`${slHM(slOn.start)} から記録中`:last?`${slDate(last.start)}・${slDur(last.end-last.start)}${last.timeOnly?'':`・いびき ${slSnore(last)}分`}`:'眠った時間と、いびき・寝言を記録';
@@ -9372,18 +9372,17 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .pgatx p{font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.72);margin:0 0 12px}
 .pgatx .pggo{display:inline-block;background:#fff;color:#141824;border-radius:99px;padding:9px 20px;font:700 13.5px var(--font-body)}
 
-#progBox .pga{height:300px;border-radius:26px;background:#06080e;border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 40px -18px rgba(0,0,0,.7)}
-#progBox .pgaart{height:74%;background-size:cover;background-position:center 40%;filter:saturate(.85) brightness(.97) contrast(1.05)}
-#progBox .pgafade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,8,14,.25) 0%,rgba(6,8,14,0) 18%,rgba(6,8,14,.1) 34%,rgba(6,8,14,.62) 52%,rgba(6,8,14,.93) 68%,#06080e 82%),radial-gradient(120% 70% at 85% 100%,rgba(70,90,140,.10),transparent 60%)}
-#progBox .pgatx{left:22px;right:140px;bottom:22px}#progBox .pgatx p{max-width:190px}
-#progBox .pgatx small{display:flex;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.28em;color:#d6c48c;opacity:1}
-#progBox .pgatx small:before{content:"";width:16px;height:1px;background:currentColor;opacity:.7}
-#progBox .pgatx b{font:700 26px/1.25 var(--font-display);letter-spacing:.05em;color:#fbf7ec;margin:7px 0 7px}
-#progBox .pgatx p{font-size:12.5px;line-height:1.75;color:rgba(236,232,220,.62);margin:0 0 15px;letter-spacing:.02em}
-#progBox .pgatx .pggo{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 18px;box-sizing:border-box;background:#f4efe2;color:#151824;border-radius:99px;font:700 13px var(--font-body);letter-spacing:.04em;box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
-#progBox .pggo svg{width:10px;height:10px;opacity:.6}
-#progBox .pga .pgimg{right:20px;bottom:34px;width:106px;height:82px;object-fit:contain;opacity:.94;filter:drop-shadow(0 0 10px rgba(243,236,216,.14))}
-#progBox .pga .pgdial{right:20px;bottom:26px;width:100px;height:100px;opacity:.95;filter:drop-shadow(0 0 10px rgba(243,236,216,.12))}
+#progBox .pga.pgc{height:auto;padding:0;align-items:stretch;border-radius:24px;background:#0d0e12;border:1.5px solid rgba(255,255,255,.08);box-shadow:none;display:flex;flex-direction:column}
+#progBox .pgbimg{position:relative;height:150px;background:center 45%/cover;filter:none}
+#progBox .pgbimg .pgl{position:absolute;left:50%;top:52%;right:auto;bottom:auto;transform:translate(-50%,-50%);opacity:.96;filter:drop-shadow(0 0 14px rgba(255,248,225,.28)) drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+#progBox .pgbimg .pgimg{width:132px;height:100px;object-fit:contain}
+#progBox .pgbimg .pgdial{width:112px;height:112px}
+#progBox .pgbbody{padding:18px 20px 20px}
+#progBox .pgbbody b{display:block;font:700 23px/1.3 var(--font-body);color:#fff;letter-spacing:.02em}
+#progBox .pgbbody small{display:block;font-size:12.5px;color:rgba(255,255,255,.55);margin-top:6px;letter-spacing:.02em}
+#progBox .pgbbody p{font-size:13px;line-height:1.6;color:rgba(255,255,255,.82);margin:12px 0 16px}
+#progBox .pgbgo{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:99px;background:#fff;color:#111318;font:700 16px var(--font-body);letter-spacing:.04em}
+#progBox .pgbgo svg{width:20px;height:20px}
 </style>
 </body>
 </html>
