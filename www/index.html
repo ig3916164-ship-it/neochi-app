@@ -4508,6 +4508,7 @@ const PGM=[
  {k:'medi',t:'瞑想',s:'何もしなくていい時間',d:'呼吸に合わせて、からだの力をぬいていく時間。声にしたがって、ただ横になっているだけで大丈夫です。',m:'約10〜15分。はじめての方は、短いものからどうぞ。',c:['#2a2036','#6e4c6a','#b98c9c']},
  {k:'samp',t:'5秒ずつ聴く',s:'テーマの音が、次々に',d:'ささやきのあと、えらんだテーマの音が5秒ずつ次々に流れます。気に入った音があれば、そこで止めてそのまま眠れます。',m:'耳かき・タッピング・雨・森など12のテーマ。1つの音の長さは3〜15秒で変えられます。',c:['#1e2742','#4a5f8c','#8aa6c9']}];
 const PG_STARS='<span class="pgst"></span>';
+const PG_GO='聴いてみる';
 const pgBg=p=>`background:linear-gradient(165deg,${p.c[0]} 0%,${p.c[1]} 62%,${p.c[2]} 120%)`;
 function pgMotif(k){const H='<radialGradient id="pgH"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>';
   const M={sheep:`<circle cx="50" cy="24" r="17" fill="url(#pgH)"/><path d="M30 42 Q50 10 70 42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".6" stroke-dasharray="1.4 1.8"/><g transform="translate(50 21)"><g fill="#fbf3ea"><circle cx="-3.6" cy="0" r="3.2"/><circle cx="0" cy="-1.4" r="3.6"/><circle cx="3.6" cy="0" r="3.2"/><circle cx="0" cy="1.6" r="3.3"/></g><ellipse cx="6.8" cy="-.6" rx="2" ry="1.7" fill="#3a3040"/><path d="M-3.4 3.6l-2.6 1.6M-1.6 4.2l-2.4 2M2.4 4l2.6 1.6M4 3.4l2.8 1" stroke="#3a3040" stroke-width="1" stroke-linecap="round"/></g><g stroke="#fbf3ea" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"><path d="M43 48v-9M57 48v-9M50 48v-10M41 41.5h18M41 45h18"/></g><path d="M30 48.5h40" stroke="#fff" stroke-opacity=".25" stroke-width=".6" stroke-linecap="round"/>`,
@@ -4531,8 +4532,8 @@ function pgOpen(k){let w=$('#pgx');if(!w){w=document.createElement('div');w.id='
 function pgClose(){const w=$('#pgx');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},330)}
 function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats');if(!hc)return;
   if(!pb){hc.insertAdjacentHTML('afterend','<div id="progBox"></div><div id="recBox"></div>');pb=$('#progBox');rb=$('#recBox')}
-  const HP=['sheep','samp'];
-  pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(k=>{const p=PGM.find(x=>x.k===k);return `<div class="pgh" data-pk="${k}" role="button" tabindex="0" style="${pgBg(p)}">${PG_STARS}<span class="pghart">${pgMotif(k)}</span><span class="pght"><b>${p.t}</b><small>${p.s}</small><span class="pggo">始める</span></span></div>`}).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
+  const HP=[['sheep','羊を数える','やさしい声が、羊を1匹ずつかぞえます。','img/pg/sheep.jpg',`<svg class="pgl" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="52" r="40" stroke-width=".5" opacity=".3"/><circle cx="50" cy="52" r="47" stroke-width=".45" opacity=".2" stroke-dasharray=".8 2"/><g fill="#fff" stroke="none" opacity=".75"><circle cx="12" cy="40" r="1"/><circle cx="88" cy="30" r=".8"/><circle cx="50" cy="5" r=".9"/><circle cx="84" cy="82" r=".7"/></g><g stroke-width="1.9" opacity=".92"><path d="M41 30q1.2-3.6 4.4-2.4q1.6-3.4 4.6-1.6q3-1.8 4.6 1.6q3.2-1.2 4.4 2.4"/><path d="M41.5 31.5C36 28.5 30.5 31.5 30.5 37C30.5 41.5 35.5 43 37.6 40C39.2 37.6 36.8 35.4 35 37"/><path d="M58.5 31.5C64 28.5 69.5 31.5 69.5 37C69.5 41.5 64.5 43 62.4 40C60.8 37.6 63.2 35.4 65 37"/><path d="M41.5 31.5C41.5 44 44.6 53.6 50 53.6C55.4 53.6 58.5 44 58.5 31.5"/><path d="M48.3 49.6L50 51.4L51.7 49.6"/><path d="M40.5 53.5q-4 1.2-3 4.6q-3.6 1.8-1.6 5.4q-1.8 3 1.6 4.8"/><path d="M59.5 53.5q4 1.2 3 4.6q3.6 1.8 1.6 5.4q1.8 3-1.6 4.8"/><path d="M42 68.5v11M58 68.5v11"/></g></svg>`],['samp','5秒ずつ聴く','ささやきのあと、テーマの音が次々に。','img/pg/samp.jpg',`<svg class="pgl" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="50" cy="52" r="47" stroke-width=".45" opacity=".2" stroke-dasharray=".8 2"/><g fill="#fff" stroke="none" opacity=".75"><circle cx="12" cy="40" r="1"/><circle cx="88" cy="30" r=".8"/><circle cx="84" cy="82" r=".7"/></g><circle cx="50" cy="52" r="30" stroke-width=".7" opacity=".55"/><circle cx="50" cy="52" r="19" stroke-width=".5" opacity=".3"/><path d="M50 22a30 30 0 0 1 28.5 20.7" stroke-width="1.9"/><g fill="#fff" stroke="none"><circle cx="50" cy="22" r="2.6"/><circle cx="78.5" cy="42.7" r="1.8"/><circle cx="67.6" cy="76.3" r="1.4" opacity=".55"/><circle cx="32.4" cy="76.3" r="1.4" opacity=".55"/><circle cx="21.5" cy="42.7" r="1.4" opacity=".55"/></g><text x="50" y="58" text-anchor="middle" fill="#fff" stroke="none" font-size="16" font-family="Noto Sans JP" font-weight="500" opacity=".92">5</text></svg>`]];
+  pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(([k,t,d,img,art])=>`<div class="pga" data-pk="${k}" role="button" tabindex="0"><div class="pgaart" style="background-image:url(${img})"></div>${art}<div class="pgatx"><small>SLEEP PROGRAM</small><b>${t}</b><p>${d}</p><span class="pggo">${PG_GO}</span></div></div>`).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
   const rl=$('#pgRail'),dt=pb.querySelectorAll('.pgdots i');rl.onscroll=()=>{const k=Math.round(rl.scrollLeft/rl.clientWidth);dt.forEach((d,i)=>d.classList.toggle('on',i===k))};
   pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{b.dataset.pk==='samp'?sampSheet():voiceSheet()});
   const last=slLog[0];const sub=slOn?`${slHM(slOn.start)} から記録中`:last?`${slDate(last.start)}・${slDur(last.end-last.start)}${last.timeOnly?'':`・いびき ${slSnore(last)}分`}`:'眠った時間と、いびき・寝言を記録';
@@ -9359,6 +9360,17 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .pgxtx p{font-size:13px;line-height:1.75;color:rgba(255,255,255,.75);margin:0 0 8px}.pgxtx .pgxmore{color:#f1dc9e;font-size:12.5px}
 .pgxbt{display:flex;gap:10px;margin-top:10px}.pgxgo{flex:1;border:0;border-radius:99px;background:#fff;color:#1c2230;padding:13px;font:700 15px var(--font-body)}.pgxdt{border:1px solid rgba(255,255,255,.25);border-radius:99px;background:none;color:#fff;padding:13px 20px;font:700 14px var(--font-body)}
 .pgxdots{display:flex;justify-content:center;gap:9px;padding:20px 0 calc(28px + env(safe-area-inset-bottom))}.pgxdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .2s}.pgxdots i.on{background:#fff}
+
+/* 睡眠プログラム：絵画＋黒（右下に線のシンボル） */
+.pga{position:relative;flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;height:286px;border-radius:24px;overflow:hidden;background:#050609;border:1px solid rgba(255,255,255,.08);cursor:pointer;color:#fff}
+.pgaart{position:absolute;left:0;right:0;top:0;height:64%;background:center/cover}
+.pgaart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,9,0) 30%,#050609 100%)}
+.pga .pgl{position:absolute;right:10px;bottom:10px;width:112px;height:112px;opacity:.9}
+.pgatx{position:absolute;left:20px;right:130px;bottom:18px}
+.pgatx small{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.6)}
+.pgatx b{display:block;font:700 23px/1.3 var(--font-display);letter-spacing:.04em;margin:3px 0 6px}
+.pgatx p{font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.72);margin:0 0 12px}
+.pgatx .pggo{display:inline-block;background:#fff;color:#141824;border-radius:99px;padding:9px 20px;font:700 13.5px var(--font-body)}
 </style>
 </body>
 </html>
