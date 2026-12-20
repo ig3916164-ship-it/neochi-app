@@ -4141,8 +4141,8 @@ Object.assign(KEI_IC,{"s_kb": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" 
 const JAPAN_IDS=["s39", "p65", "p25", "p53", "p28", "p26", "p97", "p34", "p29", "p23", "p50", "n_kaeru", "p47", "s152", "p103", "s99", "p118", "x_r_roof2", "p14", "p37", "p27", "s36", "p35", "p108", "s7", "s9", "n16_fs365257", "n16_fs361875", "n16_rain_bangasa", "n16_rain_chikurin", "n16_water_yousui"];
 const WINTER_IDS=["s106", "p82", "p119", "p10", "p89", "p102", "s25", "s31", "s128", "p53", "p26", "p103", "s110", "s107", "p33", "n16_snow", "n16_fs484338", "n16_fs620007", "n16_fs719961", "n16_fs262647", "n16_fs842168"],FIRST_IDS=["x_r_heavy2", "s31", "s17", "s115", "n_pick", "n_swab", "r8_shampoo", "v_toron", "s60", "n_kb_thock2"];
 let KSET=KEI,KLBL=['〇〇系','音の手ざわりでさがす','系'];
-function seriSheet(){KSET=SERI;KLBL=['シリーズ','同じ仲間の音を聴きくらべる',''];keiSel=0;keiSheet()}
-function keiHome(){if(KSET!==KEI)keiSel=0;KSET=KEI;KLBL=['〇〇系','音の手ざわりでさがす','系'];keiSheet()}
+
+
 function pickSheet(title,sub,ids){const L=ids.map(id=>byId[id]).filter(x=>x&&!x.missing);openZen(`<h2 class="sh-t">${title}</h2><p class="sub">${sub}</p><div class="keihd" style="margin-top:14px"><b>${title}</b><em>${L.length}の音</em></div><div class="grid" id="keiGrid">${L.map(x=>tileHTML(x)).join('')}</div>`,'kei');bindTiles($('#keiGrid'),toggleSound)}
 let keiSel=0;
 function keiSheet(){const vis=KSET.map((k,i)=>[k,i]).filter(([k])=>keiList(k).length);if(!vis.some(([,i])=>i===keiSel))keiSel=vis[0][1];
@@ -4156,7 +4156,41 @@ function keiSheet(){const vis=KSET.map((k,i)=>[k,i]).filter(([k])=>keiList(k).le
 function keiDraw(){const k=KSET[keiSel],L=keiList(k),el=$('#keiBody');if(!el)return;const z=$('#zen'),top=z?z.scrollTop:0;el.style.minHeight=el.offsetHeight+'px';
   el.innerHTML=`<div class="keihd"><b>${k[1]}<i>${KLBL[2]}</i></b><small>${k[2]}</small><em>${L.length}の音</em></div><div class="grid" id="keiGrid">${L.map(s=>tileHTML(s)).join('')}</div>`;
   bindTiles($('#keiGrid'),toggleSound);if(z)z.scrollTop=top}
-const keiOpen=i=>{KSET=KEI;KLBL=['〇〇系','音の手ざわりでさがす','系'];keiSel=i;keiSheet()};
+const keiOpen=i=>seriSheet('kei',i);
+/* ===== シリーズ（〇〇系とひとつに）：上に大きなカードを横にすべらせ、下にその仲間の音。5秒ずつ聴きくらべもできる ===== */
+const SR_GROUPS=[['seri','仲間で','同じ仲間の音を聴きくらべる'],['kei','手ざわりで','カリカリ・ふわふわ…音の感じでさがす']];
+let srGrp=store.get('srGrp','seri'),srSel={seri:0,kei:0};
+const srSet=g=>g==='kei'?KEI:SERI;
+/* シリーズの中身：決めておいた音＋名前から見つかる仲間（非表示・未収録はのぞく） */
+const SR_RX={s_kb:/キーボード|タイプライター/,s_pick:/耳かき|耳の奥をカリカリ|クリクリ/,s_swab:/綿棒|梵天/,s_shampoo:/シャンプー|トリートメント|髪洗い/,s_tap:/タッピング|叩く|トントン|ノック/,s_clock:/時計/,s_paper:/紙|本を|ページ|ペン|鉛筆|万年筆|チョーク|封筒/,s_spray:/スプレー|霧吹き|ミスト/,s_step:/歩く|散歩|踏む|足音/,s_noise:/ノイズ/,s_drone:/ドローン/,s_wave:/波/,s_breath:/寝息|心音|呼吸|いびき/,
+ karikari:/カリカリ|耳かき|鉛筆|爪で/,pachipachi:/パチパチ|焚き火|暖炉|炎|はぜ|線香花火|薪/,goshigoshi:/ゴシゴシ|泡立て|こする|シャンプー/,fuwafuwa:/ふわ|ブラシ|梵天|なでる/,nyurunyuru:/オイル|ジェル|ローション|スライム/,shakashaka:/シャカ|ブラッシング|歯ブラシ|マラカス/,kasakasa:/カサカサ|葉ずれ|紙を丸める|落ち葉/,sarasara:/さらさら|サラサラ|砂|米を流す/,tonton:/トントン|とんとん|叩く|タッピング/,chikutaku:/時計/,potsupotsu:/雨どい|水滴|しずく|ぽたぽた|ぽつ/,zaza:/土砂降り|本降り|雷雨|嵐/,chapuchapu:/ちゃぷ|湯船|水を触る|桟橋|水たまり/,kopokopo:/コポコポ|ドリップ|ポンプ|注ぐ/,shuwashuwa:/シュワ|炭酸/,zakuzaku:/雪の上|砂利|ザク|踏む/,rinrin:/鈴|風鈴|ベル/,gorogoro:/ゴロゴロ|雷/,goo:/ゴォー|換気扇|ドライヤー|飛行機|新幹線|ハイウェイ/,saa:/ホワイトノイズ|シャワー|滝|ミスト/,susu:/寝息|すーすー|呼吸/,tokutoku:/心音|トクトク|鼓動/};
+const srList=k=>{const ok=s=>s&&!s.missing&&!s.hid&&!s.bgm&&s.file;const a=k[4].map(id=>byId[id]).filter(ok),seen=new Set(a.map(s=>s.id)),rx=SR_RX[k[0]];
+  if(rx)ALLS.forEach(s=>{if(ok(s)&&!seen.has(s.id)&&rx.test(s.n)){seen.add(s.id);a.push(s)}});return a.slice(0,24)};
+const srCol=(g,k)=>g==='kei'?(KEI_C[k[0]]||'#9bb'):(()=>{const x=srList(k)[0];return x?iconCol(x):'#9bb'})();
+const srIco=(g,k)=>g==='kei'?`<svg viewBox="0 0 24 24">${KEI_IC[k[0]]||''}</svg>`:(()=>{const x=srList(k)[0];return x?svg(x.icon):''})();
+function seriSheet(g,i){if(g)srGrp=g;if(i!=null)srSel[srGrp]=i;
+  openZen(`<div class="srh"><small class="srk">SERIES</small><h2 class="sh-t">シリーズ</h2><p class="sub">仲間の音や、音の手ざわりで、聴きくらべる</p></div>
+   <div class="srseg" id="srSeg">${SR_GROUPS.map(([k,n])=>`<button data-srg="${k}" aria-pressed="${k===srGrp}">${n}</button>`).join('')}<i class="srsegi"></i></div>
+   <div class="srrail" id="srRail"></div><div id="srBody"></div>`,'kei');
+  $('#srSeg').querySelectorAll('[data-srg]').forEach(b=>b.onclick=()=>{if(srGrp===b.dataset.srg)return;srGrp=b.dataset.srg;store.set('srGrp',srGrp);srDraw(true)});
+  srDraw(true)}
+function srDraw(full){const g=srGrp,S=srSet(g).map((k,i)=>[k,i]).filter(([k])=>srList(k).length);if(!S.length)return;if(!S.some(([,i])=>i===srSel[g]))srSel[g]=S[0][1];
+  const seg=$('#srSeg');seg.querySelectorAll('[data-srg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.srg===g)));seg.classList.toggle('r',g==='kei');
+  const rail=$('#srRail');
+  if(full){rail.innerHTML=S.map(([k,i])=>{const L=srList(k),c=srCol(g,k);return `<button class="src" data-sr="${i}" aria-pressed="${i===srSel[g]}" style="--sc:${c}"><span class="srcico">${srIco(g,k)}</span><b>${k[1]}${g==='kei'?'<i>系</i>':''}</b><small>${L.length}の音</small><span class="srcmini">${L.slice(0,4).map(x=>icoMini(x,'sm')).join('')}</span></button>`}).join('');
+    rail.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{srSel[g]=+b.dataset.sr;rail.querySelectorAll('[data-sr]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      const r=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({left:br.left-r.left-(r.width-br.width)/2,behavior:'smooth'});srBody()});
+    requestAnimationFrame(()=>{const b=rail.querySelector('[aria-pressed="true"]');if(b)rail.scrollLeft=b.offsetLeft-(rail.clientWidth-b.offsetWidth)/2})}
+  srBody()}
+function srBody(){const g=srGrp,k=srSet(g)[srSel[g]],L=srList(k),el=$('#srBody');if(!el||!k)return;const c=srCol(g,k);
+  el.style.setProperty('--sc',c);el.classList.remove('srin');void el.offsetWidth;el.classList.add('srin');
+  el.innerHTML=`<div class="srhd"><span class="srhdico">${srIco(g,k)}</span><span class="srhdt"><b>${k[1]}${g==='kei'?'系':''}</b><small>${k[2]}</small></span></div>
+   <button class="srplay" id="srPlay" type="button"><svg viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.6 12z"/></svg>${L.length}の音を、5秒ずつ聴きくらべる</button>
+   <div class="grid" id="keiGrid">${L.map(s=>tileHTML(s)).join('')}</div>`;
+  bindTiles($('#keiGrid'),toggleSound);
+  $('#srPlay').onclick=()=>{const ids=L.filter(x=>!isLocked(x)&&x.file).map(x=>x.id);if(!ids.length){toast('この中に流せる音がありません');return}closeZen();sampStartIds(k[1]+(g==='kei'?'系':''),ids)}}
+function keiHome(){seriSheet('kei')}
+
 /* ホーム：カテゴリの6マス */
 (()=>{let lastY=0,mute=0,acc=0;const set=(c,h)=>{if(c.classList.contains('chide')===h)return;c.classList.toggle('chide',h);mute=performance.now()+420;acc=0};
   const on=()=>{const c=document.getElementById('chips');if(!c)return;const v=document.getElementById('v-sound');if(!v||!v.classList.contains('on'))return;
@@ -4591,9 +4625,9 @@ function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats
   rb.innerHTML=`<button class="recrow" id="recCard" type="button"><span class="rrmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span><span class="rrt"><b>睡眠の記録${slOn?'<i class="rron"></i>':''}</b><small>${sub}</small></span><svg class="rrch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
   $('#recCard').onclick=()=>{if(slOn)slSleepScreen();else sleepHome()}}
 function renderCats(){const el=$('#homeCats');if(!el)return;try{renderCond();renderNewest()}catch(e){try{dlog('home NG '+e.message)}catch(_){}}
-  el.innerHTML=['sound','music','kei','water','winter','fav'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}" style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('');try{renderProg()}catch(e){dlog('prog NG '+e.message)}
+  el.innerHTML=['sound','music','seri','scene','winter','fav'].map(k=>CATS.find(c=>c[0]===k)).map(([k,n,c,p])=>`<button data-cat="${k}" style="--cc:${c}"><svg viewBox="0 0 24 24">${p}</svg><b>${n}</b></button>`).join('');try{renderProg()}catch(e){dlog('prog NG '+e.message)}
   el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.cat;
-    if(k==='scene'){go('scene');return}if(k==='voice'){voiceSheet();return}if(k==='sleep'){sleepHome();return}if(k==='samp'){sampSheet();return}if(k==='kei'){keiHome();return}if(k==='water'){pickSheet('雨と水','雨、川、波、しずく。水の音だけを集めました',SOUNDS.filter(x=>x.sec==='雨'||x.sec==='水辺').map(x=>x.id));return}if(k==='seri'){seriSheet();return}if(k==='winter'){pickSheet('冬の音','雪と火と、あたたかい部屋の音',WINTER_IDS);return}if(k==='japan'){pickSheet('日本らしさ','和室、お寺、田んぼ、夏祭り。日本の夜の音',JAPAN_IDS);return}if(k==='first'){pickSheet('はじめての人へ','まずはこの10音から。どれも無料で聴けます',FIRST_IDS);return}if(k==='mix'){go('sound');setMode('mix');return}if(k==='mine'){go('recipe');setRMode('mine');return}
+    if(k==='scene'){go('scene');try{setOfSeg('scene')}catch(_){}return}if(k==='voice'){voiceSheet();return}if(k==='sleep'){sleepHome();return}if(k==='samp'){sampSheet();return}if(k==='kei'){keiHome();return}if(k==='water'){pickSheet('雨と水','雨、川、波、しずく。水の音だけを集めました',SOUNDS.filter(x=>x.sec==='雨'||x.sec==='水辺').map(x=>x.id));return}if(k==='seri'){seriSheet();return}if(k==='winter'){pickSheet('冬の音','雪と火と、あたたかい部屋の音',WINTER_IDS);return}if(k==='japan'){pickSheet('日本らしさ','和室、お寺、田んぼ、夏祭り。日本の夜の音',JAPAN_IDS);return}if(k==='first'){pickSheet('はじめての人へ','まずはこの10音から。どれも無料で聴けます',FIRST_IDS);return}if(k==='mix'){go('sound');setMode('mix');return}if(k==='mine'){go('recipe');setRMode('mine');return}
     go('sound');if(k==='music'||k==='story')setMode(k);else if(k==='fav'){setMode('sound');chip='fav';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='fav')));renderSound()}})}
 function placeResume(){const box=$('#tonight');if(!box)return;const o=$('#hRes');if(o)o.remove();box.classList.remove('hasres');return;
   const r=lastMix.recipe,ids=(r?[r.base,...r.steps.flatMap(s=>[s.sid,...withOf(s)])]:lastMix.ids||[]).filter(i=>i&&byId[i]);if(!r&&!ids.length)return;
@@ -5668,6 +5702,8 @@ function sampSheet(fromMix){if(fromMix&&!SP_TH.some(t=>t.k===spSet.th))spSet.th=
   z.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{spSet.sec=+b.dataset.sec;store.set('spSet',spSet);z.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   $('#spWh').onchange=e=>{spSet.wh=e.target.checked;store.set('spSet',spSet)};
   $('#spGo').onclick=()=>{closeZen();sampStart()}}
+function sampStartIds(name,ids){initAudio();if(SP){clearTimeout(SP.tm);spGapStop();SP=null}if(typeof VP!=='undefined'&&VP)vcStop(.3);stopAll(true);if(paused)resume();
+  const L=ids.slice().sort(()=>Math.random()-.5).slice(0,40);SP={t:{k:'ids',n:name},L,i:0,w:null,cur:null,run:true,tm:0,t0:0};spOpen();spStep()}
 function sampStart(){const t=SP_TH.find(x=>x.k===spSet.th)||SP_TH[0];let L=spPool(t);if(!L.length){toast('この中に流せる音がありません');return}
   L=L.sort(()=>Math.random()-.5).slice(0,40).map(x=>x.id);initAudio();if(SP){clearTimeout(SP.tm);spGapStop();SP=null}if(typeof VP!=='undefined'&&VP)vcStop(.3);stopAll(true);if(paused)resume();
   const w=spSet.wh&&t.w&&byName[t.w]&&!byName[t.w].missing&&!isLocked(byName[t.w])?byName[t.w].id:null;
@@ -5729,7 +5765,7 @@ const omItems=o=>o.m.map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.s
 let omPlay='';
 function omCard(o,big){const it=omItems(o);return `<div class="omc${big?' big':''}${omPlay===o.k?' on':''}" data-om="${o.k}" role="button" tabindex="0" style="background-image:linear-gradient(180deg,rgba(10,12,26,.05) 30%,rgba(10,12,26,.85) 100%),url(${cvUrl(o.k)})">${big?`<small class="omm">${new Date().getMonth()+1}月の公式ミックス</small>`:''}<span class="omp">${omPlay===o.k?CD_STOP:CD_PLAY}</span><span class="omt"><b>${o.n}</b>${big?`<em>${o.d}</em>`:''}<span class="condic">${it.map(x=>icoMini(byId[x.sid],'sm')).join('')}</span></span></div>`}
 /* ===== おすすめのタブ：こちらで用意したミックス・レシピ・動くシーン ===== */
-const OFSEG=[['mix','公式ミックス'],['scene','シーン']];
+const OFSEG=[['mix','公式ミックス'],['scene','けしきシーン']];
 let ofSeg=store.get('ofSeg','mix');if(!OFSEG.some(x=>x[0]===ofSeg))ofSeg='mix';
 function renderMixTab(){const el=$('#mixTab');if(!el)return;if(!active.size)omPlay='';
   if(!el._init){el._init=true;el.innerHTML=`<div class="modes ofmodes" role="tablist">${OFSEG.map(([k,n])=>`<button data-of="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div id="ofMix"></div>`;
@@ -9582,6 +9618,35 @@ nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,
 nav.tabs button.center{color:#f3d98c!important}
 html.light nav.tabs{background:rgba(255,255,255,.78)!important}
 .pkbtn.go{background:var(--mint)!important;border-color:var(--mint)!important;color:#1a1d2b!important;font-weight:700}
+/* ===== シリーズ ===== */
+.srh{text-align:center;margin:6px 0 12px}.srk{font-size:10px;letter-spacing:.26em;color:#e7cf86}.srh .sh-t{margin:4px 0 4px}.srh .sub{opacity:.7;font-size:13px;margin:0}
+.srseg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:0 auto 14px;max-width:300px;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.srseg button{position:relative;z-index:1;border:0;background:none;color:rgba(255,255,255,.65);font:700 13px var(--font-body);padding:9px 0;border-radius:999px;transition:color .3s}
+.srseg button[aria-pressed="true"]{color:#1b1d2b}
+.srsegi{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#fff5cf,#f1d27a);box-shadow:0 4px 14px rgba(241,210,122,.3);transition:transform .38s cubic-bezier(.3,1.2,.4,1)}
+.srseg.r .srsegi{transform:translateX(100%)}
+.srrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -20px;padding:6px 20px 14px;-webkit-overflow-scrolling:touch}
+.srrail::-webkit-scrollbar{display:none}
+.src{position:relative;flex:0 0 128px;height:164px;scroll-snap-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.1);padding:14px 12px 12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;color:#fff;overflow:hidden;
+ background:radial-gradient(130% 80% at 85% 0%,color-mix(in srgb,var(--sc) 55%,transparent),transparent 65%),linear-gradient(165deg,color-mix(in srgb,var(--sc) 26%,#1b2236),#10151f);transition:transform .25s cubic-bezier(.3,1.3,.4,1),box-shadow .3s,opacity .3s;opacity:.82}
+.src:active{transform:scale(.96)}
+.src[aria-pressed="true"]{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc) 85%,#fff),0 12px 28px color-mix(in srgb,var(--sc) 30%,transparent)}
+.srcico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.srcico svg{width:26px;height:26px;fill:none;stroke:color-mix(in srgb,var(--sc) 45%,#fff);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.srcico svg .f{fill:color-mix(in srgb,var(--sc) 45%,transparent)}
+.src b{margin-top:auto;font:700 15px var(--font-display);line-height:1.25}.src b i{font-style:normal;font-size:11px;opacity:.7;margin-left:2px}
+.src small{font-size:10.5px;opacity:.6;margin-top:2px}
+.srcmini{position:absolute;top:14px;right:10px;display:flex;flex-direction:column;gap:3px;opacity:.75}
+.srcmini .mini{transform:scale(.62);transform-origin:right top;margin-bottom:-12px}
+#srBody{margin-top:4px}
+#srBody.srin{animation:srIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes srIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.srhd{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 18%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--sc) 30%,transparent)}
+.srhdico{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 25%,transparent)}
+.srhdico svg{width:22px;height:22px;fill:none;stroke:color-mix(in srgb,var(--sc) 40%,#fff);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.srhdt b{display:block;font:700 17px var(--font-display)}.srhdt small{display:block;font-size:12px;opacity:.7;margin-top:2px;line-height:1.5}
+.srplay{width:100%;margin:10px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:23px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);background:color-mix(in srgb,var(--sc) 14%,transparent);color:#fff;font:700 13.5px var(--font-body)}
+.srplay svg{width:15px;height:15px;fill:color-mix(in srgb,var(--sc) 50%,#fff)}
 </style>
 </body>
 </html>
