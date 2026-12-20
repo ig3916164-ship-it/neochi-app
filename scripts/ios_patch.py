@@ -15,9 +15,11 @@ extension AppDelegate: WKScriptMessageHandler {
             guard let path = d["path"] as? String else { return }
             let url = Bundle.main.bundleURL.appendingPathComponent("public").appendingPathComponent(path)
             do {
-                let ses = AVAudioSession.sharedInstance()
-                try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-                try ses.setActive(true)
+                if !NeochiSleep.shared.active {
+                    let ses = AVAudioSession.sharedInstance()
+                    try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                    try ses.setActive(true)
+                }
                 let p = try AVAudioPlayer(contentsOf: url)
                 p.numberOfLoops = -1
                 p.volume = vol
@@ -34,8 +36,38 @@ extension AppDelegate: WKScriptMessageHandler {
         case "stop":
             neochiPlayers[id]?.stop()
             neochiPlayers[id] = nil
+        case "sleepStart":
+            let ig = (d["ignore"] as? [String]) ?? []
+            let cl = (d["clips"] as? Bool) ?? true
+            AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                DispatchQueue.main.async {
+                    if !ok { self.neochiSleepSend("start", ["ok": false, "err": "mic"]); return }
+                    if let err = NeochiSleep.shared.start(ignore: ig, clips: cl) {
+                        self.neochiAudio()
+                        self.neochiSleepSend("start", ["ok": false, "err": err])
+                    } else {
+                        self.neochiSleepSend("start", ["ok": true])
+                    }
+                }
+            }
+        case "sleepStop":
+            let r = NeochiSleep.shared.stop()
+            neochiAudio()
+            neochiSleepSend("stop", r)
+        case "sleepStatus":
+            neochiSleepSend("status", NeochiSleep.shared.status())
+        case "sleepDel":
+            if let p = d["path"] as? String { NeochiSleep.deleteFile(p) }
+        case "sleepDelAll":
+            NeochiSleep.deleteAll()
         default:
             break
+        }
+    }
+    func neochiSleepSend(_ kind: String, _ obj: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: obj), let js = String(data: data, encoding: .utf8) else { return }
+        DispatchQueue.main.async {
+            (self.window?.rootViewController as? CAPBridgeViewController)?.bridge?.webView?.evaluateJavaScript("window.__sleep&&window.__sleep('\\(kind)',\\(js))", completionHandler: nil)
         }
     }
     func neochiNatReply(_ id: String, ok: Bool, msg: String) {
@@ -56,6 +88,7 @@ p = os.path.join(APP, 'Info.plist')
 with open(p, 'rb') as f:
     pl = plistlib.load(f)
 pl['CFBundleDisplayName'] = 'ねおちレシピ'
+pl['NSMicrophoneUsageDescription'] = '睡眠の記録で、いびきや寝言などを聞き分けて、鳴ったところだけ短く録音するためにマイクを使います。録音はこのiPhoneの中だけに保存され、どこにも送られません。'
 modes = pl.get('UIBackgroundModes', [])
 if 'audio' not in modes:
     modes.append('audio')
@@ -80,9 +113,10 @@ print('Info.plist patched')
 p = os.path.join(APP, 'AppDelegate.swift')
 s = open(p, encoding='utf-8').read()
 if 'neochiAudio' not in s:
-    s = s.replace('import UIKit', 'import UIKit\nimport AVFoundation', 1)
+    s = s.replace('import UIKit', 'import UIKit\nimport AVFoundation\nimport SoundAnalysis', 1)
     helper = (
         '\n    func neochiAudio() {\n'
+        '        if NeochiSleep.shared.active { return }  // 睡眠の記録中は録音できる設定のまま\n'
         '        let ses = AVAudioSession.sharedInstance()\n'
         '        // すでに正しい設定なら触らない（触り直すと再生中の音が一瞬途切れるため）\n'
         '        if ses.category == .playback && ses.categoryOptions.contains(.mixWithOthers) { return }\n'
@@ -129,7 +163,7 @@ if 'neochiAudio' not in s:
         '    @objc func neochiInterrupt(_ n: Notification) {\n'
         '        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,\n'
         '              let t = AVAudioSession.InterruptionType(rawValue: v) else { return }\n'
-        '        if t == .ended { neochiAudio(); for p in neochiPlayers.values where !p.isPlaying { p.play() } }\n'
+        '        if t == .ended { neochiAudio(); NeochiSleep.shared.resumeIfNeeded(); for p in neochiPlayers.values where !p.isPlaying { p.play() } }\n'
         '    }\n'
     )
     s, n = re.subn(r'(class AppDelegate[^{]*\{)', lambda m: m.group(1) + helper, s, count=1)
@@ -142,6 +176,7 @@ if 'neochiAudio' not in s:
     if 'import WebKit' not in s:
         s = s.replace('import Capacitor', 'import Capacitor\nimport WebKit', 1)
     s += NATIVE_EXT
+    s += open(os.path.join(ROOT, 'scripts', 'sleep_swift.txt'), encoding='utf-8').read()
     open(p, 'w', encoding='utf-8').write(s)
 print('AppDelegate patched')
 

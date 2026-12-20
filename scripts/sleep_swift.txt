@@ -1,0 +1,199 @@
+
+// MARK: - ねおちレシピ：睡眠の記録（マイクで音を聞き分け、鳴った部分だけ短く録音。すべてこのiPhoneの中だけ）
+final class NeochiSleep: NSObject, SNResultsObserving {
+    static let shared = NeochiSleep()
+    var active = false
+    var startedAt = Date()
+    var ignore: Set<String> = []
+    var saveClips = true
+    private var engine: AVAudioEngine?
+    private var analyzer: SNAudioStreamAnalyzer?
+    private let q = DispatchQueue(label: "jp.ouchi.neochi.sleep")
+    private var rate: Double = 48000
+    private var pos: AVAudioFramePosition = 0
+    private var pre: [AVAudioPCMBuffer] = []
+    private var preFrames: AVAudioFramePosition = 0
+    private var file: AVAudioFile?
+    private var clipStart = Date()
+    private var clipKey = ""
+    private var clipName = ""
+    private var clipPath = ""
+    private var lastHit = Date.distantPast
+    private var events: [[String: Any]] = []
+    private var clips: [[String: Any]] = []
+    private var levels: [Double] = []
+    private var lvSum = 0.0
+    private var lvN = 0
+    private var lvT = Date()
+    private var dir: URL?
+    // 聞き分ける音：iPhone標準の音の聞き分け（約300種）のうち、眠りに関係するもの
+    private let watch: [String: (String, Double)] = [
+        "snoring": ("いびき", 0.5), "speech": ("寝言", 0.7), "whispering": ("寝言", 0.75),
+        "sneeze": ("くしゃみ", 0.55), "cough": ("せき", 0.55), "gasp": ("息が詰まる音", 0.7),
+        "sigh": ("ため息", 0.75), "hiccup": ("しゃっくり", 0.7), "laughter": ("笑い声", 0.75),
+        "crying_sobbing": ("泣き声", 0.7), "baby_crying": ("赤ちゃんの泣き声", 0.7),
+        "door": ("ドア", 0.7), "door_slam": ("ドア", 0.6), "knock": ("ノック", 0.7), "door_bell": ("チャイム", 0.7),
+        "toilet_flush": ("トイレの水", 0.7), "dog_bark": ("犬", 0.65), "cat_meow": ("猫", 0.65),
+        "siren": ("サイレン", 0.65), "emergency_vehicle": ("サイレン", 0.65), "alarm_clock": ("目覚まし", 0.7),
+        "telephone_bell_ringing": ("電話", 0.7), "ringtone": ("電話", 0.7), "thunder": ("雷", 0.7),
+        "mosquito_buzz": ("蚊", 0.6)
+    ]
+    private func ms(_ d: Date) -> Double { return (d.timeIntervalSince1970 * 1000).rounded() }
+
+    func start(ignore ig: [String], clips cl: Bool) -> String? {
+        if active { return nil }
+        ignore = Set(ig); saveClips = cl
+        let ses = AVAudioSession.sharedInstance()
+        do {
+            try ses.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+            try ses.setActive(true)
+        } catch { return "session: \(error.localizedDescription)" }
+        let eng = AVAudioEngine()
+        let input = eng.inputNode
+        let fmt = input.outputFormat(forBus: 0)
+        if fmt.sampleRate <= 0 || fmt.channelCount == 0 { return "マイクが見つかりません" }
+        rate = fmt.sampleRate
+        let an = SNAudioStreamAnalyzer(format: fmt)
+        do {
+            let req = try SNClassifySoundRequest(classifierIdentifier: .version1)
+            try an.add(req, withObserver: self)
+        } catch { return "classifier: \(error.localizedDescription)" }
+        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("sleep", isDirectory: true)
+        let df = DateFormatter(); df.locale = Locale(identifier: "en_US_POSIX"); df.dateFormat = "yyyyMMdd_HHmm"
+        let d = base.appendingPathComponent(df.string(from: Date()), isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        q.sync {
+            self.dir = d; self.analyzer = an; self.pos = 0; self.pre = []; self.preFrames = 0; self.file = nil
+            self.events = []; self.clips = []; self.levels = []; self.lvSum = 0; self.lvN = 0; self.lvT = Date(); self.lastHit = .distantPast
+        }
+        input.installTap(onBus: 0, bufferSize: 8192, format: fmt) { [weak self] buf, _ in
+            guard let self = self, let c = self.copyBuf(buf) else { return }
+            self.q.async { self.process(c) }
+        }
+        do { try eng.start() } catch {
+            input.removeTap(onBus: 0)
+            return "engine: \(error.localizedDescription)"
+        }
+        engine = eng
+        startedAt = Date()
+        active = true
+        return nil
+    }
+
+    func resumeIfNeeded() {
+        guard active, let eng = engine, !eng.isRunning else { return }
+        let ses = AVAudioSession.sharedInstance()
+        try? ses.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+        try? ses.setActive(true)
+        try? eng.start()
+    }
+
+    func stop() -> [String: Any] {
+        if let eng = engine { eng.inputNode.removeTap(onBus: 0); eng.stop() }
+        engine = nil
+        var out: [String: Any] = [:]
+        q.sync {
+            self.closeClip(Date())
+            self.analyzer?.completeAnalysis()
+            self.analyzer = nil
+            if self.lvN > 0 { self.levels.append((self.lvSum / Double(self.lvN)).rounded()) }
+            out = ["start": self.ms(self.startedAt), "end": self.ms(Date()), "events": self.events, "clips": self.clips, "levels": self.levels]
+            self.pre = []
+        }
+        active = false
+        return out
+    }
+
+    func status() -> [String: Any] {
+        var n = 0
+        q.sync { n = self.events.count }
+        return ["active": active, "start": ms(startedAt), "events": n]
+    }
+
+    private func copyBuf(_ b: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard b.frameLength > 0, let c = AVAudioPCMBuffer(pcmFormat: b.format, frameCapacity: b.frameLength) else { return nil }
+        c.frameLength = b.frameLength
+        let n = Int(b.frameLength)
+        if let s = b.floatChannelData, let d = c.floatChannelData {
+            for i in 0..<Int(b.format.channelCount) { memcpy(d[i], s[i], n * MemoryLayout<Float>.size) }
+            return c
+        }
+        return nil
+    }
+
+    private func process(_ b: AVAudioPCMBuffer) {
+        let now = Date()
+        // 部屋のうるささ（1分ごとの平均）
+        if let p = b.floatChannelData?[0] {
+            var sum: Float = 0
+            let n = Int(b.frameLength)
+            for i in 0..<n { sum += p[i] * p[i] }
+            let rms = sqrt(sum / Float(max(n, 1)))
+            lvSum += Double(20 * log10(max(rms, 0.00001))); lvN += 1
+            if now.timeIntervalSince(lvT) >= 60 {
+                if levels.count < 1500 { levels.append((lvSum / Double(lvN)).rounded()) }
+                lvSum = 0; lvN = 0; lvT = now
+            }
+        }
+        if let f = file {
+            try? f.write(from: b)
+            if now.timeIntervalSince(clipStart) > 60 || now.timeIntervalSince(lastHit) > 8 { closeClip(now) }
+        } else {
+            pre.append(b); preFrames += AVAudioFramePosition(b.frameLength)
+            while preFrames > AVAudioFramePosition(rate * 5) && pre.count > 1 {
+                preFrames -= AVAudioFramePosition(pre.removeFirst().frameLength)
+            }
+        }
+        analyzer?.analyze(b, atAudioFramePosition: pos)
+        pos += AVAudioFramePosition(b.frameLength)
+    }
+
+    func request(_ request: SNRequest, didProduce result: SNResult) {
+        guard let r = result as? SNClassificationResult else { return }
+        var bestKey = "", bestName = "", bestConf = 0.0
+        for c in r.classifications {
+            guard let w = watch[c.identifier], !ignore.contains(c.identifier), c.confidence >= w.1, c.confidence > bestConf else { continue }
+            bestKey = c.identifier; bestName = w.0; bestConf = c.confidence
+        }
+        if bestKey.isEmpty { return }
+        let now = Date()
+        let t = ms(now)
+        if let li = events.indices.last, (events[li]["n"] as? String) == bestName, let e = events[li]["e"] as? Double, t - e < 15000 {
+            events[li]["e"] = t
+        } else if events.count < 3000 {
+            events.append(["k": bestKey, "n": bestName, "t": t, "e": t, "c": (bestConf * 100).rounded() / 100])
+        }
+        lastHit = now
+        if saveClips && file == nil && clips.count < 80 { openClip(bestKey, bestName, now) }
+    }
+    func request(_ request: SNRequest, didFailWithError error: Error) { }
+    func requestDidComplete(_ request: SNRequest) { }
+
+    private func openClip(_ key: String, _ name: String, _ now: Date) {
+        guard let d = dir, let f0 = pre.first?.format else { return }
+        let url = d.appendingPathComponent("c\(Int(ms(now))).m4a")
+        let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: f0.sampleRate,
+                                       AVNumberOfChannelsKey: Int(f0.channelCount), AVEncoderBitRateKey: 64000]
+        guard let f = try? AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false) else { return }
+        for p in pre { try? f.write(from: p) }
+        let preSec = Double(preFrames) / rate
+        pre = []; preFrames = 0
+        file = f; clipKey = key; clipName = name; clipPath = url.path
+        clipStart = now.addingTimeInterval(-preSec)
+    }
+    private func closeClip(_ now: Date) {
+        guard file != nil else { return }
+        file = nil
+        clips.append(["path": clipPath, "k": clipKey, "n": clipName, "t": ms(clipStart), "dur": now.timeIntervalSince(clipStart).rounded()])
+    }
+
+    static func deleteFile(_ path: String) {
+        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("sleep").path
+        guard path.hasPrefix(base) else { return }
+        try? FileManager.default.removeItem(atPath: path)
+    }
+    static func deleteAll() {
+        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("sleep")
+        try? FileManager.default.removeItem(at: base)
+    }
+}
