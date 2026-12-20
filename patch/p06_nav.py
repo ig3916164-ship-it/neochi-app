@@ -6,7 +6,7 @@ css=r"""
 nav.tabs{left:12px!important;right:12px!important;bottom:calc(8px + var(--safe-b))!important;max-width:436px;margin:0 auto;padding-bottom:0!important;border-radius:32px!important;border:1px solid rgba(255,255,255,.12)!important;border-top:1px solid rgba(255,255,255,.16)!important;
  background:linear-gradient(180deg,rgba(40,48,72,.62),rgba(18,22,38,.72))!important;backdrop-filter:blur(20px) saturate(1.4)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important}
 nav.tabs .in{position:relative;height:66px!important;max-width:none!important}
-nav.tabs button{position:relative;z-index:1;font-size:10.5px!important;gap:2px!important}
+nav.tabs button{position:relative;z-index:1;font-size:10.5px!important;gap:2px!important;padding:0 0 3.5px!important}
 nav.tabs .ic{width:44px!important;height:30px!important;background:none!important}
 nav.tabs button[aria-current="page"]{color:#fff!important}
 nav.tabs button[aria-current="page"] svg{stroke:#f3d98c!important;fill:rgba(243,217,140,.25)!important}
