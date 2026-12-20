@@ -1728,8 +1728,6 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
   <h3 class="row-h">設定</h3>
   <div class="set">
     <div class="row"><span>バックグラウンドで再生<br><small>画面を消しても流し続ける</small></span><button class="switch" role="switch" aria-checked="true" data-set="bg"></button></div>
-    <div class="row"><span>音を大きくしたとき、雑音を自動でおさえる<br><small>音量を上げるほど、録音の小さな雑音を強めにおさえます</small></span><button class="switch" role="switch" aria-checked="true" data-set="nz"></button></div>
-    <div class="row"><span>「合う」のしるしを出す<br><small>音を鳴らすと、いっしょに鳴らすと心地いい音の右上に「合う」が出ます</small></span><button class="switch" role="switch" aria-checked="true" data-set="fit"></button></div>
     <div class="fxset"><div class="row"><span>背景の粒<br><small>うしろでそっと降ってくる</small></span><button class="switch" role="switch" aria-checked="true" data-set="fx"></button></div>
     <div class="fxgrid" id="fxGrid"></div></div>
     <button class="row rowbtn" id="bedRow" hidden><span>寝たい時間<br><small id="bedSub">ホームの時計がお知らせ</small></span><small id="bedVal">未設定</small><i class="chev">›</i></button>
@@ -3561,7 +3559,7 @@ function packList(pk){return ALLS.filter(s=>!s.missing&&s.file&&pk.re.test(s.fil
 function renderPacks(){const el=document.getElementById('packSet');if(!el)return;const mb=b=>(b/1048576).toFixed(b<1048576*10?1:0)+'MB';let tot=0;
   const rows=PACKS.map(pk=>{const L=packList(pk);if(!L.length)return'';const has=L.filter(s=>rHas(s.file)),left=L.filter(s=>!rHas(s.file)).reduce((a,s)=>a+rSize(s),0);tot+=has.reduce((a,s)=>a+rSize(s),0);const busy=PKBUSY[pk.k];
     const st=busy?`ダウンロード中 <b>${busy.i}/${busy.n}</b>`:has.length===L.length?`<b>すべて保存済み</b>（${L.length}音）`:`${has.length}/${L.length}音 保存済み・残り ${mb(left)}`;
-    return `<div class="row pkrow"><span>${pk.n}<br><small>${st}</small></span><span class="pkbtns">${has.length<L.length?`<button class="pkbtn go" data-pkdl="${pk.k}"${busy?' disabled':''}>まとめて保存</button>`:''}${has.length&&!busy?`<button class="pkbtn" data-pkrm="${pk.k}">削除</button>`:''}</span></div>`}).join('');
+    return `<div class="row pkrow"><span>${pk.n}<br><small>${st}</small></span><span class="pkbtns">${has.length<L.length?`<button class="pkbtn go" data-pkdl="${pk.k}"${busy?' disabled':''}>まとめて保存</button>`:''}</span></div>`}).join('');
   el.innerHTML=`<div class="row"><span>ダウンロードする音<br><small>声や耳元の音は、高音質のまま初めて鳴らすときにダウンロードします。保存済みの音はネットなしで鳴ります。いま保存している音：${mb(tot)}</small></span></div>`+rows}
 document.addEventListener('click',async e=>{const d=e.target.closest&&e.target.closest('[data-pkdl]'),r=e.target.closest&&e.target.closest('[data-pkrm]');
   if(d){const pk=PACKS.find(x=>x.k===d.dataset.pkdl);if(!pk||PKBUSY[pk.k])return;const L=packList(pk).filter(s=>!rHas(s.file));PKBUSY[pk.k]={i:0,n:L.length};renderPacks();
@@ -3738,7 +3736,7 @@ function adjApply(sid){const a=active.get(sid);if(a&&a.fx)a.fx.set(adjLive(sid,a
 /* 音を大きくしたときの雑音おさえ：アプリの音量・音ごとの音量・iPhone本体の音量から「標準よりどれだけ大きいか」を出し、
    大きくしたぶんだけ、録音の静かな部分の雑音（サーッ・ゴーッ・すき間のざわつき）を自動で強めにおさえる */
 let SYSV=null;window.__sysVol=v=>{v=+v;if(!isFinite(v))return;const was=SYSV;SYSV=v;if(was==null||Math.abs(was-v)>.01)nzAutoAll()};
-const nzAutoOn=()=>store.get('nzAuto',true);
+const nzAutoOn=()=>true;/* 常にオン */
 function boostDb(sid,v){const a=typeof active!=='undefined'&&active.get(sid),lvv=a&&a.lv?a.lv.gain.value:Math.pow(v==null?1:v,1.6);let b=20*Math.log10(Math.max(.01,vol()))+(adjOf(sid).g||0)+20*Math.log10(Math.max(.01,lvv));if(SYSV!=null)b+=40*(SYSV-.5);return b}
 function adjLive(sid,v){const o=adjOf(sid),s=byId[sid];if(!nzAutoOn()||!s||!s.file||s.bgm||['noise','brain','melody'].includes(s.c))return o;
   const B=boostDb(sid,v)-3;if(B<=0)return o;const k=Math.min(1,B/15),r=Object.assign({},o);
@@ -4023,7 +4021,7 @@ function fitCmp(sel,c){if(!sel.length||sel.includes(c.id))return null;let sc=0;c
   if(!T.some(t=>t.band===f.band)){sc+=1;why.push(FIT_BN[f.band]+'音のすき間を埋める')}
   if(sel.length>=3)sc-=1;return{sc,why,bad}}
 let FIT={sel:[],r:{},ok:new Set(),good:[]};
-const fitOn=()=>store.get('fitMark',true),plOn=()=>store.get('plOrder',false);
+const fitOn=()=>true/* 常にオン */,plOn=()=>store.get('plOrder',false);
 function fitCalc(){const sel=[...manual].filter(k=>active.has(k)&&byId[k]&&!byId[k].bgm);const r={};if(sel.length)SOUNDS.forEach(s=>{if(s.bgm||isLocked(s)&&false)return;const v=fitCmp(sel,s);if(v)r[s.id]=v});
   const good=Object.keys(r).filter(k=>r[k].sc>=3&&!r[k].bad.length).sort((a,b)=>r[b].sc-r[a].sc);return FIT={sel,r,ok:new Set(good.slice(0,4)),good:good.slice(0,8)}}
 function fitSync(){fitCalc();const ids=plOn()?new Set(FIT.good):FIT.ok,show=fitOn();
@@ -9568,7 +9566,7 @@ body.vcf-mode .mix,body.vcf-mode .tabs{visibility:hidden}
 nav.tabs{left:12px!important;right:12px!important;bottom:calc(8px + var(--safe-b))!important;max-width:436px;margin:0 auto;padding-bottom:0!important;border-radius:32px!important;border:1px solid rgba(255,255,255,.12)!important;border-top:1px solid rgba(255,255,255,.16)!important;
  background:linear-gradient(180deg,rgba(40,48,72,.62),rgba(18,22,38,.72))!important;backdrop-filter:blur(20px) saturate(1.4)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important}
 nav.tabs .in{position:relative;height:66px!important;max-width:none!important}
-nav.tabs button{position:relative;z-index:1;font-size:10.5px!important;gap:2px!important}
+nav.tabs button{position:relative;z-index:1;font-size:10.5px!important;gap:2px!important;padding:0 0 3.5px!important}
 nav.tabs .ic{width:44px!important;height:30px!important;background:none!important}
 nav.tabs button[aria-current="page"]{color:#fff!important}
 nav.tabs button[aria-current="page"] svg{stroke:#f3d98c!important;fill:rgba(243,217,140,.25)!important}
@@ -9582,6 +9580,7 @@ nav.tabs button.center .ic svg,html.light nav.tabs button.center .ic svg{stroke:
 nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,32,.9),0 0 26px rgba(241,199,90,.6)!important}
 nav.tabs button.center{color:#f3d98c!important}
 html.light nav.tabs{background:rgba(255,255,255,.78)!important}
+.pkbtn.go{background:var(--mint)!important;border-color:var(--mint)!important;color:#1a1d2b!important;font-weight:700}
 </style>
 </body>
 </html>
