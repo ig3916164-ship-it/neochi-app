@@ -1683,7 +1683,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
 <!-- サウンド -->
 <section class="view" id="v-sound"><div class="wrap">
   <div class="sticky">
-  <div class="modes" role="tablist"><button data-mode="sound" aria-pressed="true">サウンド</button><button data-mode="music" aria-pressed="false">ミュージック</button><button data-mode="mix" aria-pressed="false">マイミックス</button><button data-mode="story" aria-pressed="false">読み聞かせ</button></div>
+  <div class="modes" role="tablist"><button data-mode="sound" aria-pressed="true">サウンド</button><button data-mode="music" aria-pressed="false">ミュージック</button><button data-mode="story" aria-pressed="false">読み聞かせ</button></div>
   <p class="sub" id="soundSub" hidden></p>
     <form class="search" id="qForm" action="javascript:void(0)" role="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" enterkeyhint="search" inputmode="search" placeholder="雨、焚き火、耳かきを検索…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></form>
@@ -1712,7 +1712,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
 </div></section>
 
 <!-- シーン -->
-<section class="view" id="v-scene"><div class="wrap" id="sceneList">
+<section class="view" id="v-scene"><div class="wrap" id="mixTab"></div><div class="wrap" id="sceneList">
   <div class="modes smodes" role="tablist"><button data-smode="ani" aria-pressed="true">どうぶつ</button><button data-smode="land" aria-pressed="false">けしき</button></div>
   <div class="ohako" id="ohakoBox"><div class="oh-h"><b id="ohT">どうぶつ ねむり図鑑</b><span id="ohS">タップすると、その子のお気に入りの眠り方が聴けます</span></div><div class="astrip hz" id="sceneStrip"></div><div class="treeline" id="treeLine"></div></div>
   <div class="sec-h cards-h"><b id="cardsT">すべてのシーン</b><span class="viewsw" role="group" aria-label="並べ方"><button data-sview="grid" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button><button data-sview="list" aria-label="一覧表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-sview="fav" aria-label="お気に入りのシーン"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></span></div>
@@ -4056,10 +4056,10 @@ function syncTiles(){syncTiles0();try{fitSync()}catch(_){}}
 function syncTiles0(){for(const k of [...manual])if(!active.has(k))manual.delete(k);document.querySelectorAll('.tile[data-sid]').forEach(b=>{const on=b.closest('.picker')?active.has(b.dataset.sid):isManualOn(b.dataset.sid);b.setAttribute('aria-pressed',String(on));const tag=b.querySelector('.tag');if(!tag||b.classList.contains('locked'))return;const has=tag.querySelector('.badge.on');if(on&&!has&&!b.closest('.picker'))tag.insertAdjacentHTML('beforeend',`<span class="badge on">${ICON_NOTE}</span>`);if(!on&&has)has.remove()})}
 
 /* ---------- tabs ---------- */
-const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','シーン','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
+const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','ミックス','<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
 $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'?' class="center"':''}><span class="ic"><svg viewBox="0 0 24 24">${p}</svg></span>${n}</button>`).join('');
 let curTab=null;
-function go(tab,opt){opt=opt||{};
+function go(tab,opt){opt=opt||{};if(tab==='sound'&&opt.mode==='mix'){tab='scene';opt={}}
   if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}const H=document.documentElement;H.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>H.classList.remove('tabsw'),500);
   if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display=m0==='mix'?'none':'';const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
   if(tab==='recipe'&&opt.rmode){rmode=opt.rmode;store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
@@ -4070,7 +4070,7 @@ function go(tab,opt){opt=opt||{};
   document.querySelectorAll('.tonight.swap').forEach(e=>e.classList.remove('swap'));if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);setTimeout(()=>{try{if(curTab===tab)guideFor(tab)}catch(_){}},500);
   if(prev&&prev!==next){next.querySelectorAll('.fadein').forEach(e=>e.classList.remove('fadein'));void next.offsetWidth;next.style.animation='viewFade .22s ease-out both'}try{window.fabSync&&fabSync()}catch(_){}}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderScenes,me:renderMe})[t]()}
+function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderMixTab,me:renderMe})[t]()}
 
 /* ---------- ホーム ---------- */
 const OC_SCENE={'ヘッドスパで寝落ち':'ヘッドスパ','雨の夜に深く眠る':'雨の隠れ家','焚き火と虫の声':'森の焚き火','夜の図書館':'夜の図書館','耳元でゆっくり':'人魚のサロン'};
@@ -5283,6 +5283,52 @@ function curMixIdx(){const k=mixSig(curMixItems());return k?mixes.findIndex(m=>m
 function playMix(m){stopAll(true);m.items.forEach(x=>{const s=byId[x.sid];if(!s||isLocked(s))return;if(s.bgm){toggleBgm(x.sid,true);const a=active.get(x.sid);if(a){a.vol=x.ui;a.lv.gain.setTargetAtTime(Math.pow(x.ui,1.6),ctx.currentTime,.3)}return}
   manual.add(x.sid);const a=startSound(x.sid,{fade:.8});a.ui=x.ui;a.lv.gain.setTargetAtTime(Math.pow(a.vol,1.6)*uiMul(x.ui),ctx.currentTime,.05)});if(paused)resume();lastMix={ids:[...manual]};store.set('last',lastMix);syncTiles();refresh()}
 let mixView=store.get('mixView','list');
+/* ===== ミックスのタブ（旧シーン）：公式ミックス16種＋マイミックス ===== */
+const OMIX=[
+ {k:'forest',n:'夜の森で',d:'葉ずれとフクロウ。風が松の上を通りすぎます',m:[['葉ずれ',.5],['遠くのフクロウ',.3],['松林の風',.3],['虫',.2]]},
+ {k:'stars',n:'星降る丘',d:'秋の虫が鳴く丘で、空を見上げて',m:[['秋の虫（千葉の夜）',.4],['田園',.3],['低音ドローン（和音）',.2]]},
+ {k:'sea',n:'夜の海辺',d:'寄せては返す波と、桟橋のボート',m:[['海の波',.55],['穏やかな波打ち',.35],['桟橋のボート',.2]]},
+ {k:'rain',n:'雨の隠れ家',d:'屋根を打つ雨と、遠くの雷',m:[['屋根に落ちる雨',.55],['窓に当たる雨',.35],['遠雷',.25]]},
+ {k:'river',n:'せせらぎの谷',d:'苔むした谷を流れる、澄んだ水の音',m:[['川のせせらぎ',.5],['渓流',.3],['朝の小鳥（遠く）',.15]]},
+ {k:'cave',n:'洞窟のしずく',d:'ひんやりした洞窟に、しずくが落ちる',m:[['洞窟の中',.5],['鍾乳洞のしずく',.4],['低音ドローン（とても低い）',.2]]},
+ {k:'fire',n:'焚き火のそば',d:'はぜる火と、まわりの虫の声',m:[['焚き火のパチパチ',.55],['虫',.25],['葉ずれ',.2]]},
+ {k:'snow',n:'雪の夜',d:'しんと静かな雪の夜。薪ストーブがあたたかい',m:[['雪の夜の静けさ',.5],['冬の風 2',.3],['薪ストーブ',.3]]},
+ {k:'aurora',n:'オーロラの下で',d:'冷たい風と、空にゆれる低い響き',m:[['冬の風 2',.35],['低音ドローン（和音）',.35],['宇宙 2',.2]]},
+ {k:'desert',n:'砂の夜',d:'砂丘をわたる風と、遠い笛の音',m:[['松林の風',.3],['ブラウンノイズ（深め）',.3],['竹笛のメロディー',.2]]},
+ {k:'garden',n:'庭のひと休み',d:'中庭の雨と、竹から落ちる水',m:[['中庭に降る雨',.4],['竹から流れる水',.35],['朝の小鳥（遠く）',.2]]},
+ {k:'city',n:'夜の街あかり',d:'雨上がりの街と、喫茶店のざわめき',m:[['雨上がりの街',.45],['喫茶店',.3]]},
+ {k:'space',n:'宇宙をただよう',d:'音のない宇宙に、低い響きだけ',m:[['宇宙 2',.5],['深い低音ドローン',.3],['ブラウンノイズ',.2]]},
+ {k:'dawn',n:'夜明けまえ',d:'まだ暗い空に、小鳥がそっと鳴きはじめる',m:[['雑木林（小鳥と風）',.35],['朝の小鳥（遠く）',.3],['田園',.3]]},
+ {k:'field',n:'田んぼの夜',d:'カエルと虫の声、遠くの沢',m:[['田んぼのカエル',.45],['田んぼの夜の虫（長野）',.35],['鈴虫と遠くの沢',.2]]},
+ {k:'home',n:'ひだまりの部屋',d:'小さな火と時計の音。外は小雨',m:[['暖炉（小さな火）',.4],['小雨',.3],['時計の針',.2]]}];
+/* 今月の公式ミックス（月ごとに差し替え） */
+const OMIX_MONTH={12:'snow',1:'snow',2:'aurora',3:'dawn',4:'garden',5:'forest',6:'rain',7:'sea',8:'field',9:'stars',10:'fire',11:'home'};
+const omItems=o=>o.m.map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.sid&&!byId[x.sid].missing);
+let omPlay='';
+function omCard(o,big){const it=omItems(o);return `<div class="omc${big?' big':''}${omPlay===o.k?' on':''}" data-om="${o.k}" role="button" tabindex="0" style="background-image:linear-gradient(180deg,rgba(10,12,26,.05) 30%,rgba(10,12,26,.85) 100%),url(${cvUrl(o.k)})">${big?`<small class="omm">${new Date().getMonth()+1}月の公式ミックス</small>`:''}<span class="omp">${omPlay===o.k?CD_STOP:CD_PLAY}</span><span class="omt"><b>${o.n}</b>${big?`<em>${o.d}</em>`:''}<span class="condic">${it.map(x=>icoMini(byId[x.sid],'sm')).join('')}</span></span></div>`}
+function renderMixTab(){const el=$('#mixTab');if(!el)return;if(!active.size)omPlay='';
+  const mk=OMIX_MONTH[new Date().getMonth()+1]||'snow',M=OMIX.find(o=>o.k===mk);
+  el.innerHTML=`<div class="omhero">${omCard(M,true)}</div><h3 class="row-h">公式ミックス<small class="omsub">タップですぐ流れます</small></h3><div class="omgrid">${OMIX.filter(o=>o.k!==mk).map(o=>omCard(o)).join('')}</div><div id="mxMine"></div><button class="btn ghost full mxnew" id="mxNew" type="button">＋ 自分のミックスをつくる</button>`;
+  el.querySelectorAll('[data-om]').forEach(c=>c.onclick=()=>{const o=OMIX.find(x=>x.k===c.dataset.om);if(omPlay===o.k&&active.size){openOmx(o);return}initAudio();playMix({items:omItems(o)});omPlay=o.k;renderMixTab();openOmx(o)});
+  renderMixes();
+  const nb=$('#mxNew');if(nb)nb.onclick=()=>{go('sound');setTimeout(()=>toast('音をえらんで重ねたら、下のバーから保存できます'),400)}}
+/* 公式ミックスを流しているときの画面：絵を全面に。30秒でゆっくり暗く */
+let omxT=0;
+function openOmx(o){let w=$('#omx');if(!w){w=document.createElement('div');w.id='omx';document.body.appendChild(w)}
+  const it=omItems(o);
+  w.innerHTML=`<div class="omx-bg" style="background-image:url(${cvUrl(o.k)})"></div><div class="omx-sh"></div><div class="omx-dim"></div>
+   <button class="omx-x" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+   <div class="omx-in"><small>公式ミックス</small><h2>${o.n}</h2><p>${o.d}</p>
+   <div class="omx-l">${it.map(x=>{const s=byId[x.sid],a=active.get(x.sid);return `<label class="omx-r">${icoMini(s,'sm')}<span>${dispName(s)}</span><input type="range" min="0" max="1" step="0.01" value="${a&&a.ui!=null?a.ui:x.ui}" data-sv="${x.sid}" aria-label="${dispName(s)}の音量"></label>`}).join('')}</div>
+   <div class="omx-b"><button class="btn ghost" id="omxStop" type="button">止める</button><button class="btn" id="omxSave" type="button">マイミックスに保存</button></div></div>`;
+  w.querySelectorAll('[data-sv]').forEach(r=>r.oninput=()=>setUi(r.dataset.sv,+r.value));
+  w.querySelector('.omx-x').onclick=closeOmx;
+  $('#omxStop').onclick=()=>{omPlay='';stopAll(true);syncTiles();refresh();closeOmx();if(curTab==='scene')renderMixTab()};
+  $('#omxSave').onclick=()=>{closeOmx();saveMixSheet()};
+  const wake=()=>{w.classList.remove('dim');clearTimeout(omxT);omxT=setTimeout(()=>w.classList.add('dim'),30000)};
+  w.onpointerdown=wake;requestAnimationFrame(()=>w.classList.add('on'));wake()}
+function closeOmx(){const w=$('#omx');if(!w)return;clearTimeout(omxT);w.classList.remove('on','dim');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},350)}
+
 
 /* ===== 表紙の絵：入っている音の「場所」から、いちばん多い場所の絵を選ぶ ===== */
 const CV_MAP={rain:'rain',storm:'rain',home:'home',ear:'home',body:'home',work:'home',country:'field',summer:'field',forest:'forest',sea:'sea',water:'river',fire:'fire',night:'stars',morning:'dawn',winter:'snow',travel:'city',city:'city'};
@@ -5294,10 +5340,10 @@ function coverOf(ids){const c={};const add=(k,w)=>{c[k]=(c[k]||0)+w};
 const cvUrl=k=>`img/cv/${k}.jpg`;
 const cvStyle=ids=>{const v=`linear-gradient(180deg,rgba(10,12,26,.15) 0%,rgba(10,12,26,.25) 45%,rgba(10,12,26,.88) 100%),url(${cvUrl(coverOf(ids))}) center/cover no-repeat`;return `--cvbg:${v};background:${v}`};
 function mixGridCard(m,i){return `<div class="mxg cv" data-mx="${i}" role="button" tabindex="0" style="${cvStyle(m.items.map(x=>x.sid))}"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></div>`}
-function renderMixes(){const el=$('#soundList');
+function renderMixes(){const inTab=curTab==='scene'&&$('#mxMine');const el=inTab||$('#soundList');
   const vsw=`<span class="viewsw" role="group" aria-label="並べ方"><button data-mxview="list" aria-pressed="${mixView==='list'}" aria-label="リスト表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-mxview="grid" aria-pressed="${mixView==='grid'}" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button></span>`;
   const hero=`<div class="myhero mxhero"><div class="myhero-t"><small>MY MIXES</small><h3>マイミックス</h3><p>自分だけの、重ねて流す音の組み合わせ</p></div><div class="mycount"><b>${mixes.length}<i>ミックス</i></b></div></div>`;
-  el.innerHTML=hero+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">わたしのミックス帳</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxcv" style="background-image:url(${cvUrl(coverOf(m.items.map(x=>x.sid)))})"></span><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
+  el.innerHTML=(inTab?'':hero)+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">${inTab?'マイミックス':'わたしのミックス帳'}</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxcv" style="background-image:url(${cvUrl(coverOf(m.items.map(x=>x.sid)))})"></span><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
    :`<div class="myempty mxempty" style="margin-top:8px"><div class="mx-art"><span></span><span></span><span></span></div><b>ミックスがありません</b><p>右下の ＋ から音をえらんで重ねると、<br>自分だけのミックスとして保存できます。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>重ねる</li><li><i>3</i>保存する</li></ol></div>`);
   el.querySelectorAll('[data-mxview]').forEach(b=>b.onclick=()=>{mixView=b.dataset.mxview;store.set('mixView',mixView);renderMixes()});
   el.querySelectorAll('[data-mx]').forEach(c=>c.onclick=()=>playMix(mixes[+c.dataset.mx]))}
@@ -8242,7 +8288,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     lzT=setTimeout(step,280)};
   /* ---------- スワイプ：左はしから右へ＝戻る／左右＝モードの切り替え ---------- */
   /* サウンド：指についてくる横スワイプ。となりの画面を横に並べて、いっしょに動かす */
-  let hs=null;const hsM=['sound','music','mix'];
+  let hs=null;const hsM=['sound','music'];
   function hsStart(dir){const k=hsM.indexOf(mode),n=k+dir,real=$('#soundList'),st=document.querySelector('#v-sound .sticky'),top=st?st.getBoundingClientRect().bottom:0,rc=real.getBoundingClientRect();
     hs={dir,n:(n>=0&&n<hsM.length)?n:-1,real,W:innerWidth,gh:null};
     if(hs.n>=0){const box=document.createElement('div');box.className='hsghost';box.style.cssText=`top:${top}px;left:${rc.left}px;width:${rc.width}px`;const gh=document.createElement('div');gh.className=real.className;gh.classList.remove('fadein');box.appendChild(gh);real.parentNode.appendChild(box);
@@ -8266,7 +8312,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       if(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'){closePager();return}
       if(curTab&&curTab!=='home')go('home');return}
     if(sheetOn||zen||el.closest(NO)||(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'))return;
-    if(curTab==='sound'){const M=['sound','music','mix'];const k=M.indexOf(mode);if(k<0)return;const n=k+(dx<0?1:-1);if(n<0||n>=M.length)return;setMode(M[n]);window.scrollTo(0,0)}
+    if(curTab==='sound'){const M=['sound','music'];const k=M.indexOf(mode);if(k<0)return;const n=k+(dx<0?1:-1);if(n<0||n>=M.length)return;setMode(M[n]);window.scrollTo(0,0)}
     else if(curTab==='recipe'){const want=dx<0?'mine':'official';if(rmode!==want)setRMode(want)}
   },{passive:true,capture:true});
 })();
@@ -8647,6 +8693,39 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .condc.cv{min-height:150px}
 .rccv{flex:none;width:52px;height:52px;border-radius:14px;background:center/cover no-repeat;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.rccv .rcemb{transform:scale(.8)}
 .mxcard .mxcv{flex:none;width:44px;height:44px;border-radius:12px;background:center/cover no-repeat;margin-right:-4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+
+/* ミックスのタブ */
+#sceneList,#v-scene>.pager{display:none!important}
+#mixTab{padding-top:8px}
+.omhero{margin:4px 0 18px}
+.omc{position:relative;border-radius:20px;overflow:hidden;background:center/cover no-repeat;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;cursor:pointer;border:1px solid rgba(255,255,255,.12);color:#fff}
+.omc.big{min-height:230px;padding:16px}
+.omc .omm{position:absolute;top:14px;left:16px;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.85);background:rgba(10,12,26,.4);padding:4px 10px;border-radius:99px}
+.omc .omt{display:flex;flex-direction:column;gap:4px}
+.omc b{font:700 15px var(--font-display);text-shadow:0 1px 6px rgba(0,0,0,.5)}.omc.big b{font-size:21px}
+.omc em{font-style:normal;font-size:12px;color:rgba(255,255,255,.8)}
+.omc .condic{display:flex;gap:4px;margin-top:2px}
+.omc .omp{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}.omc .omp svg{width:14px;height:14px;fill:#151b34}
+.omc.on{box-shadow:0 0 0 2px #f1dc9e}
+.omgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:22px}
+.omsub{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+#mxMine .mxg.cv{background:var(--cvbg)!important}
+.mxnew{margin:14px 0 30px}
+#omx{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .35s;color:#fff}
+#omx.on{opacity:1}
+#omx .omx-bg{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.04)}
+#omx .omx-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,24,.1) 30%,rgba(8,10,24,.9) 100%)}
+#omx .omx-dim{position:absolute;inset:0;background:#05060d;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#omx.dim .omx-dim{opacity:.94;transition:opacity 20s}
+#omx .omx-x{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,12,26,.45);display:grid;place-items:center;z-index:2}
+#omx .omx-x svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+#omx .omx-in{position:relative;padding:0 20px calc(26px + env(safe-area-inset-bottom));max-width:480px;width:100%;margin:0 auto}
+#omx.dim .omx-in{opacity:.25;transition:opacity 20s}
+#omx small{font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.75)}
+#omx h2{font:700 26px var(--font-display);margin:4px 0 6px}#omx p{font-size:13px;color:rgba(255,255,255,.8);margin:0 0 16px}
+.omx-r{display:grid;grid-template-columns:28px 1fr 120px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.omx-r input{accent-color:#f1dc9e}
+.omx-b{display:flex;gap:10px;margin-top:16px}.omx-b .btn{flex:1}
 </style>
 </body>
 </html>
