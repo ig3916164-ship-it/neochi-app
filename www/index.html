@@ -1689,6 +1689,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
       <input id="q" type="search" enterkeyhint="search" inputmode="search" placeholder="雨、焚き火、耳かきを検索…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></form>
     <div class="chips" id="chips" role="group" aria-label="カテゴリ"></div>
     <div class="chips" id="mchips" role="group" aria-label="ミュージックの絞り込み" style="display:none"></div>
+    <div class="chips" id="xchips" role="group" aria-label="マイミックス" style="display:none"><button class="chip" type="button" data-x="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新しいミックス</button><button class="chip" type="button" data-x="of"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/></svg>公式ミックスを見る</button><button class="chip" type="button" data-x="samp"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>5秒ずつ聴く</button></div>
   </div>
   <div id="soundList"></div>
 </div></section>
@@ -4064,10 +4065,10 @@ function syncTiles0(){for(const k of [...manual])if(!active.has(k))manual.delete
 const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','おすすめ','<path d="M12 3.5l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
 $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'?' class="center"':''}><span class="ic"><svg viewBox="0 0 24 24">${p}</svg></span>${n}</button>`).join('');
 let curTab=null;
-function go(tab,opt){opt=opt||{};if(tab==='recipe'&&opt.rmode==='official'){ofSeg='rec';store.set('ofSeg','rec');tab='scene';opt={}}
+function go(tab,opt){opt=opt||{};
   if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}const H=document.documentElement;H.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>H.classList.remove('tabsw'),500);
-  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m0==='mix')}const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
-  if(tab==='recipe'&&opt.rmode){rmode='mine';store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
+  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';{$('#xchips').style.display=m0==='mix'?'':'none';$('#chips').style.display=m0==='mix'?'none':''}const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+  if(tab==='recipe'&&opt.rmode){rmode=opt.rmode;store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
   if(prev&&prev!==next){prev.classList.remove('on','out');prev.style.top='';prev.style.animation=''}
@@ -4245,12 +4246,12 @@ const COND=[
  {k:'calm',n:'不安をほどく',c:'#c8b6f2',m:[['そよ風の竹林',[['竹林',.5],['松林の風',.4]]],['雪の夜、火のそば',[['雪の夜の静けさ',.5],['暖炉（小さな火）',.5]]],['だれかの鼓動',[['心音',.5],['呼吸',.4]]]]},
  {k:'stress',n:'ストレス解消',c:'#f0b27a',m:[['夏の夜の田んぼ',[['田んぼのカエル',.5],['鈴虫と遠くの沢',.4],['遠くのフクロウ',.25]]],['夜行バスと雨',[['夜行バスの車内',.5],['車の中で聞く雨',.4]]],['秋の夜長',[['秋の虫（千葉の夜）',.5],['雨上がりの街',.3]]]]},
  {k:'focus',n:'集中',c:'#f2d27a',m:[['宇宙ステーション',[['宇宙 2',.5],['ピンクノイズ',.25]]],['雨の喫茶店',[['喫茶店',.5],['窓に当たる雨',.4]]],['深夜の机',[['時計の針',.4],['暖炉（小さな火）',.4],['ブラウンノイズ',.25]]]]}];
-let condSel=store.get('cond',''),condPlay='';
+let condSel='',condPlay='';
 const CD_PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',CD_STOP='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 function renderCond(){const box=$('#condBox');if(!box)return;const C=COND.find(c=>c.k===condSel);if(!active.size)condPlay='';
   box.innerHTML=`<h3 class="row-h">いまの気分は？</h3><div class="condchips">${COND.map(c=>`<button data-cd="${c.k}" aria-pressed="${c.k===condSel}" style="--cc:${c.c}">${c.n}</button>`).join('')}</div>`+
    (C?`<div class="condrail" style="--cc:${C.c}">${C.m.map(([t,L],i)=>{const S=L.map(([n,v])=>[byName[n],v]).filter(x=>x[0]&&!x[0].missing);const key=C.k+i;return `<div class="condc cv${condPlay===key?' on':''}" data-cm="${i}" role="button" tabindex="0" style="${cvStyle(S.map(([x])=>x.id))}"><small>${C.n}のミックス</small><b>${t}</b><span class="condic">${S.map(([x])=>icoMini(x,'sm')).join('')}</span><em>${S.map(([x])=>dispName(x)).join('・')}</em><span class="condp">${condPlay===key?CD_STOP:CD_PLAY}</span></div>`}).join('')}</div>`:'');
-  box.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{condSel=condSel===b.dataset.cd?'':b.dataset.cd;store.set('cond',condSel);renderCond()});
+  box.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const was=condSel;condSel=condSel===b.dataset.cd?'':b.dataset.cd;renderCond();const r=box.querySelector('.condrail');if(r&&!was){/* タップした気分のミックスを、なめらかに開く */const h=r.scrollHeight;r.style.overflowY='hidden';r.style.maxHeight='0px';r.style.opacity='0';void r.offsetHeight;r.style.transition='max-height .38s cubic-bezier(.2,.8,.2,1),opacity .3s';r.style.maxHeight=h+'px';r.style.opacity='1';setTimeout(()=>{r.style.maxHeight='';r.style.transition='';r.style.overflowY=''},420)}});
   box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cm,key=C.k+i;if(condPlay===key&&active.size){condPlay='';stopAll(true);syncTiles();refresh();renderCond();return}
     initAudio();const items=C.m[i][1].map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.sid);playMix({items});condPlay=key;const x=box.querySelector('.condrail').scrollLeft;renderCond();const r=box.querySelector('.condrail');if(r)r.scrollLeft=x})}
 function renderNewest(){const box=$('#newBox');if(!box)return;const L=ALLS.filter(x=>x.nw&&!x.missing&&!x.hid&&!x.bgm&&x.file).slice(-18).reverse();if(!L.length){box.innerHTML='';return}
@@ -4463,8 +4464,10 @@ const SECCHIP={rain:'雨',water:'水辺',wind:'森・風',fire:'火'};
 const chipMatch=(s,c)=>c==='all'||c==='free'||(c==='fav'?favs.has(s.id):SECCHIP[c]?s.sec===SECCHIP[c]:s.c===c);
 function filterSounds(){return SOUNDS.filter(s=>!s.bgm&&chipMatch(s,chip)&&matchQ(s,query))}
 document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xchips [data-x]');if(!b)return;const k=b.dataset.x;
+  if(k==='new'){setMode('sound');toast('音をえらんで重ねたら、下のバーから保存できます')}else if(k==='of'){ofSeg='mix';store.set('ofSeg','mix');go('scene')}else if(k==='samp')sampSheet(true)});
 function setMode(m,noRender){const sl=$('#soundList');if(sl&&m!==mode&&!noRender){sl.classList.remove('fadein');void sl.offsetWidth;sl.classList.add('fadein')}mode=m;if(m==='fav')chip='fav';else if(chip==='fav')chip='all';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===chip)));document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  {const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix')}if(m!=='mix'){$('#chips').style.display=m!=='sound'?'none':'';$('#mchips').style.display=m==='music'?'':'none'}{const qf=$('#qForm');if(qf)qf.style.display=''}$('#q').placeholder=m==='music'?'ピアノ、オルゴール、カフェを検索…':m==='story'?'物語、動物を検索…':'雨、焚き火、耳かきを検索…';
+  $('#chips').style.display=(m==='sound'||m==='fav')?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const qf=$('#qForm');if(qf)qf.style.display=''}$('#q').placeholder=m==='music'?'ピアノ、オルゴール、カフェを検索…':m==='mix'?'マイミックスを検索…':m==='story'?'物語、動物を検索…':'雨、焚き火、耳かきを検索…';
   $('#soundSub').hidden=true;if(!noRender)renderSound()}
 let musicUse=store.get('musicUse')||'睡眠用';
 const MUSES=['睡眠用','集中用'];
@@ -4517,6 +4520,7 @@ function toggleBgm(mid,force){if(!byId[mid]||byId[mid].missing)return;
 /* チップのうしろに数（すべて・お気に入り・無料・雨…） */
 function chipCounts(){const el=$('#chips');if(!el)return;el.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;const n=SOUNDS.filter(s=>!s.bgm&&chipMatch(s,c)).length;let e=b.querySelector('em.cn');if(!e){e=document.createElement('em');e.className='cn';b.appendChild(e)}e.textContent=n})}
 function renderSound(){
+  if(!window.__hsB&&window.__hsDrop&&curTab==='sound')setTimeout(window.__hsDrop,0);
   if(mode==='music'){renderMusic();return}
   if(mode==='mix'){renderMixes();return}
   chipCounts();
@@ -5505,18 +5509,16 @@ const omItems=o=>o.m.map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.s
 let omPlay='';
 function omCard(o,big){const it=omItems(o);return `<div class="omc${big?' big':''}${omPlay===o.k?' on':''}" data-om="${o.k}" role="button" tabindex="0" style="background-image:linear-gradient(180deg,rgba(10,12,26,.05) 30%,rgba(10,12,26,.85) 100%),url(${cvUrl(o.k)})">${big?`<small class="omm">${new Date().getMonth()+1}月の公式ミックス</small>`:''}<span class="omp">${omPlay===o.k?CD_STOP:CD_PLAY}</span><span class="omt"><b>${o.n}</b>${big?`<em>${o.d}</em>`:''}<span class="condic">${it.map(x=>icoMini(byId[x.sid],'sm')).join('')}</span></span></div>`}
 /* ===== おすすめのタブ：こちらで用意したミックス・レシピ・動くシーン ===== */
-const OFSEG=[['mix','ミックス'],['rec','レシピ'],['scene','シーン']];
+const OFSEG=[['mix','公式ミックス'],['scene','シーン']];
 let ofSeg=store.get('ofSeg','mix');if(!OFSEG.some(x=>x[0]===ofSeg))ofSeg='mix';
 function renderMixTab(){const el=$('#mixTab');if(!el)return;if(!active.size)omPlay='';
-  if(!el._init){el._init=true;el.innerHTML=`<div class="modes ofmodes" role="tablist">${OFSEG.map(([k,n])=>`<button data-of="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div id="ofMix"></div><div id="ofRec"></div>`;
-    const ro=$('#rmOfficial');if(ro){ro.hidden=false;$('#ofRec').appendChild(ro)}
+  if(!el._init){el._init=true;el.innerHTML=`<div class="modes ofmodes" role="tablist">${OFSEG.map(([k,n])=>`<button data-of="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div id="ofMix"></div>`;
     el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>setOfSeg(b.dataset.of))}
   el.querySelectorAll('[data-of]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.of===ofSeg)));
-  const v=$('#v-scene');if(v)v.dataset.seg=ofSeg;$('#ofMix').hidden=ofSeg!=='mix';$('#ofRec').hidden=ofSeg!=='rec';
+  const v=$('#v-scene');if(v)v.dataset.seg=ofSeg;$('#ofMix').hidden=ofSeg!=='mix';
   if(ofSeg==='mix'){const mk=OMIX_MONTH[new Date().getMonth()+1]||'snow',M=OMIX.find(o=>o.k===mk),box=$('#ofMix');
     box.innerHTML=`<div class="ofhero"><small>OFFICIAL MIXES</small><h3>ねおちレシピのミックス</h3><p>重ねる音をこちらでえらびました。タップするだけで流れます。</p></div><div class="omhero">${omCard(M,true)}</div><h3 class="row-h">すべてのミックス<small class="omsub">${OMIX.length}種類</small></h3><div class="omgrid">${OMIX.filter(o=>o.k!==mk).map(o=>omCard(o)).join('')}</div>`;
     box.querySelectorAll('[data-om]').forEach(c=>c.onclick=()=>{const o=OMIX.find(x=>x.k===c.dataset.om);if(omPlay===o.k&&active.size){openOmx(o);return}initAudio();playMix({items:omItems(o)});omPlay=o.k;renderMixTab();openOmx(o)})}
-  else if(ofSeg==='rec'){try{renderRecipe()}catch(e){dlog('rec NG '+e.message)}}
   else if(ofSeg==='scene'){try{renderScenes()}catch(e){dlog('scene NG '+e.message)}}}
 function setOfSeg(k){if(k===ofSeg)return;const prev=ofSeg;ofSeg=k;store.set('ofSeg',k);if(prev==='scene'){try{leaveScenes()}catch(_){}}const el=$('#mixTab');[...el.parentNode.children].forEach(c=>{c.classList.remove('fadein');void c.offsetWidth;c.classList.add('fadein')});window.scrollTo(0,0);renderMixTab()}
 /* 公式ミックスを流しているときの画面：絵を全面に。30秒でゆっくり暗く */
@@ -5551,10 +5553,10 @@ const cvHash=a=>{let h=7;String(a).split('').forEach(c=>h=(h*31+c.charCodeAt(0))
 const cvVar=(k,ids)=>CV2.has(k)&&cvHash((ids||[]).join(','))%2?k+'2':k;
 const cvStyle=ids=>{const v=`linear-gradient(180deg,rgba(10,12,26,.15) 0%,rgba(10,12,26,.25) 45%,rgba(10,12,26,.88) 100%),url(${cvUrl(cvVar(coverOf(ids),ids))}) center/cover no-repeat`;return `--cvbg:${v};background:${v}`};
 function mixGridCard(m,i){return `<div class="mxg cv" data-mx="${i}" role="button" tabindex="0" style="${cvStyle(m.items.map(x=>x.sid))}"><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></div>`}
-function renderMixes(){const inTab=curTab==='scene'&&$('#mxMine');const el=inTab||$('#soundList');
+function renderMixes(){const inTab=curTab==='scene'&&$('#mxMine');const el=inTab||$('#soundList');const _all=mixes,_q=(!inTab&&typeof query==='string'?query:'').trim();
   const vsw=`<span class="viewsw" role="group" aria-label="並べ方"><button data-mxview="list" aria-pressed="${mixView==='list'}" aria-label="リスト表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-mxview="grid" aria-pressed="${mixView==='grid'}" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button></span>`;
   const hero=`<div class="myhero mxhero"><div class="myhero-t"><small>MY MIXES</small><h3>マイミックス</h3><p>自分だけの、重ねて流す音の組み合わせ</p></div><div class="mycount"><b>${mixes.length}<i>ミックス</i></b></div></div>`;
-  el.innerHTML=(inTab?'':hero)+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">${inTab?'マイミックス':'わたしのミックス帳'}</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map(mixGridCard).join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxcv" style="background-image:url(${cvUrl(cvVar(coverOf(m.items.map(x=>x.sid)),m.items.map(x=>x.sid)))})"></span><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
+  el.innerHTML=(inTab?'':hero)+(mixes.length?`<h3 class="row-h myh mxh"><span class="myh-l">${inTab?'マイミックス':'わたしのミックス帳'}</span>${vsw}</h3>`+(mixView==='grid'?`<div class="mxgrid">${mixes.map((m,i)=>(!_q||m.name.includes(_q))?mixGridCard(m,i):'').join('')}</div>`:`<div class="list mxlist">${mixes.map((m,i)=>(_q&&!m.name.includes(_q))?'':`<div class="mxcard" data-mx="${i}" role="button" tabindex="0"><span class="mxcv" style="background-image:url(${cvUrl(cvVar(coverOf(m.items.map(x=>x.sid)),m.items.map(x=>x.sid)))})"></span><span class="mxic">${m.items.slice(0,4).map(x=>byId[x.sid]?icoMini(byId[x.sid]):'').join('')}</span><span class="mxt"><b>${m.name}</b><small>${m.items.length}つの音を同時に</small></span><span class="mxplay"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></div>`).join('')}</div>`)
    :`<div class="myempty mxempty" style="margin-top:8px"><div class="mx-art"><span></span><span></span><span></span></div><b>ミックスがありません</b><p>右下の ＋ から音をえらんで重ねると、<br>自分だけのミックスとして保存できます。</p><ol class="me-steps"><li><i>1</i>音をえらぶ</li><li><i>2</i>重ねる</li><li><i>3</i>保存する</li></ol></div>`);
   el.querySelectorAll('[data-mxview]').forEach(b=>b.onclick=()=>{mixView=b.dataset.mxview;store.set('mixView',mixView);renderMixes()});
   el.querySelectorAll('[data-mx]').forEach(c=>c.onclick=()=>playMix(mixes[+c.dataset.mx]))}
@@ -6221,9 +6223,9 @@ body.zen-mode nav.tabs{transform:translateY(110%);opacity:0;pointer-events:none}
 
 <script>
 /* レシピの中のタブ：公式レシピ／マイレシピ／AIレシピ */
-let rmode='mine';
-function setRMode(m){if(m==='official'){ofSeg='rec';store.set('ofSeg','rec');go('scene');return}m='mine';rmode=m;store.set('rmode',m);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===m)));
-  [['mine','#rmMine'],['ai','#rmAI']].forEach(([k,q])=>{const e=$(q);if(e){e.hidden=k!==m;if(k===m){e.classList.remove('fadein');void e.offsetWidth;e.classList.add('fadein')}}});
+let rmode=store.get('rmode','official');if(!['official','mine'].includes(rmode))rmode='official';
+function setRMode(m){if(!['official','mine'].includes(m))m='official';rmode=m;store.set('rmode',m);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===m)));
+  [['official','#rmOfficial'],['mine','#rmMine'],['ai','#rmAI']].forEach(([k,q])=>{const e=$(q);if(e){e.hidden=k!==m;if(k===m){e.classList.remove('fadein');void e.offsetWidth;e.classList.add('fadein')}}});
   if(m==='ai')renderAI()}
 document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.dataset.rmode));setRMode(rmode);setRMode('list');
 </script>
@@ -8502,15 +8504,20 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   /* ---------- スワイプ：左はしから右へ＝戻る／左右＝モードの切り替え ---------- */
   /* サウンド：指についてくる横スワイプ。となりの画面を横に並べて、いっしょに動かす */
   let hs=null;const hsM=['sound','music','mix'];
+  const hsCache={};let hsPT=0,hsBuilding=false;
+  function hsBuild(m){const real=$('#soundList');if(!real)return null;const gh=document.createElement('div');gh.className=real.className;gh.classList.remove('fadein');
+    const pm=mode,pc=chip,pq=query;hsBuilding=true;window.__hsB=true;real.id='soundList_';gh.id='soundList';try{mode=m;if(chip==='fav'||m!=='sound')chip='all';query='';renderSound()}catch(_){}mode=pm;chip=pc;query=pq;gh.id='';real.id='soundList';hsBuilding=false;window.__hsB=false;return gh}
+  function hsPrebuild(){clearTimeout(hsPT);hsPT=setTimeout(()=>{if(hs||curTab!=='sound'||hsBuilding)return;const k=hsM.indexOf(mode);if(k<0)return;
+      [k-1,k+1].filter(n=>n>=0&&n<hsM.length).forEach(n=>{const m=hsM[n];if(!hsCache[m])hsCache[m]=hsBuild(m)})},700)}
+  function hsDrop(){Object.keys(hsCache).forEach(k=>delete hsCache[k]);hsPrebuild()}window.__hsDrop=hsDrop;
   function hsStart(dir){const k=hsM.indexOf(mode),n=k+dir,real=$('#soundList'),st=document.querySelector('#v-sound .sticky'),top=st?st.getBoundingClientRect().bottom:0,rc=real.getBoundingClientRect();
     hs={dir,n:(n>=0&&n<hsM.length)?n:-1,real,W:innerWidth,gh:null};
-    if(hs.n>=0){const box=document.createElement('div');box.className='hsghost';box.style.cssText=`top:${top}px;left:${rc.left}px;width:${rc.width}px`;const gh=document.createElement('div');gh.className=real.className;gh.classList.remove('fadein');box.appendChild(gh);real.parentNode.appendChild(box);
-      const pm=mode,pc=chip;real.id='soundList_';gh.id='soundList';try{mode=hsM[hs.n];if(chip==='fav')chip='all';renderSound()}catch(_){}mode=pm;chip=pc;gh.id='';real.id='soundList';hs.gh=box;hs.dirty=true;box.style.transform=`translate3d(${dir*hs.W}px,0,0)`}
-    if(hs.n>=0){const row=k=>k==='sound'?$('#chips'):k==='music'?$('#mchips'):null,cr=row(mode),nr=row(hsM[hs.n]);
-      if(hsM[hs.n]==='mix'&&cr){const q=$('#qForm');hs.out=[q,cr].filter(Boolean);hs.out.forEach(e=>e.style.transition='none')}
+    if(hs.n>=0){const m=hsM[hs.n];const gh=hsCache[m]||hsBuild(m);delete hsCache[m];const box=document.createElement('div');box.className='hsghost';box.style.cssText=`top:${top}px;left:${rc.left}px;width:${rc.width}px;height:${Math.max(200,innerHeight-top)}px`;box.appendChild(gh);real.parentNode.appendChild(box);
+      hs.gh=box;hs.top=top;box.style.transform=`translate3d(${dir*hs.W}px,0,0)`}
+    if(hs.n>=0){const row=k=>k==='sound'?$('#chips'):k==='music'?$('#mchips'):k==='mix'?$('#xchips'):null,cr=row(mode),nr=row(hsM[hs.n]);
       if(cr&&nr&&cr!==nr&&cr.offsetParent){const pa=cr.parentNode;if(getComputedStyle(pa).position==='static'){pa.style.position='relative';hs.paPos=pa}
         nr.style.cssText=`display:flex;position:absolute;top:${cr.offsetTop}px;left:${cr.offsetLeft}px;width:${cr.offsetWidth}px;transform:translate3d(${dir*hs.W}px,0,0);transition:none;margin:0`;cr.style.transition='none';hs.cr=cr;hs.nr=nr}}
-    real.style.transition='none'}
+    real.style.transition='none';real.style.willChange='transform'}
   function hsMove(dx){const {real,gh,W,dir}=hs;const x=(hs.n<0||dx*dir>0)?dx*.25:dx;real.style.transform=`translate3d(${x}px,0,0)`;if(gh)gh.style.transform=`translate3d(${x+dir*W}px,0,0)`;if(hs.cr){hs.cr.style.transform=`translate3d(${x}px,0,0)`;hs.nr.style.transform=`translate3d(${x+dir*W}px,0,0)`}if(hs.out)hs.out.forEach(e=>{e.style.transform=`translate3d(${x}px,0,0)`;e.style.opacity=String(Math.max(0,1-Math.abs(x)/W*1.4))})}
   function hsEnd(dx,fast){const h=hs;hs=null;const ok=h.n>=0&&dx*h.dir<0&&(Math.abs(dx)>h.W*.28||fast),T='transform .24s cubic-bezier(.2,.8,.2,1)';h.real.style.transition=T;if(h.gh)h.gh.style.transition=T;
     h.real.style.transform=ok?`translate3d(${-h.dir*h.W}px,0,0)`:'translate3d(0,0,0)';if(h.gh)h.gh.style.transform=`translate3d(${ok?0:h.dir*h.W}px,0,0)`;
@@ -8518,11 +8525,14 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     if(h.cr){h.cr.style.transition=T;h.nr.style.transition=T;h.cr.style.transform=ok?`translate3d(${-h.dir*h.W}px,0,0)`:'translate3d(0,0,0)';h.nr.style.transform=`translate3d(${ok?0:h.dir*h.W}px,0,0)`}
     setTimeout(()=>{h.real.style.transition='none';
       if(ok){const gl=h.gh&&h.gh.firstChild;/* となりの画面をそのまま本物にする（作り直さないので、切り替わる瞬間にカクつかない） */
-        if(gl){h.real.replaceChildren(...gl.childNodes)}h.real.style.transform='';h.real.classList.remove('fadein');setMode(hsM[h.n],!!gl);window.scrollTo(0,0)}
-      else{h.real.style.transform='';if(h.dirty){const y=scrollY;renderSound();scrollTo(0,y)}}
+        const pm=mode;if(gl){h.real.replaceChildren(...gl.childNodes)}h.real.style.transform='';h.real.classList.remove('fadein');setMode(hsM[h.n],!!gl);
+        /* 見えていた位置のまま本物に置きかえる（上へ飛ばない） */
+        const docTop=scrollY+h.real.getBoundingClientRect().top;window.scrollTo(0,Math.max(0,Math.min(scrollY,docTop-(h.top||0))));
+        try{syncTiles()}catch(_){}Object.keys(hsCache).forEach(k=>delete hsCache[k]);setTimeout(hsPrebuild,350)}
+      else{h.real.style.transform='';if(h.gh&&h.gh.firstChild)hsCache[hsM[h.n]]=h.gh.firstChild}
       if(h.cr){h.cr.style.cssText='';h.nr.style.cssText='';setMode(mode,true)}if(h.paPos)h.paPos.style.position='';
       if(h.out){const O=h.out;setTimeout(()=>O.forEach(e=>{e.style.transition='';e.style.transform='';e.style.opacity=''}),ok?320:0)}
-      if(h.gh)h.gh.remove();requestAnimationFrame(()=>{h.real.style.transition=''})},250)}
+      if(h.gh)h.gh.remove();requestAnimationFrame(()=>{h.real.style.transition='';h.real.style.willChange=''})},250)}
   /* レシピ：公式レシピ／マイレシピも、指についてくる横スワイプ（となりの画面が見える） */
   let rs=null;
   function rsStart(dir){const ks=['official','mine'],k=ks.indexOf(rmode),n=k+dir,cur=$(rmode==='official'?'#rmOfficial':'#rmMine');rs={dir,W:innerWidth,cur,n:(n>=0&&n<2)?ks[n]:null,ot:null};
@@ -8543,7 +8553,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   const NO='#mix,#mixDel,#mixEdit,input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
   document.addEventListener('touchstart',e=>{if(e.touches.length!==1){g=null;return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),edge:t.clientX<=24,el:e.target,bad:false}},{passive:true,capture:true});
   document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];g.lx=t.clientX;g.ly=t.clientY;const dx=g.lx-g.x,dy=g.ly-g.y;if(g.h){if(hs)hsMove(dx);else if(rs)rsMove(dx);return}if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))g.bad=true;if(!g.bad&&!g.edge&&!hs&&curTab==='sound'&&hsM.includes(mode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.wfwrap,.plsw'))){g.h=true;hsStart(dx<0?1:-1);hsMove(dx)}
-    else if(false&&!g.bad&&!g.edge&&!g.h&&!rs&&curTab==='recipe'&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.rcrail,.ocrail,.hscroll'))){g.h=true;rsStart(dx<0?1:-1);rsMove(dx)}},{passive:true,capture:true});
+    else if(!g.bad&&!g.edge&&!g.h&&!rs&&curTab==='recipe'&&['official','mine'].includes(rmode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.rcrail,.ocrail,.hscroll'))){g.h=true;rsStart(dx<0?1:-1);rsMove(dx)}},{passive:true,capture:true});
   document.addEventListener('touchend',()=>{const s=g;g=null;if(s&&s.h){const dx=s.lx-s.x,fast=Date.now()-s.t<320&&Math.abs(dx)>46;if(hs)hsEnd(dx,fast);else if(rs)rsEnd(dx,fast);return}if(!s||s.bad)return;const dx=s.lx-s.x,dy=s.ly-s.y;if(Date.now()-s.t>650||Math.abs(dx)<64||Math.abs(dy)>Math.abs(dx)*.55)return;
     const el=s.el&&s.el.closest?s.el:document.body;if(el.closest('input[type=range],.wfwrap'))return;
     const sheetOn=H.classList.contains('sheet-open'),zen=document.body.classList.contains('zen-mode');
@@ -9068,8 +9078,9 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
 .rct b{font:700 16px var(--font-display)}.rct b i{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:4px}.rct small{font-size:11.5px;color:var(--muted);line-height:1.6}
 .rcbar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin:2px 0}.rcbar i{display:block;height:100%;background:#f1dc9e}
 
-/* レシピのタブは自分のレシピだけ（公式はおすすめのタブへ） */
-#v-recipe .rmodes{display:none!important}
+
+.hsghost{overflow:hidden;contain:layout paint;will-change:transform}
+#xchips .chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:4px;vertical-align:-2px}
 </style>
 </body>
 </html>
