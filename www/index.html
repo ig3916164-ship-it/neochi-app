@@ -4534,7 +4534,7 @@ function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats
   const HP=['sheep','samp'];
   pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(k=>{const p=PGM.find(x=>x.k===k);return `<div class="pgh" data-pk="${k}" role="button" tabindex="0" style="${pgBg(p)}">${PG_STARS}<span class="pghart">${pgMotif(k)}</span><span class="pght"><b>${p.t}</b><small>${p.s}</small><span class="pggo">始める</span></span></div>`}).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
   const rl=$('#pgRail'),dt=pb.querySelectorAll('.pgdots i');rl.onscroll=()=>{const k=Math.round(rl.scrollLeft/rl.clientWidth);dt.forEach((d,i)=>d.classList.toggle('on',i===k))};
-  pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>pgOpen(b.dataset.pk));
+  pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{b.dataset.pk==='samp'?sampSheet():voiceSheet()});
   const last=slLog[0];const sub=slOn?`${slHM(slOn.start)} から記録中`:last?`${slDate(last.start)}・${slDur(last.end-last.start)}${last.timeOnly?'':`・いびき ${slSnore(last)}分`}`:'眠った時間と、いびき・寝言を記録';
   rb.innerHTML=`<button class="recrow" id="recCard" type="button"><span class="rrmoon"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></span><span class="rrt"><b>睡眠の記録${slOn?'<i class="rron"></i>':''}</b><small>${sub}</small></span><svg class="rrch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
   $('#recCard').onclick=()=>{if(slOn)slSleepScreen();else sleepHome()}}
