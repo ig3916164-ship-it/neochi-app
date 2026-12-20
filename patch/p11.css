@@ -1,0 +1,5 @@
+/* ===== サウンドの横スクロール ===== */
+.hspager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.hspager::-webkit-scrollbar{display:none}
+.hsPage{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px;scroll-snap-align:start;scroll-snap-stop:always;will-change:transform}
+.hsList{padding-top:16px}
