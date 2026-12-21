@@ -3659,9 +3659,9 @@ let _bgAt=0,_bgP=null;function bgKick(why,reset){try{if(!bgEl||!bgDest)return;co
 function audioEnsure(){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlog('ensure ctx='+ctx.state);const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}
   if(bgEl&&bgDest&&bgOn()&&(bgEl.paused||_stale)){dlog('ensure bgEl '+(bgEl.paused?'paused':'stale'));bgKick('ensure',_stale)}
   _stale=false;if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{})}catch(_){}}
-function audioWatch(){clearTimeout(_wdT);_wdT=setTimeout(()=>{try{if(!ctx||paused||!(active.size||(typeof pv!=='undefined'&&pv)))return;const t0=ctx.currentTime,bad=()=>ctx.state!=='running'||(bgEl&&bgOn()&&bgEl.paused);
+function audioWatch(){clearTimeout(_wdT);_wdT=setTimeout(()=>{try{if(!ctx||paused||!(active.size||(typeof pv!=='undefined'&&pv)))return;if(Date.now()-_hardAt<2500){_wdT=setTimeout(audioWatch,1500);return}const c0=ctx,t0=ctx.currentTime,bad=()=>ctx.state!=='running'||(bgEl&&bgOn()&&bgEl.paused);
     if(bad()){dlog('watch1 ctx='+ctx.state);_stale=true;audioEnsure();audioRebuild('watch')}
-    setTimeout(()=>{try{if(!ctx||paused)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state+' 時計+'+(ctx.currentTime-t0).toFixed(2)+'s bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし'));_stale=true;audioEnsure();audioRebuild('watch2');const t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&!paused&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1200)}}catch(_){}},900)}catch(_){}},700)}
+    setTimeout(()=>{try{if(!ctx||paused)return;if(ctx!==c0||Date.now()-_hardAt<2500)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state+' 時計+'+(ctx.currentTime-t0).toFixed(2)+'s bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし'));_stale=true;audioEnsure();audioRebuild('watch2');const c1=ctx,t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&ctx===c1&&!paused&&Date.now()-_hardAt>=2500&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1600)}}catch(_){}},900)}catch(_){}},700)}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,audioWatch,true));
 /* タップした瞬間に鳴らす：指が触れた時点で、その音のファイルを先に読み込んでおく */
 function poolWarm(sid){try{if(!IS_APP||!poolUnlocked)return;const s=byId[sid];if(!s||!s.file||active.has(sid))return;const u=s.file.startsWith('r:')?PKU[s.file]:s.file.startsWith('pk:')?pkFile(s.file):s.file;if(!u)return;
@@ -3832,7 +3832,7 @@ let _freshNeed=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const away=_hidAt?Date.now()-_hidAt:0;if(away>2500&&!active.size&&!(typeof rp!=='undefined'&&rp))_freshNeed=true});
 function freshIfNeeded(){if(!_freshNeed||!ctx||active.size)return;_freshNeed=false;try{dlog('fresh start(軽く)');
   try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(_){}_stale=true;audioEnsure();
-  const t0=ctx.currentTime;setTimeout(()=>{try{if(ctx&&(ctx.state!=='running'||ctx.currentTime<=t0+.05)){_hardAt=0;hardReset('fresh')}}catch(_){}},700)}catch(_){}}
+  const c0=ctx,t0=ctx.currentTime;setTimeout(()=>{try{if(ctx&&ctx===c0&&(ctx.state!=='running'||ctx.currentTime<=t0+.05)){_hardAt=0;hardReset('fresh')}}catch(_){}},1200)}catch(_){}}
 
 /* ===== 試験：Swiftで直接鳴らす（他のアプリ＝YouTubeなどと一緒に鳴らせるか確かめる）。いまは「田舎の雨」だけ ===== */
 const NAT_IDS=new Set([]);/* 1.1でSwift再生へ移るまで使わない */
