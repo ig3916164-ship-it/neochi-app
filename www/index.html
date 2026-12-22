@@ -3631,7 +3631,9 @@ function audioHeal(why){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlo
 /* 最後の手段：他のアプリに音を取られて、つなぎ直しても戻らないときは、音の仕組みを丸ごと作り直す（鳴っていた音は鳴らし直す） */
 let _needHard=false,_hardAt=0,_hardWarned=0;
 let _hardLog=[];
-function hardReset(why){try{if(!ctx||Date.now()-_hardAt<3000)return;
+/* 音の時計が止まったときは、まずiPhone側の音の通り道（オーディオセッション）を有効にし直す */
+function natSession(why){try{if(IS_APP&&window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.neochiNative){webkit.messageHandlers.neochiNative.postMessage({cmd:'session',id:'s'});dlog('session('+why+')')}}catch(_){}}
+function hardReset(why){try{if(!ctx||Date.now()-_hardAt<3000)return;natSession('hard');
   /* 戻ってきた直後のタップ：音の通り道がもう元に戻っているなら、作り直さない（作り直すと一瞬音が途切れるため） */
   if((why==='tap'||why==='click')&&ctx.state==='running'&&(!bgEl||!bgEl.paused)){_needHard=false;dlog('HARD skip('+why+') もう鳴っている');return}
   /* 作り直しは2分に3回まで。それ以上は作り直しても治らない状態なので、重くならないよう止めて、開き直しを案内する */
@@ -3665,7 +3667,7 @@ function audioEnsure(){try{if(!ctx||paused)return;if(ctx.state!=='running'){dlog
   _stale=false;if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{})}catch(_){}}
 function audioWatch(){clearTimeout(_wdT);_wdT=setTimeout(()=>{try{if(!ctx||paused||!(active.size||(typeof pv!=='undefined'&&pv)))return;if(Date.now()-_hardAt<2500){_wdT=setTimeout(audioWatch,1500);return}const c0=ctx,t0=ctx.currentTime,bad=()=>ctx.state!=='running'||(bgEl&&bgOn()&&bgEl.paused);
     if(bad()){dlog('watch1 ctx='+ctx.state);_stale=true;audioEnsure();audioRebuild('watch')}
-    setTimeout(()=>{try{if(!ctx||paused)return;if(ctx!==c0||Date.now()-_hardAt<2500)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state+' 時計+'+(ctx.currentTime-t0).toFixed(2)+'s bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし'));_stale=true;audioEnsure();audioRebuild('watch2');const c1=ctx,t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&ctx===c1&&!paused&&Date.now()-_hardAt>=2500&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1600)}}catch(_){}},900)}catch(_){}},700)}
+    setTimeout(()=>{try{if(!ctx||paused)return;if(ctx!==c0||Date.now()-_hardAt<2500)return;if(bad()||ctx.currentTime<=t0+.05){dlog('watch2 ctx='+ctx.state+' 時計+'+(ctx.currentTime-t0).toFixed(2)+'s bgEl='+(bgEl?(bgEl.paused?'停止':'再生'):'なし'));natSession('watch2');_stale=true;audioEnsure();audioRebuild('watch2');const c1=ctx,t1=ctx.currentTime;setTimeout(()=>{try{if(ctx&&ctx===c1&&!paused&&Date.now()-_hardAt>=2500&&(ctx.state!=='running'||ctx.currentTime<=t1+.05))hardReset('watch3')}catch(_){}},1600)}}catch(_){}},900)}catch(_){}},700)}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,audioWatch,true));
 /* タップした瞬間に鳴らす：指が触れた時点で、その音のファイルを先に読み込んでおく */
 function poolWarm(sid){try{if(!IS_APP||!poolUnlocked)return;const s=byId[sid];if(!s||!s.file||active.has(sid))return;const u=s.file.startsWith('r:')?PKU[s.file]:s.file.startsWith('pk:')?pkFile(s.file):s.file;if(!u)return;
@@ -3834,7 +3836,7 @@ function adjList(from){const ks=Object.keys(ADJ).filter(k=>byId[k]);const lab={n
    iOS側で音の通り道が止まったままのことがあり、無音になっていた。何も鳴っていないので、音の仕組みを作り直してから鳴らす */
 let _freshNeed=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const away=_hidAt?Date.now()-_hidAt:0;if(away>2500&&!active.size&&!(typeof rp!=='undefined'&&rp))_freshNeed=true});
-function freshIfNeeded(){if(!_freshNeed||!ctx||active.size)return;_freshNeed=false;try{dlog('fresh start(軽く)');
+function freshIfNeeded(){if(!_freshNeed||!ctx||active.size)return;_freshNeed=false;try{dlog('fresh start(軽く)');natSession('fresh');
   try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(_){}_stale=true;audioEnsure();
   const c0=ctx,t0=ctx.currentTime;setTimeout(()=>{try{if(ctx&&ctx===c0&&(ctx.state!=='running'||ctx.currentTime<=t0+.05)){_hardAt=0;hardReset('fresh')}}catch(_){}},1200)}catch(_){}}
 

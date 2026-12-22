@@ -36,6 +36,9 @@ extension AppDelegate: WKScriptMessageHandler {
         case "stop":
             neochiPlayers[id]?.stop()
             neochiPlayers[id] = nil
+        case "session":
+            // Web側で「音の時計が止まっている」と分かったとき：オーディオセッションを有効にし直す
+            neochiAudio()
         case "sleepStart":
             let ig = (d["ignore"] as? [String]) ?? []
             let cl = (d["clips"] as? Bool) ?? true
@@ -129,8 +132,10 @@ if 'neochiAudio' not in s:
         '\n    func neochiAudio() {\n'
         '        if NeochiSleep.shared.active { return }  // 睡眠の記録中は録音できる設定のまま\n'
         '        let ses = AVAudioSession.sharedInstance()\n'
-        '        // すでに正しい設定なら触らない（触り直すと再生中の音が一瞬途切れるため）\n'
-        '        if ses.category == .playback && ses.categoryOptions.contains(.mixWithOthers) { return }\n'
+        '        // すでに正しい設定なら設定は触らない（触り直すと再生中の音が一瞬途切れるため）。\n'
+        '        // ただし「有効にする」は毎回やる：長く離れたあとや他のアプリのあとに、設定は残ったまま無効になっていて、\n'
+        '        // 音の時計が止まったまま（作り直しても無音）になっていた。すでに有効なら何も起きない\n'
+        '        if ses.category == .playback && ses.categoryOptions.contains(.mixWithOthers) { try? ses.setActive(true); return }\n'
         '        do {\n'
         '            try ses.setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
         '            try ses.setActive(true)\n'
