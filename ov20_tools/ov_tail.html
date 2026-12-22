@@ -1,0 +1,51 @@
+<section class="g" id="g-cross"><h2>種類をまたいで名前が似ている音</h2><div class="row cross" id="cross"></div></section>
+<script>
+{
+const D=__DATA__;
+const S=D.snd,esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=Object.keys(S).filter(i=>S[i][2]!==2),nNew=all.filter(i=>S[i][2]===1).length,nCand=Object.keys(S).length-all.length;
+document.getElementById('big').innerHTML=[[all.length,'音ぜんぶ'],[D.groups.length,'種類'],[nNew,'NEW（第18弾）'],[nCand,'候補（第19弾・BGM）']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+const mx=Math.max(...D.groups.map(g=>g.ids.length));
+document.getElementById('bars').innerHTML=D.groups.map((g,k)=>`<button class="bar" data-go="${k}"><span>${esc(g.name)}</span><i style="width:${g.ids.length/mx*100}%"></i><em>${g.ids.length}</em></button>`).join('');
+const P=D.play||{};
+const chip=i=>`<span class="s${P[i]?' pl':' off'}" data-id="${esc(i)}"${P[i]?' role="button" tabindex="0"':''}>${esc(S[i][0])}${S[i][2]===1?'<span class="n">NEW</span>':S[i][2]===2?'<span class="k">候補</span>':''}${S[i][1]?'<span class="p">有</span>':''}</span>`;
+document.getElementById('groups').innerHTML=D.groups.map((g,k)=>{
+  const nw=g.ids.filter(i=>S[i][2]===1).length,nc=g.ids.filter(i=>S[i][2]===2).length;const sugs=(g.cand||[]).map(chip).join('')+g.sug.map(x=>`<span class="s sug">${esc(x)}</span>`).join('');
+  const ser=g.ser.length?`<div class="lab">この中の仲間</div><div class="row">${g.ser.map((s,j)=>`<button class="tag" data-hl="${s[1].join(',')}">${esc(s[0])} ${s[1].length}</button>`).join('')}</div>`:'';
+  const sim=g.sim.length?`<div class="lab">名前が似ている組</div><div class="row">${g.sim.map(c=>`<button class="tag sim" data-hl="${c.join(',')}">${esc(S[c[0]][0])} ほか ${c.length}</button>`).join('')}</div>`:'';
+  const secs=g.secs.map(([n,ids])=>`<div class="sec">${g.secs.length>1||n!==g.name?`<h3>${esc(n)} <small>${ids.length}</small></h3>`:''}<div class="row">${ids.map(chip).join('')}</div></div>`).join('');
+  return `<section class="g" id="g${k}"><h2>${esc(g.name)}<small>${g.ids.length}音${nw?` ・ NEW ${nw}`:''}${nc?` ・ ぜんぶ候補（まだアプリには入っていません）`:''}</small></h2>${ser}${sim}${secs}${sugs?`<div class="lab">まだない音の提案${(g.cand||[]).length?'（「候補」は第19弾で作った音。押すと聴けます）':''}</div><div class="row">${sugs}</div>`:''}</section>`}).join('');
+document.getElementById('cross').innerHTML=D.cross.map(([a,b])=>`<button class="tag sim" data-hl="${a},${b}">${esc(S[a][0])} ↔ ${esc(S[b][0])}</button>`).join('');
+let on=null;
+const clear=()=>{document.querySelectorAll('.s.hl,.s.dim').forEach(e=>e.classList.remove('hl','dim'));document.querySelectorAll('.tag[aria-pressed=true]').forEach(e=>e.setAttribute('aria-pressed','false'))};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(b){document.getElementById('g'+b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const t=e.target.closest('[data-hl]');if(!t)return;
+  const was=on===t;clear();on=null;if(was)return;
+  on=t;t.setAttribute('aria-pressed','true');const ids=new Set(t.dataset.hl.split(','));
+  const box=t.closest('.g');const scope=box.id==='g-cross'?document:box;
+  scope.querySelectorAll('.s').forEach(x=>x.classList.add(ids.has(x.dataset.id)?'hl':'dim'));
+  if(box.id==='g-cross'){const f=document.querySelector(`.s[data-id="${CSS.escape([...ids][0])}"]`);f&&f.scrollIntoView({behavior:'smooth',block:'center'})}
+});
+
+let AC=null,cur=null;const BUF={},ORD=[];
+const stop=()=>{if(cur){try{cur.g.gain.cancelScheduledValues(AC.currentTime);cur.g.gain.setTargetAtTime(0,AC.currentTime,.05);cur.src.stop(AC.currentTime+.25)}catch(_){}cur.el.classList.remove('now','wait');cur=null}};
+const chunk=k=>{if(BUF[k])return BUF[k];BUF[k]=fetch('snd_prev/p'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng)));BUF[k].catch(()=>delete BUF[k]);ORD.push(k);while(ORD.length>4){const o=ORD.shift();if(!cur||P[cur.el.dataset.id][0]!==o)delete BUF[o]}return BUF[k]};
+const play=el=>{const id=el.dataset.id,m=P[id];if(!m)return;
+  if(cur&&cur.el===el){stop();return}stop();
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+  const tok={el,src:null,g:null};cur=tok;el.classList.add('now','wait');
+  chunk(m[0]).then(buf=>{if(cur!==tok)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=true;s.loopStart=m[1]+.45;s.loopEnd=m[1]+m[2]-1.05;s.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+.08);s.start(0,m[1]);tok.src=s;tok.g=g;el.classList.remove('wait')}).catch(()=>{if(cur===tok){el.classList.remove('now','wait');cur=null}})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&cur)AC.resume()});
+document.addEventListener('click',e=>{const s=e.target.closest('.s.pl');if(s)play(s)});
+document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.s.pl');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();play(s)}});
+const q=document.getElementById('q'),onlyNew=document.getElementById('onlyNew');
+const filt=()=>{const v=q.value.trim(),nwo=onlyNew.checked;
+  document.querySelectorAll('#groups .g').forEach(g=>{let any=0;g.querySelectorAll('.s').forEach(x=>{const s=S[x.dataset.id];const ok=(!v||s[0].includes(v))&&(!nwo||s[2]===1);x.classList.toggle('hide',!ok);any+=ok});
+    g.querySelectorAll('.sec').forEach(sc=>sc.classList.toggle('hide',!sc.querySelector('.s:not(.hide)')));g.classList.toggle('hide',!any)})};
+q.addEventListener('input',filt);onlyNew.addEventListener('change',filt);
+}
+</script>
+</body>
+</html>

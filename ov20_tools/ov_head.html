@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ねおちレシピ 最新の画面</title>
+<meta name="claude:search" content="睡眠用の環境音・ASMRアプリの最新画面を左に、収録している音をカテゴリー別に右に並べた確認用ページ。雨・虫・ASMRなどの種類ごとの数、その中の仲間（耳かき・シャンプーなど）、名前が似ている音の組がひと目でわかる。夜色の画面。">
+<style>
+@font-face{font-family:Zen;src:url(fonts/zenmaru-500.woff) format('woff');font-weight:500}
+@font-face{font-family:Zen;src:url(fonts/zenmaru-700.woff) format('woff');font-weight:700}
+:root{color-scheme:dark;--bg:#0f1530;--panel:#171f42;--line:#2a3463;--ink:#eef0ff;--sub:#a7afd6;--mint:#8fe3c4;--yel:#ffd66b;--pink:#ff9db5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.55 Zen,"Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{display:grid;grid-template-columns:420px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px 16px 60px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.left{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:10px}
+@media(max-width:900px){.left{position:static}}
+.phone{width:390px;max-width:100%;height:min(844px,calc(100vh - 80px));min-height:600px;border:10px solid #050815;border-radius:44px;overflow:hidden;background:#000;box-shadow:0 20px 60px #0008}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.note{font-size:13px;color:var(--sub);text-align:center;max-width:390px}
+</style>
+<div class="left">
+ <div class="phone"><iframe src="app.html" title="ねおちレシピの画面"></iframe></div>
+ <p class="note">左のアプリ画面は見た目の確認用で、音は鳴りません。右の一覧の▶がついた音は、押すと試聴できます。</p>
+</div>
+<style>
+h1{font-size:34px;line-height:1.1;margin:6px 0 6px;font-weight:700}
+.lead{color:var(--sub);margin:0 0 16px}
+.big{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 18px}
+.big b{display:block;font-size:40px;line-height:1;color:var(--yel)}
+.big span{font-size:13px;color:var(--sub)}
+.bars{display:grid;gap:6px;margin:0 0 18px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;align-items:center;gap:8px;font-size:14px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:2px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--mint)}
+.bar em{font-style:normal;color:var(--sub);text-align:right}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1 1 200px;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tools label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
+</style>
+<main>
+ <h1>音の一覧を、種類ごとに</h1>
+ <p class="lead">アプリに出ている音を、雨・虫・ASMRなどの種類でまとめました。<b style="color:var(--yel)">NEW</b>は第18弾、<b style="color:var(--pink)">有</b>は有料の音です。▶のついた音は押すと流れ、もう一度押すまで止まりません（アプリの音は12秒ぶん、候補の音は30秒ぶんをくり返します）。<b style="color:var(--mint)">候補</b>は第19弾の音とBGMで、まだアプリには入っていません。「仲間」や「似ている名前」を押すと、その音に色がつきます。各種類のいちばん下に、まだない音の提案があります。</p>
+ <div class="big" id="big"></div>
+ <div class="bars" id="bars"></div>
+ <div class="tools"><input id="q" type="search" placeholder="音の名前でさがす（例：耳かき、雨）"><label><input type="checkbox" id="onlyNew"> NEWだけ</label></div>
+ <div id="groups"></div>
+</main>
+</div>
+<style>
+.g{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;scroll-margin-top:70px}
+.g h2{margin:0 0 4px;font-size:22px;display:flex;align-items:baseline;gap:10px}
+.g h2 small{font-size:14px;color:var(--sub);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lab{font-size:12px;color:var(--sub);margin:12px 0 2px}
+.tag{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#1f2853;color:var(--ink);cursor:pointer;min-height:32px}
+.tag.sim{border-color:#6c5a2a;background:#2b2740}
+.tag[aria-pressed=true]{background:var(--yel);color:#1a1630;border-color:var(--yel)}
+.sec h3{font-size:15px;margin:12px 0 4px;color:var(--mint)}
+.sec h3 small{color:var(--sub);font-weight:500}
+.s{display:inline-flex;align-items:center;gap:5px;font-size:14px;padding:5px 10px;border-radius:10px;background:#222c5c;border:1px solid transparent}
+.s.hl{background:#4a3e12;border-color:var(--yel)}
+.s.dim{opacity:.35}
+.s .n{font-size:10px;font-weight:700;color:#1a1630;background:var(--yel);border-radius:5px;padding:0 4px}
+.s .k{font-size:10px;font-weight:700;color:#0e2a22;background:var(--mint);border-radius:5px;padding:0 4px}
+.s.wait{opacity:.6}
+.s .p{font-size:10px;font-weight:700;color:#1a1630;background:var(--pink);border-radius:5px;padding:0 4px}
+.cross{font-size:14px;color:var(--sub)}
+.s.pl{cursor:pointer}.s.pl::before{content:"";width:0;height:0;border-left:7px solid var(--mint);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.s.now{background:#1d5a49;border-color:var(--mint)}.s.now::before{border:0;width:7px;height:9px;border-left:2.5px solid var(--mint);border-right:2.5px solid var(--mint);box-sizing:border-box}
+.s.off{color:#c6cbe6}
+.s.sug{background:none;border:1px dashed #6a74a8;color:var(--sub)}
+.hide{display:none!important}
+</style>
