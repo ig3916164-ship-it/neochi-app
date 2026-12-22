@@ -6,3 +6,6 @@
 - 古い羊の声3つ（vc_sheepA/D/Y）は残してある。消すかはユーザーに確認
 - Noizの既存の声（柔らかい声・癒し手）の商用条件は未確認（12/23 0:57 に contact@noiz.ai へ問い合わせ済み、返信待ち）。TestFlightには入れたが、公開前に要確認
 - にゃんにゃん・よし＝癒し手、ふか＝夜凪 栞 クリア（自分の声）、むにゃ・こと・てくてく・とろ〜ん＝柔らかい声
+- Codemagic ビルド #53 は成功（publishing まで完了、Apple側の処理待ち）
+- 試聴ページ（slug 652eb24c…、版 1797983165-3834、保存キー onocheck28）：男性8（Kai/Yann/Chris/Hugo/Reid/Hope/Gray/Noah）、女性6（LunaS/LunaY/Sophie/Anna/Misa/Iris）、朗読2・瞑想2（Ellis）。作り方は voice27/build_v27.py・page_v27.py、声色値は voice27/raw/seed.json。男性の残り5（Ash/Eden/Leo/Roy/Sam）は raw にあるがページには未掲載
+- まだ入れていないもの：サウンド一覧の名前変更（12/22のメモ分）、朗読・瞑想の音読さん版のアプリ反映（声が決まってから）、1〜500を1本にしたmp3は app27/out/sheep_1_500.mp3（67分・間4秒）
