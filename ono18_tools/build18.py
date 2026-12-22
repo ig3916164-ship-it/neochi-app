@@ -16,15 +16,16 @@ ST=dict(luna=('すっきり版','耳元で静かにささやくように、と�
 for k,(nm,st,pt) in ST.items():
     seq=[];cnt=[]
     for h in (0,1,2,3):
-        x,sr=load48(f'raw/{k}_{h}.wav');best=None
+        x,sr=load48(f'raw/{k}_{h}.wav');cand=None
         for m in (1.2,1.0,.8,.6,.5,.4,.3):
-            U=[u for u in segs(x,sr,-45,m,.1) if (u[1]-u[0])/sr>=.5]
-            if best is None or abs(len(U)-5)<abs(len(best)-5):best=U
-        M=[];i=0
-        while i<len(best):
-            a,b=best[i]
-            if i+1<len(best) and (b-a)/sr<1.6 and (best[i+1][0]-b)/sr<1.2 and (best[i+1][1]-a)/sr<3.8:M.append((a,best[i+1][1]));i+=2
-            else:M.append((a,b));i+=1
+            best=[u for u in segs(x,sr,-45,m,.1) if (u[1]-u[0])/sr>=.5]
+            M=[];i=0
+            while i<len(best):
+                a,b=best[i]
+                if i+1<len(best) and (b-a)/sr<1.6 and (best[i+1][0]-b)/sr<1.2 and (best[i+1][1]-a)/sr<3.8:M.append((a,best[i+1][1]));i+=2
+                else:M.append((a,b));i+=1
+            if cand is None or abs(len(M)-5)<abs(len(cand)-5):cand=M
+        M=cand
         best=M;M=[]
         for a,b in best:
             if (b-a)/sr>5.5:
