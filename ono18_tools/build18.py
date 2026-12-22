@@ -28,7 +28,7 @@ for k,(nm,st,pt) in ST.items():
         best=M;M=[]
         for a,b in best:
             if (b-a)/sr>5.5:
-                w=int(sr*.05);e=np.convolve(x[a:b]**2,np.ones(w)/w,'same');lo,hi=int(sr*2),(b-a)-int(sr*2);c=a+lo+int(np.argmin(e[lo:hi]));th=e.max()*1e-4;on=np.where(e>th)[0];p1=on[on<c-a];p2=on[on>c-a];M+=[(a,a+int(p1[-1])+int(sr*.1)),(a+int(p2[0])-int(sr*.08),b)]
+                w=int(sr*.05);e=np.convolve(x[a:b]**2,np.ones(w)/w,'same');lo,hi=int(sr*2),(b-a)-int(sr*2);c=a+lo+int(np.argmin(e[lo:hi]));th=e.max()*1e-4;on=np.where(e>th)[0];p1=on[on<c-a];p2=on[on>c-a];g=np.split(p2,np.where(np.diff(p2)>sr*.35)[0]+1);g=[q for q in g if (q[-1]-q[0])/sr>=.4] or g;p2=g[0];M+=[(a,a+int(p1[-1])+int(sr*.1)),(a+int(p2[0])-int(sr*.08),b)]
             else:M.append((a,b))
         best=M
         cnt.append(len(best));print(k,h,len(best),round(len(x)/sr,1),[round((b-a)/sr,1) for a,b in best]);seq+=[(cutw(x,sr,a,b,tail=False),0) for a,b in best]
