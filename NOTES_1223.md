@@ -25,3 +25,8 @@
 - 18:20 TestFlight ビルド #54 成功（commit 38c97df＝羊6声・朗読3・瞑想3・ログ追加）。Apple処理待ち
 - ホームのデザイン案：Designキャンバス slug 093dc882-61ed-4cc2-8dc2-328d53eaf935（気分A〜D、つづきA〜C、新着A〜C）。元ファイルは work/design27/project。ユーザーの選択待ち → 決まったらアプリに実装
 - 質問への回答：古事記・走れメロスの読み聞かせ。日本では1967年以前没の作者は保護期間終了。米国は別ルール（走れメロスは1940年発表＝95年で2035年末までの可能性）→ 配信国を日本だけにするか、宮沢賢治・新美南吉・芥川・漱石を優先
+- 18:31 の依頼：①「最近追加された音」「前回のつづき」は今のアプリの形のまま小さく直す → app27/patch27f.py（カード高さ150→124、NEWは右上、再生ボタンはアイコンの隣、「Nつの音」は右下）。アプリ commit f908ee5・push 済み、TestFlightは未ビルド（頼まれたら）
+- ② デザインのキャンバス（slug 093dc882-…）に2ページ目「2回目 気分とレシピ」を追加（版 1798020294-4360、開くと2ページ目）。気分1〜3（Kibun1-3：仕組みは今のまま＝上に横並びの項目→下にミックス）、レシピ画面A〜C（RecipeA 流れが見えるカード／RecipeB お品書き／RecipeC 1枚ずつめくる。どれも公式・マイのタブが動く）、提案1〜4（Plus1 おまかせ／Plus2 こんだて／Plus3 ひな形からつくる／Plus4 月が満ちるレシピ帳。どれもサーバーなし。「みんなとシェア」は入れていない）
+- 作り方：work/design27/gen/（common.py・mood.py・recipe.py・plus.py・index.py で project/*.dc.html と canvas.json を書き出す。assets.json＝キャンバスに上げた画像の番号、data.json＝アプリから取り出した公式レシピのデータ）。手元の確認は `python3 shot.py <名前>[:状態JSON]`（render.js で直して /tmp/t29 に画像。あふれ・44px未満のボタンも出る）
+- キャンバスの確認のコツ：動きは「再生」中だけ効く。auto_look で `--click 'iframe:visible >> nth=<並び順> >> internal:control=enter-frame >> role=button >> nth=0'`（アートボードの中を選ぶ）→ `--click 'role=button >> nth=1'`（再生）→ `iframe:visible >> nth=0 >> internal:control=enter-frame >> role=button >> nth=<n>`。気分1・レシピA・C・提案1・2・3で動くことを確認済み
+- ユーザーの返事待ち：気分はどれか／レシピ画面はA・B・Cどれか／足す要素はどれか。決まったらアプリに実装。カードの直し（f908ee5）のTestFlightも頼まれたら

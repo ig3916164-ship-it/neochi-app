@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>気分2 色のチップと一覧</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none;text-align:left}
+.hs{overflow-x:auto;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.ai{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ai .f{fill:currentColor;fill-opacity:.24}
+.rt>*{flex-shrink:0}p,.ka{word-break:keep-all;overflow-wrap:anywhere}.bal{text-wrap:balance}
+
+</style>
+</helmet>
+<div class="rt" style="width: 390px; height: 550px; box-sizing: border-box; padding: 24px 16px; background: #14182a; color: #f2f1f4; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<h1 style="margin: 0 0 12px; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif">いまの気分は？</h1>
+<div class="hs" style="display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px">
+<button onClick="{{pick.sleep}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.sleep.bg}}; color: {{c.sleep.fg}}; border: 1px solid {{c.sleep.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.sleep.dot}}"></i>早く眠る</button>
+<button onClick="{{pick.relax}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.relax.bg}}; color: {{c.relax.fg}}; border: 1px solid {{c.relax.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.relax.dot}}"></i>リラックス</button>
+<button onClick="{{pick.calm}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.calm.bg}}; color: {{c.calm.fg}}; border: 1px solid {{c.calm.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.calm.dot}}"></i>不安をほどく</button>
+<button onClick="{{pick.stress}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.stress.bg}}; color: {{c.stress.fg}}; border: 1px solid {{c.stress.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.stress.dot}}"></i>ストレス解消</button>
+<button onClick="{{pick.think}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.think.bg}}; color: {{c.think.fg}}; border: 1px solid {{c.think.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.think.dot}}"></i>考えごとが止まらない</button>
+<button onClick="{{pick.lonely}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.lonely.bg}}; color: {{c.lonely.fg}}; border: 1px solid {{c.lonely.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.lonely.dot}}"></i>さみしい夜</button>
+<button onClick="{{pick.wake}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.wake.bg}}; color: {{c.wake.fg}}; border: 1px solid {{c.wake.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.wake.dot}}"></i>夜中に目がさめた</button>
+<button onClick="{{pick.nap}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.nap.bg}}; color: {{c.nap.fg}}; border: 1px solid {{c.nap.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.nap.dot}}"></i>ちょっとお昼寝</button>
+<button onClick="{{pick.focus}}" style="flex: none; height: 44px; padding: 0 15px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 13.500px/1 'Zen Maru Gothic', sans-serif; background: {{c.focus.bg}}; color: {{c.focus.fg}}; border: 1px solid {{c.focus.bd}}"><i style="width: 8px; height: 8px; border-radius: 50%; background: {{c.focus.dot}}"></i>集中</button>
+<i style="flex: none; width: 1px"></i>
+</div>
+<sc-if value="{{is.sleep}}" hint-placeholder-val="{{true}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #28324c; border: 1px solid #455983">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #7fa8f0">早く眠りたい夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">5つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/e3482e84400251d2acbcf1afc1b007ab" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">海の底でねむる</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">海中・低い水のうねり・こもった水の夢</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #7fa8f0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#7fa8f0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/608f3df61face23a4ecef9160bf0651d" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">雨と焚き火</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">小雨・焚き火</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #7fa8f0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#7fa8f0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/adc84cfc1dfb51c6727995644a3edc41" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">遠い雷の夜</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">雷雨・遠雷・グリーンノイズ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #7fa8f0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#7fa8f0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/276bee04e81272cc4d45915e399c3830" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">深い眠りの毛布</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ブラウンノイズ・窓に当たる雨</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #7fa8f0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#7fa8f0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/6fda6e82812cbfc107491e436cb608e3" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">雪の山小屋</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">雪の夜・薪ストーブ・冬の風</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #7fa8f0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#7fa8f0"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.relax}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #2a3844; border: 1px solid #4c6c68">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #8fd6b0">ほっとしたい夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">4つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/7e57aa5ba21d397be35db71088d2fba0" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">森のせせらぎ</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">川のせせらぎ・鳥・葉ずれ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #8fd6b0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#8fd6b0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/35e5063b094510ef59442728d37752eb" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">星の海をただよう</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">宇宙・低い水のうねり</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #8fd6b0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#8fd6b0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/0cf88edc9209eedb210c712c10fbaabd" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">湖畔のゆうべ</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">湖・虫・松林の風</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #8fd6b0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#8fd6b0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/7ae7255d0860385d70f50037cd4b0865" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">竹の湯殿</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">竹から流れる水・竹林・虫</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #8fd6b0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#8fd6b0"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.calm}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #31344d; border: 1px solid #645f84">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #c8b6f2">不安をほどきたい夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">4つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/707613f1b868077b58b5f0b60d0a322f" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">そよ風の竹林</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">竹林・松林の風</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #c8b6f2; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#c8b6f2"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/851c52ef610008815e5e0accde3cc765" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">雪の夜、火のそば</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">雪の夜・暖炉</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #c8b6f2; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#c8b6f2"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/06afeb061129318c6d6097fbe52b50f8" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">だれかの鼓動</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">心音・呼吸</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #c8b6f2; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#c8b6f2"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/92f6c4e34bd7dce359a741800d2a484b" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">おなかの中のぬくもり</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">胎内音・心音</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #c8b6f2; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#c8b6f2"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.stress}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #37333d; border: 1px solid #745d51">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #f0b27a">モヤモヤを流したい夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">4つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/8cf65acf09a1f50fbc2c4b0ce6e74138" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">夏の夜の田んぼ</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">田んぼのカエル・鈴虫・フクロウ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f0b27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f0b27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/38999cc0b8fc0318f0e110e4e025282c" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">夜行バスと雨</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">夜行バスの車内・車の中で聞く雨</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f0b27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f0b27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/abf64d4e663d29d6548e7437ca5f90dc" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">秋の夜長</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">秋の虫・雨上がりの街</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f0b27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f0b27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/4c0c0d4ec45c4473717fe68fcc3c38cf" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">波にまかせて</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">海の波・穏やかな波打ち</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f0b27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f0b27a"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.think}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #2c3349; border: 1px solid #525e79">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #9fb4d8">考えごとが止まらない夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">3つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/ff370ac8fb5e81cb028e0d6c7045475d" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">頭を洗い流す雨</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">屋根に落ちる雨・ブラウンノイズ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #9fb4d8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#9fb4d8"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/4947df3e0999a3bed873761d337e8870" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">ノイズのカーテン</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ピンクノイズ・低い水のうねり</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #9fb4d8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#9fb4d8"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/9aa83b461521d6e9d00a2cd39df6c914" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">しずくを数える</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">水時計・鍾乳洞のしずく・洞窟</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #9fb4d8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#9fb4d8"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.lonely}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #373245; border: 1px solid #75596b">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #f2a7b8">さみしい夜に</span>
+<span style="font-size: 12px; color: #b6b9c6">3つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/ce5369b90cf382ff5a6ccefea7d1283e" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">となりで眠るネコ</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ネコのゴロゴロ・暖炉</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2a7b8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2a7b8"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/300e06557da5774c022d623b001a138c" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">だれかの寝息</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">寝息・心音</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2a7b8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2a7b8"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/f5c16913f8b4c8e66e2b4a519d4087de" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">子守唄の部屋</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">子守唄のハミング・小雨</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2a7b8; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2a7b8"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.wake}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #2d314b; border: 1px solid #57577f">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #a9a3e6">夜中に目がさめたときに</span>
+<span style="font-size: 12px; color: #b6b9c6">3つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/6d0cd13aae43c0e60f85b8a018874ec7" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">もう一度まどろむ</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ブラウンノイズ・低音ドローン</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a9a3e6; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a9a3e6"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/6f73ae2a600caec68661f19021b6fe3d" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">しんとした雪原</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">雪の夜・冬の風</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a9a3e6; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a9a3e6"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/b389f53ab95c5751a0df704af667b5a9" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">遠くの田園</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">田園・田んぼの夜の虫</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a9a3e6; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a9a3e6"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.nap}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #2d3842; border: 1px solid #566f61">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #a8dca0">ちょっとお昼寝に</span>
+<span style="font-size: 12px; color: #b6b9c6">3つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/c0dee68bc2e03267d4ec77c562c1d1f1" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">木もれ日の昼寝</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">雑木林・葉ずれ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a8dca0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a8dca0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/26a7e88ceaa29f28ce384c841c766528" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">午後の電車</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">電車の中・窓に当たる雨</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a8dca0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a8dca0"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/4f1ff27e1ce2284cdb663b18d2501c2f" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">ハンモックと波</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">穏やかな波打ち・カモメ・松林の風</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #a8dca0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#a8dca0"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{is.focus}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 14px; border-radius: 22px; padding: 4px 14px 6px; background: #37373d; border: 1px solid #756b51">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 42px">
+<span style="font: 700 13px/1 'Zen Maru Gothic', sans-serif; color: #f2d27a">集中したいときに</span>
+<span style="font-size: 12px; color: #b6b9c6">4つのミックス</span>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/ac7b4877fff6de66c4f5e8e19e9699a0" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">宇宙ステーション</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">宇宙・ピンクノイズ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2d27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2d27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/c294a0c7f70c933edeeee1c1b20063db" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">雨の喫茶店</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">喫茶店・窓に当たる雨</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2d27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2d27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/535dca03c0f89c1533fad6ae3b7034b5" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">深夜の机</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">時計の針・暖炉・ブラウンノイズ</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2d27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2d27a"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; height: 68px; border-top: 1px solid rgba(255,255,255,.08)">
+<img alt="" src="/_blob/d186684d29082b92ede04995c1d8bef2" style="flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<b style="font: 700 15px/1.35 'Zen Maru Gothic', sans-serif">夜の図書館</b>
+<span style="font-size: 12px; line-height: 1.4; color: #b6b9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ペンと紙・小雨・時計の針</span>
+</span>
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.500px solid #f2d27a; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#f2d27a"></path></svg></span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}">
+<p style="margin: 18px 0 0; font-size: 13px; line-height: 1.7; color: #a8a9b1">気分をえらぶと、ぴったりのミックスがここに出ます。</p>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":550}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 'sleep' }; }
+  renderVals() {
+    const C = {"sleep": "#7fa8f0", "relax": "#8fd6b0", "calm": "#c8b6f2", "stress": "#f0b27a", "think": "#9fb4d8", "lonely": "#f2a7b8", "wake": "#a9a3e6", "nap": "#a8dca0", "focus": "#f2d27a"};
+    const k = this.state.k, is = {}, c = {}, pick = {};
+    Object.keys(C).forEach((x) => {
+      const on = k === x, col = C[x];
+      is[x] = on;
+      pick[x] = () => this.setState({ k: on ? null : x });
+      c[x] = on ? { bg: col, fg: '#14182a', bd: col, dot: '#14182a' } : { bg: 'rgba(255,255,255,.05)', fg: '#f2f1f4', bd: 'rgba(255,255,255,.14)', dot: col };
+    });
+    return { is, c, pick, none: !k };
+  }
+}
+</script>
+</body>
+</html>

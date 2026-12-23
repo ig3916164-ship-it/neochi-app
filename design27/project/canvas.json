@@ -1,16 +1,272 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-23T09:20:00Z"},"title":"ねおちレシピ ホームのデザイン案","launch":{"view":"canvas"},"pages":[],"boards":{
-"Main.dc.html":{"x":0,"y":0,"w":390,"h":560,"title":"気分A 絵でえらぶ","is_interactive":true},
-"MoodB.dc.html":{"x":470,"y":0,"w":390,"h":560,"title":"気分B ことばでえらぶ","is_interactive":true},
-"MoodC.dc.html":{"x":940,"y":0,"w":390,"h":560,"title":"気分C 星でえらぶ","is_interactive":true},
-"MoodD.dc.html":{"x":1410,"y":0,"w":390,"h":560,"title":"気分D からだとあたまで決める","is_interactive":true},
-"ResumeA.dc.html":{"x":0,"y":960,"w":390,"h":430,"title":"つづきA 大きな1枚"},
-"ResumeB.dc.html":{"x":470,"y":960,"w":390,"h":430,"title":"つづきB レコード"},
-"ResumeC.dc.html":{"x":940,"y":960,"w":390,"h":430,"title":"つづきC 夜ごとの記録"},
-"NewA.dc.html":{"x":0,"y":1790,"w":390,"h":610,"title":"新着A まるい輪"},
-"NewB.dc.html":{"x":470,"y":1790,"w":390,"h":480,"title":"新着B ジャンルの引き出し","is_interactive":true},
-"NewC.dc.html":{"x":940,"y":1790,"w":390,"h":480,"title":"新着C 番号つきリスト"}
-},"order":["Main.dc.html","MoodB.dc.html","MoodC.dc.html","MoodD.dc.html","ResumeA.dc.html","ResumeB.dc.html","ResumeC.dc.html","NewA.dc.html","NewB.dc.html","NewC.dc.html"],"notes":{
-"t1":{"x":0,"y":-240,"text":"いまの気分は？","kind":"title1","maxW":1800},
-"t2":{"x":0,"y":720,"text":"前回のつづき","kind":"title1","maxW":1330},
-"t3":{"x":0,"y":1550,"text":"最近追加された音","kind":"title1","maxW":1330}
-},"designSystems":[]}
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-23T09:20:00Z"
+},
+"title": "ねおちレシピ ホームのデザイン案",
+"launch": {
+"view": "canvas",
+"page": "p2"
+},
+"pages": [
+{
+"id": "p1",
+"name": "1回目の案"
+},
+{
+"id": "p2",
+"name": "2回目 気分とレシピ"
+}
+],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 560,
+"title": "気分A 絵でえらぶ",
+"is_interactive": true,
+"page": "p1"
+},
+"MoodB.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 560,
+"title": "気分B ことばでえらぶ",
+"is_interactive": true,
+"page": "p1"
+},
+"MoodC.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 560,
+"title": "気分C 星でえらぶ",
+"is_interactive": true,
+"page": "p1"
+},
+"MoodD.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 560,
+"title": "気分D からだとあたまで決める",
+"is_interactive": true,
+"page": "p1"
+},
+"ResumeA.dc.html": {
+"x": 0,
+"y": 960,
+"w": 390,
+"h": 430,
+"title": "つづきA 大きな1枚",
+"page": "p1"
+},
+"ResumeB.dc.html": {
+"x": 470,
+"y": 960,
+"w": 390,
+"h": 430,
+"title": "つづきB レコード",
+"page": "p1"
+},
+"ResumeC.dc.html": {
+"x": 940,
+"y": 960,
+"w": 390,
+"h": 430,
+"title": "つづきC 夜ごとの記録",
+"page": "p1"
+},
+"NewA.dc.html": {
+"x": 0,
+"y": 1790,
+"w": 390,
+"h": 610,
+"title": "新着A まるい輪",
+"page": "p1"
+},
+"NewB.dc.html": {
+"x": 470,
+"y": 1790,
+"w": 390,
+"h": 480,
+"title": "新着B ジャンルの引き出し",
+"is_interactive": true,
+"page": "p1"
+},
+"NewC.dc.html": {
+"x": 940,
+"y": 1790,
+"w": 390,
+"h": 480,
+"title": "新着C 番号つきリスト",
+"page": "p1"
+},
+"Kibun1.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 372,
+"title": "気分1 下線のタブと絵のカード",
+"page": "p2",
+"is_interactive": true
+},
+"Kibun2.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 550,
+"title": "気分2 色のチップと一覧",
+"page": "p2",
+"is_interactive": true
+},
+"Kibun3.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 392,
+"title": "気分3 アイコンつきチップと表紙の棚",
+"page": "p2",
+"is_interactive": true
+},
+"RecipeA.dc.html": {
+"x": 0,
+"y": 960,
+"w": 390,
+"h": 1120,
+"title": "レシピA 流れが見えるカード",
+"page": "p2",
+"is_interactive": true
+},
+"RecipeB.dc.html": {
+"x": 470,
+"y": 960,
+"w": 390,
+"h": 1124,
+"title": "レシピB お品書き",
+"page": "p2",
+"is_interactive": true
+},
+"RecipeC.dc.html": {
+"x": 940,
+"y": 960,
+"w": 390,
+"h": 812,
+"title": "レシピC 1枚ずつめくる",
+"page": "p2",
+"is_interactive": true
+},
+"Plus1.dc.html": {
+"x": 0,
+"y": 2494,
+"w": 390,
+"h": 984,
+"title": "提案1 おまかせ",
+"page": "p2",
+"is_interactive": true
+},
+"Plus2.dc.html": {
+"x": 470,
+"y": 2494,
+"w": 390,
+"h": 696,
+"title": "提案2 こんだて",
+"page": "p2",
+"is_interactive": true
+},
+"Plus3.dc.html": {
+"x": 940,
+"y": 2494,
+"w": 390,
+"h": 960,
+"title": "提案3 ひな形からつくる",
+"page": "p2",
+"is_interactive": true
+},
+"Plus4.dc.html": {
+"x": 1410,
+"y": 2494,
+"w": 390,
+"h": 1172,
+"title": "提案4 月が満ちるレシピ帳",
+"page": "p2",
+"is_interactive": true
+}
+},
+"order": [
+"Main.dc.html",
+"MoodB.dc.html",
+"MoodC.dc.html",
+"MoodD.dc.html",
+"ResumeA.dc.html",
+"ResumeB.dc.html",
+"ResumeC.dc.html",
+"NewA.dc.html",
+"NewB.dc.html",
+"NewC.dc.html",
+"Kibun1.dc.html",
+"Kibun2.dc.html",
+"Kibun3.dc.html",
+"RecipeA.dc.html",
+"RecipeB.dc.html",
+"RecipeC.dc.html",
+"Plus1.dc.html",
+"Plus2.dc.html",
+"Plus3.dc.html",
+"Plus4.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -240,
+"text": "いまの気分は？",
+"kind": "title1",
+"maxW": 1800,
+"page": "p1"
+},
+"t2": {
+"x": 0,
+"y": 720,
+"text": "前回のつづき",
+"kind": "title1",
+"maxW": 1330,
+"page": "p1"
+},
+"t3": {
+"x": 0,
+"y": 1550,
+"text": "最近追加された音",
+"kind": "title1",
+"maxW": 1330,
+"page": "p1"
+},
+"t2m": {
+"x": 0,
+"y": -240,
+"text": "いまの気分は？（仕組みは今のまま、見た目の案）",
+"kind": "title1",
+"maxW": 1330,
+"page": "p2"
+},
+"t2r": {
+"x": 0,
+"y": 720,
+"text": "レシピ画面（3つの方向）",
+"kind": "title1",
+"maxW": 1330,
+"page": "p2"
+},
+"t2x": {
+"x": 0,
+"y": 2254,
+"text": "レシピに足せるもの（提案）",
+"kind": "title1",
+"maxW": 1800,
+"page": "p2"
+}
+},
+"designSystems": []
+}

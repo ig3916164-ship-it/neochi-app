@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>提案1 おまかせ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none;text-align:left}
+.hs{overflow-x:auto;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.ai{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ai .f{fill:currentColor;fill-opacity:.24}
+.rt>*{flex-shrink:0}p,.ka{word-break:keep-all;overflow-wrap:anywhere}.bal{text-wrap:balance}
+
+</style>
+</helmet>
+<div class="rt" style="width: 390px; height: 984px; box-sizing: border-box; padding: 20px 16px 24px; background: #14182a; color: #f2f1f4; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; gap: 4px; margin-bottom: 22px">
+<span style="position: relative; flex: 1; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: transparent; color: #a8a9b1">公式レシピ</span>
+<span style="position: relative; flex: 1; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: transparent; color: #a8a9b1">マイレシピ</span>
+<span style="position: relative; flex: 1; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: #e6da92; color: #1c2230">おまかせ<i style="position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 2px; background: #e6da92; transform: rotate(45deg)"></i></span>
+</div>
+<h1 style="margin: 0; font: 700 21px/1.4 'Zen Maru Gothic', sans-serif">3つ答えるだけで、今夜の1本</h1>
+<p style="margin: 5px 0 20px; font-size: 12.5px; line-height: 1.7; color: #a8a9b1">えらんだ答えから、アプリが音をならべます。</p>
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(230,218,146,.16); color: #e6da92; font: 700 12px/22px 'Zen Maru Gothic', sans-serif; text-align: center">1</span><b style="font: 700 14.5px/1.4 'Zen Maru Gothic', sans-serif">いまの気分は？</b></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{q1}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" style="flex: 0 1 auto; height: 44px; padding: 0 16px; border-radius: 22px; box-sizing: border-box; text-align: center; white-space: nowrap; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}}">{{c.n}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(230,218,146,.16); color: #e6da92; font: 700 12px/22px 'Zen Maru Gothic', sans-serif; text-align: center">2</span><b style="font: 700 14.5px/1.4 'Zen Maru Gothic', sans-serif">長さは？</b></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{q2}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" style="flex: 1 1 0; height: 44px; padding: 0 16px; border-radius: 22px; box-sizing: border-box; text-align: center; white-space: nowrap; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}}">{{c.n}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(230,218,146,.16); color: #e6da92; font: 700 12px/22px 'Zen Maru Gothic', sans-serif; text-align: center">3</span><b style="font: 700 14.5px/1.4 'Zen Maru Gothic', sans-serif">好きな音は？</b></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{q3}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" style="flex: 1 1 auto; height: 44px; padding: 0 16px; border-radius: 22px; box-sizing: border-box; text-align: center; white-space: nowrap; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}}">{{c.n}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="margin-top: 22px; border-radius: 26px; padding: 18px 16px 16px; background: #1f2433; border: 1px solid rgba(230,218,146,.4); display: flex; flex-direction: column">
+<span style="font: 700 11.5px/1.3 'Zen Maru Gothic', sans-serif; letter-spacing: .1em; color: #e6da92">今夜のおまかせ</span>
+<b style="margin-top: 6px; font: 700 21px/1.35 'Zen Maru Gothic', sans-serif">{{name}}</b>
+<span style="margin-top: 4px; font-size: 12px; color: #a8a9b1">{{meta}}</span>
+<span style="display: flex; gap: 2px; align-items: center; margin: 14px 0 8px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<i style="flex: {{s.min}} 1 0; height: 10px; border-radius: 5px; background: {{s.col}}"></i>
+</sc-for>
+<i style="flex: 0 0 24px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(230,218,146,.6), rgba(230,218,146,0))"></i>
+</span>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; height: 36px">
+<span style="flex: none; width: 20px; height: 20px; border-radius: 50%; background: {{s.col}}; color: #1c2230; font: 700 11px/20px 'Zen Maru Gothic', sans-serif; text-align: center">{{s.no}}</span>
+<span style="flex: 1; font-size: 14px">{{s.n}}</span>
+<span style="flex: none; font-size: 12.5px; color: #a8a9b1">{{s.t}}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 12px; line-height: 1.5; color: #e6da92"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"></path></svg><span>おわったあとは、{{base}}が朝まで</span></div>
+<div style="display: flex; gap: 10px; margin-top: 16px">
+<button style="flex: 1.3; height: 50px; border-radius: 25px; background: #e6da92; color: #1c2230; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 15px/1 'Zen Maru Gothic', sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#1c2230"></path></svg>これを流す</button>
+<button style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid rgba(255,255,255,.24); box-sizing: border-box; text-align: center; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif">レシピ帳に保存</button>
+</div>
+</div>
+<button onClick="{{again}}" style="height: 48px; text-align: center; font: 700 13.5px/1 'Zen Maru Gothic', sans-serif; color: #e6da92">べつの組み合わせにする</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":984}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 'sleep', l: 30, s: 'rain', v: 0 }; }
+  renderVals() {
+    const M = [['sleep', '早く眠りたい', 'すとんと眠る', 'ブラウンノイズ', '#7fa8f0'], ['relax', 'ほっとしたい', 'ほっとする', '葉ずれ', '#8fd6b0'],
+      ['think', '考えごとが止まらない', '頭をからっぽにする', 'ピンクノイズ', '#9fb4d8'], ['lonely', 'さみしい', 'ひとりじゃない', '寝息', '#f2a7b8']];
+    const S = [['rain', '雨', '雨の夜', '屋根に落ちる雨', ['小雨', '窓に当たる雨', '遠雷', '軒先の水滴'], ['#6fa6cf', '#7a8fd6', '#7a72c9', '#7fb0bf']],
+      ['fire', '火', '火のそば', '焚き火のパチパチ', ['暖炉', '薪ストーブ', '森林', '虫'], ['#f0a457', '#e58a5c', '#46b26a', '#9bb33c']],
+      ['water', '水', '水べ', '川のせせらぎ', ['水を注ぐ', '水滴', '湖', '穏やかな波打ち'], ['#86c8d8', '#62a9d8', '#5fb7b0', '#7fa8f0']],
+      ['whisper', 'ささやき', 'ささやき', '小雨（静か）', ['とろ〜ん', 'すやすや', 'ふかふか', 'むにゃむにゃ'], ['#ff8fb3', '#d9a3c7', '#e5ad85', '#c8b6f2']]];
+    const L = [[15, [4, 5, 6]], [30, [6, 8, 8, 8]], [45, [7, 9, 9, 10, 10]]];
+    const st = this.state, on = { bg: '#e6da92', fg: '#1c2230', bd: '#e6da92' }, off = { bg: 'rgba(255,255,255,.05)', fg: '#f2f1f4', bd: 'rgba(255,255,255,.16)' };
+    const chip = (key, val, n) => Object.assign({ n, pick: () => this.setState({ [key]: val, v: 0 }) }, st[key] === val ? on : off);
+    const m = M.find((x) => x[0] === st.m), s = S.find((x) => x[0] === st.s), mins = L.find((x) => x[0] === st.l)[1];
+    const steps = mins.map((min, i) => {
+      const last = i === mins.length - 1, j = (i + st.v) % 4;
+      return { no: i + 1, n: last ? m[3] : s[4][j], col: last ? m[4] : s[5][j], min, t: min + '分' };
+    });
+    return {
+      q1: M.map((x) => chip('m', x[0], x[1])), q2: L.map((x) => chip('l', x[0], x[0] + '分')), q3: S.map((x) => chip('s', x[0], x[1])),
+      name: m[2] + s[2], meta: steps.length + 'つの音・約' + st.l + '分・朝まで', steps, base: s[3],
+      again: () => this.setState({ v: st.v + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>
