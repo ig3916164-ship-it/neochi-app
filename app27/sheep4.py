@@ -7,16 +7,26 @@ def load48(f):
     x,sr=mono(f)
     if sr!=SR:x=ss.resample_poly(x,SR,sr)
     return x
-def unpack(v):
-    os.makedirs(f'raw_{v}',exist_ok=True);d=open(f'/mnt/user-data/uploads/Downloads/ondoku_{v}500.bin','rb').read();i=0;n=0
+def unpack(v,p=None):
+    os.makedirs(f'raw_{v}',exist_ok=True);d=open(p or f'/mnt/user-data/uploads/Downloads/ondoku_{v}500.bin','rb').read();i=0;n=0
     while i<len(d):
-        k=d[i:i+24].rstrip(b'\0').decode();i+=24;L=struct.unpack('<I',d[i:i+4])[0];i+=4;assert re.fullmatch(r'[a-z]+_\d{3}',k);open(f'raw_{v}/{k}.wav','wb').write(d[i:i+L]);i+=L;n+=1
+        k=d[i:i+24].rstrip(b'\0').decode();i+=24;L=struct.unpack('<I',d[i:i+4])[0];i+=4;assert re.fullmatch(r'[a-zA-Z]+_\d{3}',k);vv=re.sub('[ABS]$','',k.split('_')[0]);os.makedirs(f'raw_{vv}',exist_ok=True);open(f'raw_{vv}/{k}.wav','wb').write(d[i:i+L]);i+=L;n+=1
     return n
 def build(v,D):
     units=[];bad=[];used=[]
     def split(x):
+        r=split1(x,False)
+        return r if r[1] else (lambda r2:r2 if r2[1] else r)(split1(x,True))
+    def split1(x,mg):
         # 切り方の候補：①「羊が」「N匹」が交互に10かたまりになる切り方 ②いちばん大きい間4つ。5匹とも「羊が」（0.5〜1.4秒）で始まり、声の長さがそろう方をえらぶ
         S=[u for u in segs(x,SR,-45,.15,.08)];S=[u for u in S if (u[1]-u[0])/SR>=.12 or rmsdb(x[u[0]:u[1]])>-35]
+        # ごく短い音（0.25秒未満の息や口の音）は、前の音にくっつけて考える（先頭にあるときは次の音に）
+        M=[]
+        for j,u in enumerate(S):
+            if (u[1]-u[0])/SR<.25 and M:M[-1]=(M[-1][0],u[1])
+            else:M.append(u)
+        if len(M)>1 and (M[0][1]-M[0][0])/SR<.25:M=[(M[0][0],M[1][1])]+M[2:]
+        if mg:S=M
         gaps=[(S[j+1][0]-S[j][1])/SR for j in range(len(S)-1)];cands=[]
         for thr in (.45,.4,.5,.36,.55,.6,.32,.66):
             ph=[[0]]
@@ -28,13 +38,25 @@ def build(v,D):
         best=None
         for cut in cands:
             bb=[0]+[j+1 for j in cut]+[len(S)];vd=[(e-a)/SR for a,e in S];ul=[sum(vd[bb[j]:bb[j+1]]) for j in range(5)];hd=[vd[bb[j]] for j in range(5)];m=sorted(ul[:4])[1]
-            ok=all(.5<=h<=1.45 for h in hd) and all(m*.7<=u<=m*1.4 for u in ul[:4]) and m*.3<=ul[4]<=m*1.4 and min(gaps[j] for j in cut)>=.5
+            ok=all(.5<=h<=1.8 for h in hd) and all(m*.7<=u<=m*1.4 for u in ul[:4]) and m*.3<=ul[4]<=m*1.4 and min(gaps[j] for j in cut)>=.5
             sc=(0 if ok else 1,-min(gaps[j] for j in cut))
             if best is None or sc<best[0]:best=(sc,cut,ok)
         if best is None:return None,False,S
         return best[1],best[2],S
+    def split_n(x,n):
+        S=[u for u in segs(x,SR,-45,.15,.08)];S=[u for u in S if (u[1]-u[0])/SR>=.12 or rmsdb(x[u[0]:u[1]])>-35];gaps=[(S[j+1][0]-S[j][1])/SR for j in range(len(S)-1)]
+        cut=sorted(sorted(range(len(gaps)),key=lambda j:-gaps[j])[:n-1]);bb=[0]+[j+1 for j in cut]+[len(S)];return [cutw(x,SR,S[bb[j]][0],S[bb[j+1]-1][1],tail=False) for j in range(n)]
     for c in range(100):
         key=f'{v}_{c:03d}';pick=None
+        fs=[f'raw_{v}/{v}S_{n:03d}.wav' for n in range(5*c+1,5*c+6)]
+        if all(os.path.exists(f) for f in fs):   # 1匹ずつ作り直した回
+            segu=[]
+            for f in fs:
+                x1=load48(f);S1=segs(x1,SR,-45,.15,.08);segu.append(cutw(x1,SR,S1[0][0],S1[-1][1],tail=False))
+            units.append((segu,rmsdb(np.concatenate(segu)),0));used.append(c);print('  1匹ずつ作り直した回',key,[round(len(u)/SR,1) for u in segu]);continue
+        fa,fb=f'raw_{v}/{v}A_{c:03d}.wav',f'raw_{v}/{v}B_{c:03d}.wav'
+        if os.path.exists(fa) and os.path.exists(fb):   # 文を3匹＋2匹に分けて作り直した回
+            xa,xb=load48(fa),load48(fb);segu=split_n(xa,3)+split_n(xb,2);units.append((segu,rmsdb(np.concatenate(segu)),round((len(xa)+len(xb))/SR,1)));used.append(c);print('  分けて作り直した回',key,[round(len(u)/SR,1) for u in segu]);continue
         for f in (f'raw_{v}/{key}.wav',f'raw_{v}/redo/{key}.wav',f'raw_{v}/redo2/{key}.wav'):
             if not os.path.exists(f):continue
             x=load48(f);cut,ok,S=split(x)
@@ -66,6 +88,7 @@ def build(v,D):
     # 聞いて確かめる用：1〜10匹（間4秒）
     sf.write(f'out/{v}_1_10.wav',asm(allu[:10]),SR,subtype='PCM_16')
     return sum(d for _,d in IDX)/60
-for v,D in (('kai','K'),('luna','L'),('hugo','G'),('hope','P')):
+if len(sys.argv)>2 and sys.argv[1]=='unpack':print('unpack',unpack('x',sys.argv[2]));sys.exit()
+for v,D in [x for x in (('kai','K'),('luna','L'),('hugo','G'),('hope','P'),('chloe','C')) if len(sys.argv)<2 or x[0] in sys.argv[1:]]:
     if not os.path.isdir(f'raw_{v}') or len(os.listdir(f'raw_{v}'))<100:print(v,'unpack',unpack(v))
     r=build(v,D);print(v,'声の合計 %.1f分'%r if r else 'NG')

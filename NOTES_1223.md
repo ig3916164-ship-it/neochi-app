@@ -18,3 +18,5 @@
 - long27/：texts27.py（台本）→ jobs27.py（168回ぶん、meta27.json に文ごとの間）→ 音読さんで生成中（__O3 に story*/medi*）→ build_long.py <pack…> で snd/vc/*.m4a と out/dur.json
 - 聞きくらべページ（版 1797995940-0d3c、onocheck29）は女性の比較用。作業が終わったら必要に応じて入れ替え
 - アプリは未コミットの変更あり（patch27c）。全部そろったら commit → push。TestFlightはユーザーが頼んだら
+- 13:25 羊6声をアプリに反映して push 済み（patch27d.py sheep 適用済み）。Chloeは chloe_020/071/076/082 を1匹ずつ作り直し（chloeS_NNN）、Hopeは 087 を3匹＋2匹に分けて作り直し。残り：朗読・瞑想（音読さんで生成中）→ 全部できたら __pack（keys: story*/medi*、1本100MB前後なので2〜3個に分ける）→ stage → `cd long27 && python3 build_long.py <bin…>` → `cd app27 && python3 patch27d.py long` → 文法チェック → commit/push → 報告
+- ユーザーに質問中：ダウンロード中に鳴らないのは①タップした音自体がDL中 ②前に聞けた音が別のDL中に鳴らない、のどちらか
