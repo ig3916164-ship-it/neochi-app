@@ -54,17 +54,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mv{position:absolute;left:0;top:0;width:473.6px;height:292.5px;will-change:transform}
 .mv>img{position:absolute;left:0;top:0;width:473.6px;height:292.5px;opacity:0;visibility:hidden;pointer-events:none;-webkit-user-drag:none}
 .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,24,42,0) 84%,#14182a 100%),linear-gradient(90deg,#14182a 0,rgba(20,24,42,0) 5%,rgba(20,24,42,0) 95%,#14182a 100%)}
-.pops{position:absolute;left:0;top:0;width:390px;height:292.5px;z-index:5;pointer-events:none;filter:saturate(.86) brightness(.97)}
-.psh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(28,16,4,.9),rgba(28,16,4,0));opacity:0}
-.ly{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform}
-.arch{width:218px;height:172px;border-radius:109px 109px 4px 4px;background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--pc) 66%,#f1e6cb),color-mix(in srgb,var(--pc) 78%,#b89a6a) 62%,color-mix(in srgb,var(--pc) 58%,#4e3414));box-shadow:inset 0 0 0 3.5px rgba(238,228,204,.9),inset 0 0 0 4.5px rgba(60,40,10,.14),inset 0 -40px 36px -20px rgba(34,20,4,.5),0 1px 0 rgba(255,250,235,.5);overflow:hidden}
-.arch::after{content:"";position:absolute;inset:0;background:url(tex/paper.jpg) 0 0/140px;mix-blend-mode:multiply;opacity:.8}
-.arch svg{position:absolute;inset:0;width:100%;height:100%}
-.hill{width:96px;height:58px;border-radius:60% 60% 3px 3px/90% 90% 3px 3px;background:url(tex/paper.jpg) 0 0/120px,linear-gradient(180deg,#ece0c2,#c9b78e);background-blend-mode:multiply;box-shadow:inset 0 1.5px 0 rgba(255,250,235,.85),inset 0 -16px 14px -8px rgba(34,20,4,.32),0 2px 4px rgba(34,20,4,.35)}
-.obj{width:200px;height:150px;display:flex;align-items:flex-end;justify-content:center}
-.obj img{max-width:192px;max-height:146px;filter:drop-shadow(1.5px 0 0 #efe5cc) drop-shadow(-1.5px 0 0 #efe5cc) drop-shadow(0 1.5px 0 #efe5cc) drop-shadow(0 -1.5px 0 #efe5cc) drop-shadow(0 4px 4px rgba(34,20,4,.4))}
-.fore{width:232px;height:30px;filter:drop-shadow(0 -1px 0 rgba(255,248,230,.55)) drop-shadow(0 2px 2px rgba(34,20,4,.4))}
-.fore i{display:block;width:232px;height:30px;background:url(tex/paper.jpg) 0 0/120px,linear-gradient(180deg,color-mix(in srgb,var(--pc) 60%,#cdb98c),color-mix(in srgb,var(--pc) 50%,#3e2c12));background-blend-mode:multiply;clip-path:path('M0 30V14q14.5-16 29-2q14.5-16 29-2q14.5-16 29-2q14.5-16 29-2q14.5-16 29-2q14.5-16 29-2q14.5-16 29-2q14.5-16 29 2V30z')}
+.pops{position:absolute;left:0;top:0;width:390px;height:292.5px;z-index:5;pointer-events:none}
+.ly{position:absolute;left:64.3px;top:40.6px;width:261.4px;height:200.4px;transform-origin:50% 79.4%;opacity:0;will-change:transform;-webkit-user-drag:none}
+#ly0{clip-path:inset(0 0 50% 0)}#ly1{clip-path:inset(50% 0 0 0)}
 .sarr{position:absolute;top:calc(120px*var(--k,1));width:44px;height:44px;display:grid;place-items:center;color:var(--gold);z-index:5}
 .sarr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sarr.l{left:4px}.sarr.r{right:4px}.sarr[hidden]{display:none}
@@ -127,17 +119,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
      <img id="ph_half" src="ph/half.jpg" alt="" draggable="false">
      <img id="ph_open" src="ph/open.jpg" alt="" draggable="false">
      <img id="ph_t1" src="ph/t1.jpg" alt="" draggable="false">
-     <img id="ph_t15" src="ph/t15.jpg" alt="" draggable="false">
      <img id="ph_t2" src="ph/t2.jpg" alt="" draggable="false">
-     <img id="ph_t25" src="ph/t25.jpg" alt="" draggable="false">
      <img id="ph_t3" src="ph/t3.jpg" alt="" draggable="false">
      <div class="pops" id="pops">
-      <div class="psh" id="sh1" style="left:92px;top:182px;width:206px;height:26px;filter:blur(5px)"></div>
-      <div class="ly arch" id="ly0"><svg viewBox="0 0 218 172"><g fill="#f6efdc"><circle cx="46" cy="56" r="1.800"/><circle cx="72" cy="30" r="1.300"/><circle cx="104" cy="20" r="1.600"/><circle cx="150" cy="34" r="1.200"/><circle cx="184" cy="74" r="1.500"/><circle cx="30" cy="92" r="1.100"/><circle cx="128" cy="48" r="1"/></g><path d="M176 40a13 13 0 1 1-13.500-15.500a10.500 10.500 0 0 0 13.500 15.500z" fill="#eadf9e"/></svg></div>
-      <div class="ly hill" id="ly1"></div><div class="ly hill" id="ly2"></div>
-      <div class="ly obj" id="ly3"><img id="popI" alt="" draggable="false"></div>
-      <div class="psh" id="sh2" style="left:86px;top:199px;width:218px;height:15px;filter:blur(3px)"></div>
-      <div class="ly fore" id="ly4"><i></i></div>
+      <img class="ly" id="ly0" src="pop/flat1.webp" alt="" draggable="false"><img class="ly" id="ly1" src="pop/flat1.webp" alt="" draggable="false">
      </div>
     </div>
     <div class="fade"></div>
@@ -185,22 +170,20 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out=t=>1-Math.pow(1-t,3),back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
   function tween(ms,fn,done){const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)}
   const fit=()=>sc.style.setProperty('--k',(Math.min(520,sc.clientWidth||390)/390).toFixed(4));fit();addEventListener('resize',fit);
-  const IM={};["closed", "half", "open", "t1", "t15", "t2", "t25", "t3"].forEach(n=>IM[n]=$('#ph_'+n));
+  const IM={};["closed", "half", "open", "t1", "t2", "t3"].forEach(n=>IM[n]=$('#ph_'+n));
   /* 見せるコマを決める：m＝{名前:[こさ,重ねる順]} */
   function set(m){for(const n in IM){const v=m[n],e=IM[n];if(v&&v[0]>0){e.style.opacity=v[0];e.style.zIndex=v[1];e.style.visibility='visible'}else{e.style.opacity=0;e.style.visibility='hidden'}}}
   /* めくる紙：e＝0（右にねている）〜1（左にねている）。コマを順につなぐ */
-  const SEQ=["open", "t1", "t15", "t2", "t25", "t3", "open"];
+  const SEQ=["open", "t1", "t2", "t3", "open"];
   function sheet(e){if(e==null||e<=0||e>=1){set({open:[1,1]});return}
     const x=e*(SEQ.length-1),i=Math.min(SEQ.length-2,Math.floor(x)),f=x-i,m={};m[SEQ[i]]=[1,1];const g=io(cl((f-.22)/.56));if(g>.001)m[SEQ[i+1]]=[g,2];set(m)}
   /* 本のひらきぐあい：t＝0（とじている）〜1（ひらいている）。とじた本はまんなかに見えるよう、少し横へ送る */
   function cover(t){const m={};if(t<=0)m.closed=[1,1];else if(t<.5){m.closed=[1,1];m.half=[io(t/.5),2]}else if(t<1){m.half=[1,1];m.open=[io((t-.5)/.5),2]}else m.open=[1,1];
     set(m);mv.style.transform=`translateX(${(-PADX*(1-io(cl(t)))).toFixed(1)}px)`}
   /* 立ち上がる絵：奥から、台紙・左右の丘・絵・手前のふち。奥のものから順に立つ */
-  const LY=[{e:$('#ly0'),x:0,y:188,k:.84,dl:0},{e:$('#ly1'),x:-68,y:193,k:.88,dl:.1},{e:$('#ly2'),x:70,y:194,k:.88,dl:.16},{e:$('#ly3'),x:0,y:200,k:.9,dl:.22},{e:$('#ly4'),x:0,y:207,k:.92,dl:.34}];
-  LY.forEach(l=>{l.e.style.left=(195+l.x)+'px';l.e.style.top=l.y+'px'});
-  const sh1=$('#sh1'),sh2=$('#sh2'),popI=$('#popI'),pops=$('#pops');
-  function pop(a,rise){LY.forEach(l=>{const t=cl((a-l.dl)/(1-.34)),u=rise?back(t):t,sy=.1+.9*u;l.e.style.transform=`translate(-50%,-100%) scale(${l.k}) scaleY(${sy.toFixed(3)})`;l.e.style.opacity=cl(t*5)});sh1.style.opacity=(cl(a)*.5).toFixed(2);sh2.style.opacity=(cl((a-.34)/.5)*.55).toFixed(2)}
-  function popSet(i){const c=R[i].bg;pops.style.setProperty('--pc',c);popI.src='pop/p'+i+'.png'}
+  const LY=[{e:$('#ly0'),dl:0},{e:$('#ly1'),dl:.2}];
+  function pop(a,rise){LY.forEach(l=>{const t=cl((a-l.dl)/(1-.2)),u=rise?back(t):t,sy=.04+.96*u;l.e.style.transform=`scaleY(${sy.toFixed(3)})`;l.e.style.opacity=cl(t*4).toFixed(2)})}
+  function popSet(i){}   /* 立つ絵はまだ1つめのレシピの分だけ。ほかのレシピも同じ絵を出す */
   /* 下の説明 */
   const info=$('#bInfo');let cur=0,open=false,busy=false;
   const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.500z"/></svg>';
