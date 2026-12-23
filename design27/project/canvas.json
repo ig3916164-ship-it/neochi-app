@@ -7,7 +7,7 @@
 "title": "ねおちレシピ ホームのデザイン案",
 "launch": {
 "view": "canvas",
-"page": "p2"
+"page": "p6"
 },
 "pages": [
 {
@@ -29,6 +29,10 @@
 {
 "id": "p5",
 "name": "5回目 カードのデザイン6案"
+},
+{
+"id": "p6",
+"name": "6回目 睡眠プログラムのカード"
 }
 ],
 "boards": {
@@ -350,6 +354,38 @@
 "title": "気分6 会話ふう",
 "page": "p2",
 "is_interactive": true
+},
+"Prog1.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 1134,
+"title": "案1 夜空と切り絵",
+"page": "p6"
+},
+"Prog2.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 1134,
+"title": "案2 一色の地に金の線画",
+"page": "p6"
+},
+"Prog3.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 1134,
+"title": "案3 にじむ光と白い線",
+"page": "p6"
+},
+"Prog4.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 1134,
+"title": "案4 紙のコラージュ",
+"page": "p6"
 }
 },
 "order": [
@@ -388,7 +424,11 @@
 "Card7.dc.html",
 "Kibun4.dc.html",
 "Kibun5.dc.html",
-"Kibun6.dc.html"
+"Kibun6.dc.html",
+"Prog1.dc.html",
+"Prog2.dc.html",
+"Prog3.dc.html",
+"Prog4.dc.html"
 ],
 "notes": {
 "t1": {

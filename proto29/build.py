@@ -138,10 +138,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pick button{flex:none;height:32px;padding:0 11px;border-radius:16px;font:700 11.5px/1 ZM,sans-serif;border:1px solid rgba(255,255,255,.18);color:#c9ccd6}
 .pick button[aria-pressed=true]{background:#e6da92;border-color:#e6da92;color:#1c2230}
 /* ---------- 顔の置き場所と大きさ ---------- */
-.hrow{display:flex;align-items:center;justify-content:space-between;margin:0 20px 10px;min-height:44px}
+.hrow{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 20px 10px;min-height:44px}
 .hrow h2{margin:0}
 .mood[data-pos="1"] .orbw{zoom:.8;margin:8px 4px 0 26px}
-.mood[data-pos="2"] .orbw,.mood[data-pos="3"] .orbw{zoom:.62;margin:0 10px 0 0}
+.mood[data-pos="2"] .orbw,.mood[data-pos="3"] .orbw{zoom:.64;margin:0}
 .mood[data-pos="3"] .ph .orbw{margin:0 12px 0 0;align-self:center}
 .mood[data-pos="2"] .chips,.mood[data-pos="3"] .chips{padding-left:20px;margin-left:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 .mood[data-pos="3"] .ph{align-items:center;justify-content:flex-start}.mood[data-pos="3"] .ph span{margin-left:auto}
@@ -150,7 +150,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mood[data-fv=d] .oring{opacity:.95}.mood[data-fv=d] .hp{display:none}
 .mood:not([data-fv=a]) .cheek,.mood:not([data-fv=a]) .heart,.mood:not([data-fv=a]) .steam,.mood:not([data-fv=a]) .dots{display:none}
 .mood:not([data-fv=a]) .v-big circle+circle{display:none}
-.mood[data-fv=b] .eyes>g>*{scale:.6}.mood[data-fv=b] .v.s{stroke-width:5.5}
+.mood[data-fv=b] .v-sleep,.mood[data-fv=b] .v-happy,.mood[data-fv=b] .v-line,.mood[data-fv=b] .v-squint,.mood[data-fv=b] .v-half,.mood[data-fv=b] .v-narrow{scale:.6}.mood[data-fv=b] .v.s{stroke-width:5.5}
 .mood[data-fv=d] .eyes>g>*{scale:.78}
 .mood[data-fv=c] .v-open,.mood[data-fv=c] .v-wide,.mood[data-fv=c] .v-big,.mood[data-fv=c] .v-half,.mood[data-fv=c] .v-narrow{transform:scaleY(.3)}
 .mood[data-fv=c] .eyes.blink .v-open,.mood[data-fv=c] .eyes.blink .v-wide,.mood[data-fv=c] .eyes.blink .v-big,.mood[data-fv=c] .eyes.blink .v-half,.mood[data-fv=c] .eyes.blink .v-narrow{transform:scaleY(.05)}
@@ -161,6 +161,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mood[data-pv="3"] .panel{background:none;border:0;border-radius:0;margin:10px 0 0;padding:4px 0 6px}
 .mood[data-pv="3"] .ph,.mood[data-pv="4"] .ph{padding:0 20px}.mood[data-pv="3"] .car,.mood[data-pv="4"] .car{padding:0 20px;scroll-padding:0 20px}
 .mood[data-pv="4"] .panel{border:0;border-radius:0;margin:14px 0 0;padding:22px 0 24px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c2) 24%,transparent) 16%,color-mix(in srgb,var(--c4) 22%,transparent) 84%,transparent)}
+.hp{display:none}.mood[data-hp="1"] .hp1,.mood[data-hp="2"] .hp2,.mood[data-hp="3"] .hp3,.mood[data-hp="4"] .hp4,.mood[data-hp="5"] .hp5{display:block}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);padding:11px 18px;border-radius:999px;background:rgba(31,36,51,.96);border:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.bd,.orb i,.fx,.fx i{animation:none!important}}
@@ -168,13 +169,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </head>
 <body>
 <div class="app">
- <p class="note"><b>試作</b>上の3段で、顔・置き場所・下の出し方を切りかえて見くらべられます。気分をタップすると、顔の表情と色が変わり、下におすすめが出ます。</p>
+ <p class="note"><b>試作</b>顔は「いまの気分は？」の隣に置きました。上の段で、ヘッドホンの形を切りかえて見くらべられます。気分をタップすると、顔の表情と色が変わり、下におすすめが出ます。</p>
  <div class="pick" id="pick">
-  <div data-g="fv"><em>顔</em><button data-v="a">A 前のまま</button><button data-v="b">B 小さな点の目</button><button data-v="c">C 細い目</button><button data-v="d">D 輪っかつき</button></div>
-  <div data-g="pos"><em>置き場所</em><button data-v="2">見出しの右</button><button data-v="3">下の箱の中</button><button data-v="1">項目の左（前）</button></div>
-  <div data-g="pv"><em>下の出し方</em><button data-v="2">箱だけ</button><button data-v="3">箱なし</button><button data-v="4">色の帯</button><button data-v="1">吹き出し（前）</button></div>
+  <div data-g="hp"><em>ヘッドホン</em><button data-v="1">1 前のまま</button><button data-v="2">2 細い・丸</button><button data-v="3">3 大きめ</button><button data-v="4">4 イヤホン</button><button data-v="5">5 色つき</button><button data-v="0">なし</button></div>
  </div>
- <section class="mood" id="mood" data-fv="b" data-pos="2" data-pv="2">
+ <section class="mood" id="mood" data-fv="b" data-pos="2" data-pv="4" data-hp="1">
   <div class="hrow"><h2>いまの気分は？</h2><span id="slotH"></span></div>
   <div class="row">
    <button class="orbw" id="orbw" data-m="none" data-eye="open" data-b="float" aria-label="気分の顔">
@@ -186,7 +185,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
        <g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"/><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"/></g>
        <g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"/><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"/></g>
       </g>
-      <g class="hp"><path class="hb" d="M-1,33 A37,38 0 0 1 73,33"/><rect class="hc" x="-7.5" y="24" width="12" height="25" rx="6"/><rect class="hc" x="67.5" y="24" width="12" height="25" rx="6"/><rect class="hi" x="1.500" y="27" width="3.500" height="19" rx="1.700"/><rect class="hi" x="67" y="27" width="3.500" height="19" rx="1.700"/></g>
+      <g class="hp hp1"><path class="hb" d="M-1,33 A37,38 0 0 1 73,33"/><rect class="hc" x="-7.5" y="24" width="12" height="25" rx="6"/><rect class="hc" x="67.5" y="24" width="12" height="25" rx="6"/><rect class="hi" x="1.500" y="27" width="3.500" height="19" rx="1.700"/><rect class="hi" x="67" y="27" width="3.500" height="19" rx="1.700"/></g>
+      <g class="hp hp2"><path d="M1,35 A35,36 0 0 1 71,35" fill="none" stroke="#f4f0e6" stroke-width="3" stroke-linecap="round"/><circle cx="-1" cy="38" r="8.500" fill="#f4f0e6"/><circle cx="73" cy="38" r="8.500" fill="#f4f0e6"/><circle cx="-1" cy="38" r="4.200" fill="#cfc8b8"/><circle cx="73" cy="38" r="4.200" fill="#cfc8b8"/></g>
+      <g class="hp hp3"><path d="M-3,34 A39,40 0 0 1 75,34" fill="none" stroke="#f4f0e6" stroke-width="6.500" stroke-linecap="round"/><rect x="-11" y="21" width="15.500" height="32" rx="7.700" fill="#f4f0e6"/><rect x="67.500" y="21" width="15.500" height="32" rx="7.700" fill="#f4f0e6"/><rect x="0.500" y="24.500" width="5" height="25" rx="2.500" fill="#b9b2a2"/><rect x="66.500" y="24.500" width="5" height="25" rx="2.500" fill="#b9b2a2"/></g>
+      <g class="hp hp4"><circle cx="0.500" cy="40" r="5.200" fill="#f4f0e6"/><rect x="-1.300" y="42" width="3.600" height="11" rx="1.800" fill="#f4f0e6"/><circle cx="71.500" cy="40" r="5.200" fill="#f4f0e6"/><rect x="69.700" y="42" width="3.600" height="11" rx="1.800" fill="#f4f0e6"/></g>
+      <g class="hp hp5"><path d="M-1,33 A37,38 0 0 1 73,33" fill="none" stroke="#232b52" stroke-width="4.600" stroke-linecap="round"/><rect x="-7.500" y="24" width="12" height="25" rx="6" fill="var(--c4)"/><rect x="67.500" y="24" width="12" height="25" rx="6" fill="var(--c4)"/><rect x="1.500" y="27" width="3.500" height="19" rx="1.700" fill="#232b52"/><rect x="67" y="27" width="3.500" height="19" rx="1.700" fill="#232b52"/></g>
      </svg>
     </span>
     <span class="fx zz"><i>z</i><i>z</i></span><span class="fx dots"><i></i><i></i><i></i></span><span class="fx steam"><i></i><i></i><i></i></span>
