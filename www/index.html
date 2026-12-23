@@ -4735,7 +4735,7 @@ function renderRecent(){const box=$('#recentBox'),el=$('#recentList');if(!box||!
   const ago=t=>{const d=(Date.now()-t)/6e4;return d<60?'さっき':d<1440?'今日':d<2880?'きのう':Math.floor(d/1440)+'日前'};
   el.innerHTML=a.map((x,i)=>{const m=x.m;let ids,nm,sub;if(m.recipe){const r=m.recipe;ids=[r.base,...r.steps.map(s=>s.sid)].filter(k=>k&&byId[k]);nm=r.name;sub='レシピ'}else{ids=m.ids.filter(k=>byId[k]);nm=ids.slice(0,2).map(k=>dispName(byId[k])).join('と')+(ids.length>2?'ほか':'');sub=ids.length+'つの音'}
     const s0=byId[ids[0]];const ico=s0?svg(s0.icon):'';const col=s0?iconCol(s0):'#8fb0c8';
-    return `<button class="nwc rcc" data-rc="${i}" style="--ic2:${col}"><span class="nwnew rcb">${m.recipe?'レシピ':ids.length+'つの音'}</span><i class="rcp"><svg viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.6 12z"/></svg></i><span class="nwico">${ico}</span><b>${nm}</b><small>${ago(x.at)}</small></button>`}).join('');
+    return `<button class="nwc rcc" data-rc="${i}" style="--ic2:${col}">${m.recipe?'<span class="nwnew rcb">レシピ</span>':''}<i class="rcp"><svg viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.6 12z"/></svg></i><span class="nwico">${ico}${!m.recipe&&ids.length>1?`<em class="rcn">+${ids.length-1}</em>`:''}</span><b>${nm}</b><small>${ago(x.at)}</small></button>`}).join('');
   el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const m=a[+b.dataset.rc].m;if(m.recipe){playRecipe(m.recipe);return}
     const ids=m.ids.filter(k=>byId[k]&&!isLocked(byId[k]));if(!ids.length){const s=m.ids.map(k=>byId[k]).find(Boolean);if(s)paywall(undefined,s);return}
     stopAll(true);ids.forEach(k=>{manual.add(k);startSound(k)});if(paused)resume();lastMix={ids};store.set('last',lastMix);syncTiles();refresh()})}
@@ -9845,6 +9845,12 @@ input[type=range].vcrng::-webkit-slider-thumb{width:22px!important;height:22px!i
 #newBox .nwlk{position:static;margin-top:3px}#newBox .nwc.lk small{display:none}
 #recentList .rcp{top:20px;right:11px;width:28px;height:28px}
 #recentList .rcb{position:absolute;right:10px;bottom:9px}
+/* 12/23夜：題名の上をそろえる（1行でも2行でもアイコンのすぐ下から）。音が2つ以上なら、アイコンの右下に「+1」「+2」 */
+#newBox .nwc b,#recentList .rcc b{margin-top:8px}
+#newBox .nwc .nwico,#recentList .rcc .nwico{flex:none}
+#newBox .nwc small,#recentList .rcc small{margin-top:auto}
+#recentList .nwico{position:relative}
+#recentList .rcn{position:absolute;right:-9px;bottom:-7px;min-width:22px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#fff;color:#151b34;font:700 11px/19px var(--font-display);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 /* ミックスバー：使っていないときは下のメニューの下にも見えないように */
 .mix:not(.show){transform:translateY(calc(100% + var(--nav) + 40px + var(--safe-b)))!important;opacity:0;visibility:hidden;transition:transform .3s,opacity .2s,visibility 0s .3s}
 .mix.show{visibility:visible}
