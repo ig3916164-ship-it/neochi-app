@@ -7,7 +7,7 @@
 "title": "ねおちレシピ ホームのデザイン案",
 "launch": {
 "view": "canvas",
-"page": "p4"
+"page": "p5"
 },
 "pages": [
 {
@@ -25,6 +25,10 @@
 {
 "id": "p4",
 "name": "4回目 テーマのある公式レシピ"
+},
+{
+"id": "p5",
+"name": "5回目 カードのデザイン6案"
 }
 ],
 "boards": {
@@ -256,6 +260,60 @@
 "title": "テーマ3 音のブレンドびん",
 "page": "p4",
 "is_interactive": true
+},
+"Card1.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 808,
+"title": "カード1 重なるカード",
+"page": "p5",
+"is_interactive": true
+},
+"Card2.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 836,
+"title": "カード2 写真（白ふち）",
+"page": "p5",
+"is_interactive": true
+},
+"Card3.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 812,
+"title": "カード3 お皿",
+"page": "p5",
+"is_interactive": true
+},
+"Card4.dc.html": {
+"x": 0,
+"y": 1260,
+"w": 390,
+"h": 828,
+"title": "カード4 手札",
+"page": "p5",
+"is_interactive": true
+},
+"Card5.dc.html": {
+"x": 470,
+"y": 1260,
+"w": 390,
+"h": 832,
+"title": "カード5 アーチの窓",
+"page": "p5",
+"is_interactive": true
+},
+"Card6.dc.html": {
+"x": 940,
+"y": 1260,
+"w": 390,
+"h": 836,
+"title": "カード6 切手",
+"page": "p5",
+"is_interactive": true
 }
 },
 "order": [
@@ -284,7 +342,13 @@
 "Record3.dc.html",
 "Theme1.dc.html",
 "Theme2.dc.html",
-"Theme3.dc.html"
+"Theme3.dc.html",
+"Card1.dc.html",
+"Card2.dc.html",
+"Card3.dc.html",
+"Card4.dc.html",
+"Card5.dc.html",
+"Card6.dc.html"
 ],
 "notes": {
 "t1": {
@@ -350,6 +414,14 @@
 "kind": "title1",
 "maxW": 1330,
 "page": "p4"
+},
+"t5k": {
+"x": 0,
+"y": -240,
+"text": "レシピC：カードのデザインだけ6通り",
+"kind": "title1",
+"maxW": 1330,
+"page": "p5"
 }
 },
 "designSystems": []
