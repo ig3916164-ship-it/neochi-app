@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>気分D からだとあたまで決める</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.dot{display:grid;place-items:center}
+.dot i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.orb{transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),background .35s}
+@media (prefers-reduced-motion: reduce){.orb{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 560px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">いまの気分は？</h1>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="text-align: center; font-size: 13px; color: #c6ccdc">からだは、まだ元気</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: none; width: 34px; font-size: 13px; line-height: 1.45; color: #c6ccdc; text-align: center">頭は<br>静か</span>
+<div style="position: relative; flex: 1; height: 262px; border-radius: 28px; background: #1f2540; border: 1px solid rgba(255,255,255,.12); overflow: hidden">
+<div style="position: absolute; left: 50%; top: 18px; bottom: 18px; width: 1px; background: rgba(255,255,255,.1)"></div>
+<div style="position: absolute; top: 50%; left: 18px; right: 18px; height: 1px; background: rgba(255,255,255,.1)"></div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr))">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="9">
+<button class="dot" aria-label="{{c.name}}" onClick="{{c.pick}}"><i></i></button>
+</sc-for>
+</div>
+<div class="orb" aria-hidden="true" style="position: absolute; left: {{orb.x}}; top: {{orb.y}}; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: {{orb.c}}; border: 4px solid #fff; box-sizing: border-box; pointer-events: none"></div>
+</div>
+<span style="flex: none; width: 34px; font-size: 13px; line-height: 1.45; color: #c6ccdc; text-align: center">頭は<br>いっ<br>ぱい</span>
+</div>
+<span style="text-align: center; font-size: 13px; color: #c6ccdc">からだは、へとへと</span>
+</div>
+<div style="margin-top: auto; padding: 14px 14px 14px 18px; border-radius: 22px; background: #222842; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; color: #f0e6ad">{{cur.name}}</span>
+<b style="font: 700 19px/1.35 'Zen Maru Gothic', sans-serif">{{cur.mix}}</b>
+<span style="font-size: 12px; color: #c6ccdc">{{cur.snd}}</span>
+</div>
+<button aria-label="このミックスを流す" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#151829"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 8 }; }
+  renderVals() {
+    const M = [
+      ['集中', '雨の喫茶店', '喫茶店・窓に当たる雨', '#f2d27a'],
+      ['ストレス解消', '波にまかせて', '海の波・穏やかな波打ち', '#f0b27a'],
+      ['考えごとが止まらない', '頭を洗い流す雨', '屋根に落ちる雨・ブラウンノイズ', '#9fb4d8'],
+      ['リラックス', '森のせせらぎ', '川のせせらぎ・鳥・葉ずれ', '#8fd6b0'],
+      ['さみしい夜', 'となりで眠るネコ', 'ネコのゴロゴロ・暖炉', '#f2a7b8'],
+      ['不安をほどく', '雪の夜、火のそば', '雪の夜・暖炉', '#c8b6f2'],
+      ['ちょっとお昼寝', 'ハンモックと波', '波打ち・カモメ・松林の風', '#a8dca0'],
+      ['早く眠る', '雪の山小屋', '雪の夜・薪ストーブ・冬の風', '#7fa8f0'],
+      ['夜中に目がさめた', 'しんとした雪原', '雪の夜・冬の風', '#a9a3e6']
+    ];
+    const i = this.state.i, p = ['16.67%', '50%', '83.33%'], c = M[i];
+    return {
+      cells: M.map((m, j) => ({ name: m[0], pick: () => this.setState({ i: j }) })),
+      orb: { x: p[i % 3], y: p[Math.floor(i / 3)], c: c[3] },
+      cur: { name: c[0], mix: c[1], snd: c[2] }
+    };
+  }
+}
+</script>
+</body>
+</html>

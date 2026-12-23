@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>気分C 星でえらぶ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.st{position:absolute;width:104px;height:56px;margin:-14px 0 0 -52px;display:flex;flex-direction:column;align-items:center;gap:5px;font:500 12px/1.3 'Zen Maru Gothic',sans-serif;white-space:nowrap}
+.st span{display:grid;place-items:center;width:28px;height:28px}
+.st span i{display:block;border-radius:50%;transition:all .3s}
+@media (prefers-reduced-motion: reduce){.st span i{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 560px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">いまの気分は？</h1>
+<div style="position: relative; flex: 1; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #070912 0%, #131a38 62%, #26305a 100%)">
+<svg width="358" height="473" viewBox="0 0 358 473" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<g fill="#fff"><circle cx="24" cy="92" r="1" opacity=".6"></circle><circle cx="112" cy="26" r="1.2" opacity=".7"></circle><circle cx="156" cy="66" r=".9" opacity=".5"></circle><circle cx="238" cy="22" r="1" opacity=".6"></circle><circle cx="336" cy="104" r="1.2" opacity=".7"></circle><circle cx="18" cy="214" r="1.1" opacity=".5"></circle><circle cx="128" cy="172" r=".9" opacity=".6"></circle><circle cx="232" cy="196" r="1" opacity=".5"></circle><circle cx="342" cy="238" r="1" opacity=".6"></circle><circle cx="122" cy="300" r="1" opacity=".5"></circle><circle cx="240" cy="306" r="1.1" opacity=".5"></circle></g>
+<path d="M62 46L182 34L284 60L284 142L180 122L66 140L78 238L190 228L296 226" fill="none" stroke="#b9c4ea" stroke-width="1" stroke-opacity=".42" stroke-dasharray="2 5" stroke-linecap="round"></path>
+<path d="M0 372C60 336 120 342 178 356C240 370 300 330 358 340V473H0Z" fill="#0c1024"></path>
+</svg>
+<sc-for list="{{stars}}" as="s" hint-placeholder-count="9">
+<button class="st" onClick="{{s.pick}}" style="left: {{s.x}}; top: {{s.y}}; color: {{s.color}}"><span><i style="width: {{s.r}}; height: {{s.r}}; background: {{s.fill}}; box-shadow: {{s.glow}}"></i></span>{{s.name}}</button>
+</sc-for>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; color: #f0e6ad">{{cur.mood}}の夜に</span>
+<b style="font: 700 19px/1.35 'Zen Maru Gothic', sans-serif">{{cur.mix}}</b>
+<span style="font-size: 12px; color: #c0c7da">{{cur.snd}}</span>
+</div>
+<button aria-label="このミックスを流す" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: #e6da92; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#151829"></path></svg></button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 4 }; }
+  renderVals() {
+    const M = [
+      [62, 46, '早く眠る', '早く眠りたい', '雪の山小屋', '雪の夜・薪ストーブ・冬の風'],
+      [182, 34, 'リラックス', 'ほっとしたい', '森のせせらぎ', '川のせせらぎ・鳥・葉ずれ'],
+      [284, 60, 'ストレス解消', 'モヤモヤ', '波にまかせて', '海の波・穏やかな波打ち'],
+      [284, 142, '考えごと', '考えごと', '頭を洗い流す雨', '屋根に落ちる雨・ブラウンノイズ'],
+      [180, 122, '不安をほどく', '不安', '雪の夜、火のそば', '雪の夜・暖炉'],
+      [66, 140, 'さみしい夜', 'ひとり', 'となりで眠るネコ', 'ネコのゴロゴロ・暖炉'],
+      [78, 238, '目がさめた', '目がさめた', 'しんとした雪原', '雪の夜・冬の風'],
+      [190, 228, 'お昼寝', 'お昼寝', 'ハンモックと波', '波打ち・カモメ・松林の風'],
+      [296, 226, '集中', '集中', '雨の喫茶店', '喫茶店・窓に当たる雨']
+    ];
+    const i = this.state.i;
+    const stars = M.map((m, j) => {
+      const on = i === j;
+      return {
+        x: m[0] + 'px', y: m[1] + 'px', name: m[2],
+        r: on ? '16px' : '7px', fill: on ? '#fff3b8' : '#dfe6ff', color: on ? '#ffffff' : '#c9d0e4',
+        glow: on ? '0 0 0 6px rgba(240,230,173,.22), 0 0 24px 8px rgba(240,230,173,.5)' : '0 0 8px 1px rgba(200,212,255,.5)',
+        pick: () => this.setState({ i: j })
+      };
+    });
+    const c = M[i];
+    return { stars, cur: { mood: c[3], mix: c[4], snd: c[5] } };
+  }
+}
+</script>
+</body>
+</html>

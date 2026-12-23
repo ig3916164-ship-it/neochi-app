@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>新着A まるい輪</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.rl{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}
+.rl::-webkit-scrollbar{display:none}
+.nb{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.nb b{white-space:pre-line;font:700 12.5px/1.4 'Zen Maru Gothic',sans-serif;text-align:center}
+.nb svg{width:34px;height:34px;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div style="width: 390px; height: 610px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">最近追加された音</h1>
+<button style="height: 44px; padding: 0 4px; font-size: 13px; color: #f0e6ad">すべて見る</button>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12.5px; color: #b4bbcf">{{r.name}}</span>
+<div class="rl">
+<sc-for list="{{r.items}}" as="i" hint-placeholder-count="5">
+<button class="nb"><span style="width: {{r.d}}; height: {{r.d}}; border-radius: 50%; border: 2px solid {{r.c}}; display: grid; place-items: center; box-sizing: border-box"><span style="width: 100%; height: 100%; border-radius: 50%; border: 4px solid #151829; background: {{r.bg}}; display: grid; place-items: center; box-sizing: border-box"><svg viewBox="0 0 24 24" stroke="{{r.c}}" aria-hidden="true"><path d="{{i.p}}"></path></svg></span></span><b>{{i.n}}</b></button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":610}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const talk = 'M3 20l1.300-3.900C1.976 12.663 2.874 8.228 6.400 5.726c3.526-2.501 8.590-2.296 11.845.48 3.255 2.777 3.695 7.266 1.029 10.501-2.666 3.235-7.615 4.215-11.574 2.293zM8.500 12h.01M12 12h.01M15.500 12h.01';
+    const zz = 'M3 20l1.300-3.900C1.976 12.663 2.874 8.228 6.400 5.726c3.526-2.501 8.590-2.296 11.845.48 3.255 2.777 3.695 7.266 1.029 10.501-2.666 3.235-7.615 4.215-11.574 2.293zM9.500 9h5l-5 6h5';
+    const cat = 'M20 3v10a8 8 0 1 1-16 0V3l3.432 3.432A7.963 7.963 0 0 1 12 5c1.769 0 3.403.574 4.728 1.546zM2 16h5l-4 4M22 16h-5l4 4M9 11v.01M15 11v.01';
+    const noise = 'M21 12h-2c-.894 0-1.662-.857-1.761-2-.296-3.450-.749-6-2.749-6s-2.500 3.582-2.500 8-.5 8-2.500 8-2.452-2.547-2.749-6c-.1-1.147-.867-2-1.763-2H3';
+    const bowl = 'M4 8h16a1 1 0 0 1 1 1v.5c0 1.500-2.517 5.573-4 6.500v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1C5.313 14.946 3 11 3 9.500V9a1 1 0 0 1 1-1z';
+    const kal = 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 19v-6M8 5v8h2V5M15 19v-6M14 5v8h2V5';
+    const note = 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z';
+    return { rows: [
+      { name: 'ささやき', c: '#ff9bb8', bg: '#3a2638', d: '76px', items: [{ n: 'とろ〜ん', p: zz }, { n: 'にゃんにゃん', p: cat }, { n: 'むにゃむにゃ', p: zz }, { n: 'てくてく', p: talk }, { n: 'ふかふか', p: talk }] },
+      { name: 'ノイズとメロディー', c: '#f0cd6a', bg: '#352f27', d: '76px', items: [{ n: 'ゆっくり\n揺れるノイズ', p: noise }, { n: 'シンギング\nボウル', p: bowl }, { n: 'カリンバ', p: kal }, { n: 'パソコンの\nファン', p: noise }] },
+      { name: 'ミュージック', c: '#b9a0f0', bg: '#2d2949', d: '76px', items: [{ n: 'しずかな空気', p: note }, { n: '深夜のピアノ', p: note }, { n: 'やすらぎ', p: note }, { n: 'ゆっくり\nピアノ', p: note }] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

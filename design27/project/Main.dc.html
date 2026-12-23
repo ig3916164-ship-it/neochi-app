@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>気分A 絵でえらぶ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.tile{position:relative;height:78px;border-radius:16px;overflow:hidden;text-align:left;transition:transform .15s}
+.tile:active{transform:scale(.96)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,24,.1),rgba(10,12,24,.82));border-radius:16px}
+.tile b{position:absolute;left:10px;right:8px;bottom:8px;font:700 12.5px/1.3 'Zen Maru Gothic',sans-serif;color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+@media (prefers-reduced-motion: reduce){.hero img,.tile{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 560px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">いまの気分は？</h1>
+<div class="hero" style="position: relative; height: 200px; border-radius: 24px; overflow: hidden; background: #0f1220">
+<img alt="" src="/_blob/6fda6e82812cbfc107491e436cb608e3" style="opacity: {{o.sleep}}">
+<img alt="" src="/_blob/7e57aa5ba21d397be35db71088d2fba0" style="opacity: {{o.relax}}">
+<img alt="" src="/_blob/851c52ef610008815e5e0accde3cc765" style="opacity: {{o.calm}}">
+<img alt="" src="/_blob/4c0c0d4ec45c4473717fe68fcc3c38cf" style="opacity: {{o.stress}}">
+<img alt="" src="/_blob/ff370ac8fb5e81cb028e0d6c7045475d" style="opacity: {{o.think}}">
+<img alt="" src="/_blob/ce5369b90cf382ff5a6ccefea7d1283e" style="opacity: {{o.lonely}}">
+<img alt="" src="/_blob/6f73ae2a600caec68661f19021b6fe3d" style="opacity: {{o.wake}}">
+<img alt="" src="/_blob/4f1ff27e1ce2284cdb663b18d2501c2f" style="opacity: {{o.nap}}">
+<img alt="" src="/_blob/c294a0c7f70c933edeeee1c1b20063db" style="opacity: {{o.focus}}">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,24,0) 30%, rgba(10,12,24,.88))"></div>
+<div style="position: absolute; left: 18px; right: 16px; bottom: 16px; display: flex; align-items: flex-end; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; color: #f0e6ad">{{cur.mood}}</span>
+<b style="font: 700 20px/1.35 'Zen Maru Gothic', sans-serif; color: #fff">{{cur.mix}}</b>
+<span style="font-size: 12px; color: #d3d8e6">{{cur.snd}}</span>
+</div>
+<button aria-label="このミックスを流す" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#151829"></path></svg></button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px">
+<button class="tile" onClick="{{pick.sleep}}" style="box-shadow: {{ring.sleep}}"><img alt="" src="/_blob/6fda6e82812cbfc107491e436cb608e3"><i></i><b>早く眠る</b></button>
+<button class="tile" onClick="{{pick.relax}}" style="box-shadow: {{ring.relax}}"><img alt="" src="/_blob/7e57aa5ba21d397be35db71088d2fba0"><i></i><b>リラックス</b></button>
+<button class="tile" onClick="{{pick.calm}}" style="box-shadow: {{ring.calm}}"><img alt="" src="/_blob/851c52ef610008815e5e0accde3cc765"><i></i><b>不安をほどく</b></button>
+<button class="tile" onClick="{{pick.stress}}" style="box-shadow: {{ring.stress}}"><img alt="" src="/_blob/4c0c0d4ec45c4473717fe68fcc3c38cf"><i></i><b>ストレス解消</b></button>
+<button class="tile" onClick="{{pick.think}}" style="box-shadow: {{ring.think}}"><img alt="" src="/_blob/ff370ac8fb5e81cb028e0d6c7045475d"><i></i><b>考えごとが<br>止まらない</b></button>
+<button class="tile" onClick="{{pick.lonely}}" style="box-shadow: {{ring.lonely}}"><img alt="" src="/_blob/ce5369b90cf382ff5a6ccefea7d1283e"><i></i><b>さみしい夜</b></button>
+<button class="tile" onClick="{{pick.wake}}" style="box-shadow: {{ring.wake}}"><img alt="" src="/_blob/6f73ae2a600caec68661f19021b6fe3d"><i></i><b>夜中に<br>目がさめた</b></button>
+<button class="tile" onClick="{{pick.nap}}" style="box-shadow: {{ring.nap}}"><img alt="" src="/_blob/4f1ff27e1ce2284cdb663b18d2501c2f"><i></i><b>ちょっとお昼寝</b></button>
+<button class="tile" onClick="{{pick.focus}}" style="box-shadow: {{ring.focus}}"><img alt="" src="/_blob/c294a0c7f70c933edeeee1c1b20063db"><i></i><b>集中</b></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 'sleep' }; }
+  renderVals() {
+    const M = {
+      sleep: ['早く眠る', '雪の山小屋', '雪の夜・薪ストーブ・冬の風'],
+      relax: ['リラックス', '森のせせらぎ', '川のせせらぎ・鳥・葉ずれ'],
+      calm: ['不安をほどく', '雪の夜、火のそば', '雪の夜・暖炉'],
+      stress: ['ストレス解消', '波にまかせて', '海の波・穏やかな波打ち'],
+      think: ['考えごとが止まらない', '頭を洗い流す雨', '屋根に落ちる雨・ブラウンノイズ'],
+      lonely: ['さみしい夜', 'となりで眠るネコ', 'ネコのゴロゴロ・暖炉'],
+      wake: ['夜中に目がさめた', 'しんとした雪原', '雪の夜・冬の風'],
+      nap: ['ちょっとお昼寝', 'ハンモックと波', '波打ち・カモメ・松林の風'],
+      focus: ['集中', '雨の喫茶店', '喫茶店・窓に当たる雨']
+    };
+    const o = {}, ring = {}, pick = {};
+    Object.keys(M).forEach((k) => {
+      const on = this.state.k === k;
+      o[k] = on ? 1 : 0;
+      ring[k] = on ? '0 0 0 2px #151829, 0 0 0 4px #e6da92' : 'none';
+      pick[k] = () => this.setState({ k });
+    });
+    const c = M[this.state.k];
+    return { o, ring, pick, cur: { mood: c[0], mix: c[1], snd: c[2] } };
+  }
+}
+</script>
+</body>
+</html>

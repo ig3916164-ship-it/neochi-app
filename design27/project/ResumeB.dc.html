@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>つづきB レコード</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.rec{position:relative;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle at 50% 50%,#0b0d18 0 2px,#181c2e 2px 4px);border:1px solid rgba(255,255,255,.16)}
+.lab{border-radius:50%;overflow:hidden;position:relative}
+.lab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.old{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.old b{font:700 12.5px/1.35 'Zen Maru Gothic',sans-serif}
+.old span{font-size:11px;color:#b4bbcf}
+</style>
+</helmet>
+<div style="width: 390px; height: 430px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">前回のつづき</h1>
+<div style="position: relative; height: 210px">
+<div class="rec" style="position: absolute; left: -64px; top: 0; width: 210px; height: 210px">
+<div class="lab" style="width: 96px; height: 96px"><img alt="" src="/_blob/276bee04e81272cc4d45915e399c3830"></div>
+<div style="position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #151829; border: 1px solid rgba(255,255,255,.4)"></div>
+</div>
+<svg width="70" height="150" viewBox="0 0 70 150" fill="none" aria-hidden="true" style="position: absolute; left: 112px; top: 0"><circle cx="50" cy="16" r="9" fill="#2a3050" stroke="#cfd5e6" stroke-width="1.500"></circle><path d="M50 16L46 92L18 122" stroke="#cfd5e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M22 114L10 128" stroke="#e6da92" stroke-width="7" stroke-linecap="round"></path></svg>
+<div style="position: absolute; left: 190px; right: 0; top: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="font-size: 12px; color: #f0e6ad">さっき・2つの音</span>
+<b style="font: 700 20px/1.45 'Zen Maru Gothic', sans-serif">窓に当たる雨と<br>屋根の雨</b>
+<button style="margin-top: 10px; height: 46px; padding: 0 20px 0 14px; border-radius: 23px; background: #e6da92; color: #151829; display: flex; align-items: center; gap: 6px; font: 700 14px/1 'Zen Maru Gothic', sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.600v12.800L19 12z" fill="#151829"></path></svg>針をおろす</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<button class="old"><span class="rec" style="width: 66px; height: 66px"><span class="lab" style="width: 32px; height: 32px; background: #f0b27a"></span></span><b>ヘッドスパ</b><span>きのう</span></button>
+<button class="old"><span class="rec" style="width: 66px; height: 66px"><span class="lab" style="width: 32px; height: 32px"><img alt="" src="/_blob/ce5369b90cf382ff5a6ccefea7d1283e"></span></span><b>ネコと暖炉</b><span>3日前</span></button>
+<button class="old"><span class="rec" style="width: 66px; height: 66px"><span class="lab" style="width: 32px; height: 32px"><img alt="" src="/_blob/4c0c0d4ec45c4473717fe68fcc3c38cf"></span></span><b>海の波</b><span>5日前</span></button>
+<button class="old"><span class="rec" style="width: 66px; height: 66px"><span class="lab" style="width: 32px; height: 32px"><img alt="" src="/_blob/608f3df61face23a4ecef9160bf0651d"></span></span><b>雨と焚き火</b><span>6日前</span></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":430}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

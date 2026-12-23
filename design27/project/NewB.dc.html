@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>新着B ジャンルの引き出し</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+.tb{height:54px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12.5px/1 'Zen Maru Gothic',sans-serif;white-space:nowrap}
+.tb small{font:500 11px/1 'Noto Sans JP',sans-serif}
+.it{height:56px;border-radius:16px;background:#262d4c;display:flex;align-items:center;gap:9px;padding:0 10px;text-align:left;min-width:0}
+.it b{font:700 13px/1.35 'Zen Maru Gothic',sans-serif;min-width:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 480px; box-sizing: border-box; padding: 24px 16px; background: #151829; color: #eef0f7; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font: 700 18px/1.4 'Zen Maru Gothic', sans-serif; color: #eef0f7">最近追加された音</h1>
+<div style="flex: 1; border-radius: 26px; background: #1c2139; padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 6px">
+<div style="display: flex; align-items: baseline; gap: 8px"><b style="font: 700 46px/1 'Zen Maru Gothic', sans-serif; color: #f0e6ad">37</b><span style="font: 700 15px/1.4 'Zen Maru Gothic', sans-serif">の新しい音</span></div>
+<span style="font-size: 12px; color: #b4bbcf">12月23日</span>
+</div>
+<div style="display: grid; grid-template-columns: 1.15fr 1fr 1.2fr 1.35fr; gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button class="tb" onClick="{{t.pick}}" style="background: {{t.bg}}; color: {{t.fg}}">{{t.name}}<small>{{t.n}}</small></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="6">
+<button class="it"><span style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: {{color}}; display: grid; place-items: center"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.600v12.800L19 12z" fill="#151829"></path></svg></span><b>{{i.n}}</b></button>
+</sc-for>
+</div>
+<button style="margin-top: auto; height: 46px; border-radius: 23px; border: 1px solid rgba(255,255,255,.24); font: 700 14px/1 'Zen Maru Gothic', sans-serif">{{more}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":480}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const T = [
+      ['ささやき', 14, '#ff9bb8', ['とろ〜ん', 'すやすや', 'にゃんにゃん', 'てくてく', 'むにゃむにゃ', 'ふかふか']],
+      ['ノイズ', 3, '#8fb3e0', ['ゆっくり揺れるノイズ', 'やわらかいピンクノイズ', 'パソコンのファン']],
+      ['メロディー', 2, '#f3c242', ['シンギングボウル', 'カリンバ']],
+      ['ミュージック', 18, '#b9a0f0', ['しずかな空気', 'やすらぎ', 'ゆっくりピアノ', '深夜のピアノ']]
+    ];
+    const i = this.state.i, c = T[i];
+    return {
+      tabs: T.map((t, j) => ({ name: t[0], n: t[1], bg: j === i ? t[2] : '#262d4c', fg: j === i ? '#151829' : '#dfe3ef', pick: () => this.setState({ i: j }) })),
+      items: c[3].map((n) => ({ n })), color: c[2],
+      more: c[0] + 'を' + c[1] + '音すべて見る'
+    };
+  }
+}
+</script>
+</body>
+</html>
