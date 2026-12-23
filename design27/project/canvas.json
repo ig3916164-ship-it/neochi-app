@@ -314,6 +314,15 @@
 "title": "カード6 切手",
 "page": "p5",
 "is_interactive": true
+},
+"Card7.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 858,
+"title": "カード7 見本のイメージ",
+"page": "p5",
+"is_interactive": true
 }
 },
 "order": [
@@ -348,7 +357,8 @@
 "Card3.dc.html",
 "Card4.dc.html",
 "Card5.dc.html",
-"Card6.dc.html"
+"Card6.dc.html",
+"Card7.dc.html"
 ],
 "notes": {
 "t1": {
@@ -420,7 +430,7 @@
 "y": -240,
 "text": "レシピC：カードのデザインだけ6通り",
 "kind": "title1",
-"maxW": 1330,
+"maxW": 1800,
 "page": "p5"
 }
 },
