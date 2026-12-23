@@ -55,8 +55,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mv>img{position:absolute;left:0;top:0;width:473.6px;height:292.5px;opacity:0;visibility:hidden;pointer-events:none;-webkit-user-drag:none}
 .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,24,42,0) 84%,#14182a 100%),linear-gradient(90deg,#14182a 0,rgba(20,24,42,0) 5%,rgba(20,24,42,0) 95%,#14182a 100%)}
 .pops{position:absolute;left:0;top:0;width:390px;height:292.5px;z-index:5;pointer-events:none}
-.ly{position:absolute;left:64.3px;top:40.6px;width:261.4px;height:200.4px;transform-origin:50% 79.4%;opacity:0;will-change:transform;-webkit-user-drag:none}
-#ly0{clip-path:inset(0 0 50% 0)}#ly1{clip-path:inset(50% 0 0 0)}
+.pc{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform,opacity}
+.pc>*{display:block;width:100%;-webkit-user-drag:none}
+.pc img{filter:drop-shadow(0 2.5px 2.5px rgba(24,14,4,.5))}
+.pgl{position:absolute;left:50%;top:58%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,110,.5),rgba(255,196,110,0));animation:pgl 3.6s ease-in-out infinite;pointer-events:none}
+.bub{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,0) 17%),radial-gradient(circle at 66% 72%,rgba(255,238,205,.32) 0 10%,rgba(255,255,255,0) 30%),radial-gradient(closest-side,rgba(215,228,255,.04) 62%,rgba(226,236,255,.36) 90%,rgba(255,255,255,.7) 100%);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.5);animation:bob var(--d,5s) ease-in-out var(--o,0s) infinite}
+.star{aspect-ratio:1;animation:twk var(--d,3s) ease-in-out var(--o,0s) infinite}
+.sway{animation:sway 7s ease-in-out infinite;transform-origin:60% 90%}
+.pshd{position:absolute;left:96px;top:186px;width:198px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,16,2,.6),rgba(30,16,2,0));filter:blur(4px);opacity:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}@keyframes twk{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}@keyframes pgl{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bub,.star,.sway,.pgl{animation:none}}
 .sarr{position:absolute;top:calc(120px*var(--k,1));width:44px;height:44px;display:grid;place-items:center;color:var(--gold);z-index:5}
 .sarr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sarr.l{left:4px}.sarr.r{right:4px}.sarr[hidden]{display:none}
@@ -115,14 +123,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <div class="scene" id="scene">
    <div class="stage">
     <div class="mv" id="mv">
-     <img id="ph_closed" src="ph/closed.jpg" alt="" draggable="false">
-     <img id="ph_half" src="ph/half.jpg" alt="" draggable="false">
      <img id="ph_open" src="ph/open.jpg" alt="" draggable="false">
      <img id="ph_t1" src="ph/t1.jpg" alt="" draggable="false">
      <img id="ph_t2" src="ph/t2.jpg" alt="" draggable="false">
      <img id="ph_t3" src="ph/t3.jpg" alt="" draggable="false">
      <div class="pops" id="pops">
-      <img class="ly" id="ly0" src="pop/flat1.webp" alt="" draggable="false"><img class="ly" id="ly1" src="pop/flat1.webp" alt="" draggable="false">
+      <div class="pshd" id="pshd"></div>
      </div>
     </div>
     <div class="fade"></div>
@@ -170,7 +176,7 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out=t=>1-Math.pow(1-t,3),back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
   function tween(ms,fn,done){const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)}
   const fit=()=>sc.style.setProperty('--k',(Math.min(520,sc.clientWidth||390)/390).toFixed(4));fit();addEventListener('resize',fit);
-  const IM={};["closed", "half", "open", "t1", "t2", "t3"].forEach(n=>IM[n]=$('#ph_'+n));
+  const IM={};["open", "t1", "t2", "t3"].forEach(n=>IM[n]=$('#ph_'+n));
   /* 見せるコマを決める：m＝{名前:[こさ,重ねる順]} */
   function set(m){for(const n in IM){const v=m[n],e=IM[n];if(v&&v[0]>0){e.style.opacity=v[0];e.style.zIndex=v[1];e.style.visibility='visible'}else{e.style.opacity=0;e.style.visibility='hidden'}}}
   /* めくる紙：e＝0（右にねている）〜1（左にねている）。コマを順につなぐ */
@@ -181,11 +187,25 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   function cover(t){const m={};if(t<=0)m.closed=[1,1];else if(t<.5){m.closed=[1,1];m.half=[io(t/.5),2]}else if(t<1){m.half=[1,1];m.open=[io((t-.5)/.5),2]}else m.open=[1,1];
     set(m);mv.style.transform=`translateX(${(-PADX*(1-io(cl(t)))).toFixed(1)}px)`}
   /* 立ち上がる絵：奥から、台紙・左右の丘・絵・手前のふち。奥のものから順に立つ */
-  const LY=[{e:$('#ly0'),dl:0},{e:$('#ly1'),dl:.2}];
-  function pop(a,rise){LY.forEach(l=>{const t=cl((a-l.dl)/(1-.2)),u=rise?back(t):t,sy=.04+.96*u;l.e.style.transform=`scaleY(${sy.toFixed(3)})`;l.e.style.opacity=cl(t*4).toFixed(2)})}
+  /* 立つ絵の部品：[名前, 左, 上, 幅(px・390幅の舞台で), 出る順(0〜1), かたむき, 種類]。奥のものから順に、ひとつずつポンと出る */
+  const SP='<svg viewBox="0 0 24 24"><path d="M12 0c1 7.500 3.500 10 12 12c-8.500 2-11 4.500-12 12c-1-7.500-3.500-10-12-12c8.500-2 11-4.500 12-12z" fill="#ecd592"/></svg>';
+  const PT=[['cloudA',88,136,214,0,0],['wave',98,92,196,.07,-5],['moon',134,50,72,.15,-14,'sway'],
+    ['bottle',136,107,35,.25,-9],['towel',193,141,74,.33,7],['lantern',258,133,31,.41,9,'glow'],['brush',104,158,70,.49,-12,'flip'],
+    ['cloudB',76,188,78,.57,-4],['cloudA',214,184,104,.61,4,'flip'],
+    ['s',207,52,12,.66,0],['s',171,69,11,.69,0],['s',113,91,9,.72,0],['s',188,87,7,.74,0],['s',266,78,9,.76,0],
+    ['b',229,66,13,.70,0],['b',213,90,21,.73,0],['b',111,117,11,.76,0],['b',91,134,24,.79,0],['b',182,145,12,.81,0],['b',166,166,20,.84,0],['b',275,123,22,.86,0],['b',251,124,10,.88,0],['b',238,183,20,.90,0],['b',293,188,12,.92,0]];
+  const pops=$('#pops'),pshd=$('#pshd'),DU=.3;
+  const PC=PT.map(([n,x,y,w,dl,rot,kind],k)=>{const e=document.createElement('div');e.className='pc';e.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;
+    if(n==='s')e.innerHTML=`<div class="star" style="--d:${(2.4+k%3*.7).toFixed(1)}s;--o:-${(k*.37%2).toFixed(2)}s">${SP}</div>`;
+    else if(n==='b')e.innerHTML=`<div class="bub" style="--d:${(4.2+k%4*.6).toFixed(1)}s;--o:-${(k*.83%4).toFixed(2)}s"></div>`;
+    else e.innerHTML=(kind==='glow'?'<i class="pgl"></i>':'')+`<img class="${kind==='sway'?'sway':''}" src="pop/pt_${n}.webp" alt="" draggable="false" style="position:relative${kind==='flip'?';transform:scaleX(-1)':''}">`;
+    pops.appendChild(e);return{e,dl:dl*(1-DU)/.92,rot,ty:n==='b'?10:16}});
+  const spring=t=>{const c=2.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+  /* a＝0（たたまれている）〜1（全部出ている）。rise＝出るとき（はずむ）／たたむとき（すっと消える） */
+  function pop(a,rise){PC.forEach(p=>{const t=cl((a-p.dl)/DU),u=rise?spring(t):io(t);p.e.style.transform=`translateY(${((1-u)*p.ty).toFixed(1)}px) scale(${(.2+.8*u).toFixed(3)}) rotate(${((1-u)*p.rot).toFixed(1)}deg)`;p.e.style.opacity=cl(t*3.2).toFixed(2)});pshd.style.opacity=(cl(a*2.5)*.8).toFixed(2)}
   function popSet(i){}   /* 立つ絵はまだ1つめのレシピの分だけ。ほかのレシピも同じ絵を出す */
   /* 下の説明 */
-  const info=$('#bInfo');let cur=0,open=false,busy=false;
+  const info=$('#bInfo');let cur=0,open=true,busy=false;
   const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.500z"/></svg>';
   function show(){const r=R[cur],tone=k=>`color-mix(in srgb,${r.bg} ${[90,72,56][k%3]}%,#fff)`;
     $('#bPos').textContent=open?two(cur+1)+' / '+two(N):'表紙';$('#bName').textContent=open?r.name:'公式レシピ帳';$('#bDesc').textContent=open?r.desc:N+'のコースが入っています。';
@@ -193,11 +213,11 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
     $('#bBar').innerHTML=open?r.steps.map((z,k)=>`<i style="flex:${z[1]} 1 0;background:${tone(k)}"></i>`).join(''):'';
     $('#bSt').innerHTML=open?r.steps.map((z,k)=>`<div><i style="background:${tone(k)}">${k+1}</i><b>${z[0]}</b><small>${z[1]}分</small></div>`).join(''):'';
     $('#bAfter').innerHTML=open?MOON+`<span>おわったあとは、${r.base}が朝まで</span>`:'';
-    $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=$('#bCopy').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;
-    $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれ、紙がめくれて、次の絵が立ち上がります。':'本をタップするとひらいて、絵が立ち上がります。'}
+    $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=true;$('#bCopy').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;
+    $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれ、紙がめくれて、次の絵がひとつずつ飛び出します。':'本をタップするとひらいて、絵が立ち上がります。'}
   function swapInfo(){info.classList.add('sw');setTimeout(()=>{show();info.classList.remove('sw')},200)}
   function prog(dir,p){pop(1-cl(p/.16),false);const e=cl((p-.1)/.9);sheet(dir>0?e:1-e)}
-  function finish(n){cur=n;sheet(null);popSet(cur);swapInfo();tween(820,t=>pop(t,true),()=>{pop(1,true);busy=false})}
+  function finish(n){cur=n;sheet(null);popSet(cur);swapInfo();tween(1500,t=>pop(t,true),()=>{pop(1,true);busy=false})}
   function turn(dir){if(!open||busy)return;busy=true;const n=(cur+dir+N)%N;tween(1150,p=>prog(dir,io(p)),()=>finish(n))}
   function openBook(){if(open||busy)return;busy=true;popSet(cur);tween(1700,t=>{cover(cl(t/.66));pop(cl((t-.6)/.4),true)},()=>{cover(1);pop(1,true);open=true;swapInfo();busy=false})}
   function closeBook(){if(!open||busy)return;busy=true;open=false;swapInfo();tween(1300,t=>{pop(1-cl(t/.22),false);cover(1-cl((t-.18)/.82))},()=>{cover(0);pop(0,false);busy=false})}
@@ -210,9 +230,12 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
     tap(e){if(!open)openBook()}});
   $('#bNext').onclick=()=>turn(1);$('#bPrev').onclick=()=>turn(-1);$('#bClose').onclick=closeBook;
   $('#bCopy').onclick=()=>toast('マイレシピにコピーします（試作なので動きません）');$('#bPlay').onclick=()=>{const r=R[cur];toast(TIER[r.tier]?'「'+r.name+'」は'+TIER[r.tier]+'（試作なので音は出ません）':'「'+r.name+'」を流します（試作なので音は出ません）')};
-  cover(0);popSet(cur);pop(0,false);show()})();
+  /* ページを開いたときは、もう本がひらいている。絵がひとつずつ飛び出す */
+  window.__popIn=()=>{if(busy)return;busy=true;pop(0,true);tween(1700,t=>pop(t,true),()=>{pop(1,true);busy=false})};
+  cover(1);pop(0,true);show()})();
 /* 見せ方の切りかえ */
 [['#tab1','#v1'],['#tab2','#v2']].forEach(([b,v],k,all)=>{$(b).onclick=()=>all.forEach(([b2,v2])=>{$(b2).setAttribute('aria-pressed',String(b2===b));$(v2).classList.toggle('on',v2===v)})});
+$('#tab2').addEventListener('click',()=>setTimeout(()=>window.__popIn&&window.__popIn(),120));$('#tab2').click();
 </script>
 </body>
 </html>
