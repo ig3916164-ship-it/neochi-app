@@ -9836,6 +9836,15 @@ input[type=range].vcrng::-webkit-slider-thumb{width:22px!important;height:22px!i
 #recentList .rcp{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}
 #recentList .rcp svg{width:11px;height:11px;fill:#151b34}
 #recentList .rcc b{font:700 13px/1.3 var(--font-display)}
+/* ===== 12/23夕：最近追加された音・前回のつづきのカードを低く（150→124px）。NEWは右上、再生ボタンはアイコンの隣、「Nつの音」は右下（今日の隣） ===== */
+#newBox .nwc,#recentList .rcc{height:124px}
+#newBox .nwc .nwico,#recentList .rcc .nwico{margin:0}
+#newBox .nwc b,#recentList .rcc b{margin-top:auto}
+#newBox .nwc>.nwnew{position:absolute;top:12px;right:11px}
+#newBox .nweq{top:auto;bottom:13px}
+#newBox .nwlk{position:static;margin-top:3px}#newBox .nwc.lk small{display:none}
+#recentList .rcp{top:20px;right:11px;width:28px;height:28px}
+#recentList .rcb{position:absolute;right:10px;bottom:9px}
 /* ミックスバー：使っていないときは下のメニューの下にも見えないように */
 .mix:not(.show){transform:translateY(calc(100% + var(--nav) + 40px + var(--safe-b)))!important;opacity:0;visibility:hidden;transition:transform .3s,opacity .2s,visibility 0s .3s}
 .mix.show{visibility:visible}
