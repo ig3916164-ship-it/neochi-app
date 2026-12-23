@@ -7,7 +7,7 @@
 "title": "ねおちレシピ ホームのデザイン案",
 "launch": {
 "view": "canvas",
-"page": "p2"
+"page": "p3"
 },
 "pages": [
 {
@@ -17,6 +17,10 @@
 {
 "id": "p2",
 "name": "2回目 気分とレシピ"
+},
+{
+"id": "p3",
+"name": "3回目 レコードのレシピ画面"
 }
 ],
 "boards": {
@@ -194,6 +198,33 @@
 "title": "提案4 月が満ちるレシピ帳",
 "page": "p2",
 "is_interactive": true
+},
+"Record1.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 800,
+"title": "レコード1 盤をめくる",
+"page": "p3",
+"is_interactive": true
+},
+"Record2.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 800,
+"title": "レコード2 ジャケットから盤が出る",
+"page": "p3",
+"is_interactive": true
+},
+"Record3.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 790,
+"title": "レコード3 据え置きのプレーヤー",
+"page": "p3",
+"is_interactive": true
 }
 },
 "order": [
@@ -216,7 +247,10 @@
 "Plus1.dc.html",
 "Plus2.dc.html",
 "Plus3.dc.html",
-"Plus4.dc.html"
+"Plus4.dc.html",
+"Record1.dc.html",
+"Record2.dc.html",
+"Record3.dc.html"
 ],
 "notes": {
 "t1": {
@@ -266,6 +300,14 @@
 "kind": "title1",
 "maxW": 1800,
 "page": "p2"
+},
+"t3k": {
+"x": 0,
+"y": -240,
+"text": "レシピC × レコード（めくる → はまる → 流す）",
+"kind": "title1",
+"maxW": 1330,
+"page": "p3"
 }
 },
 "designSystems": []
