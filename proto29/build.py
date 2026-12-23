@@ -2,7 +2,7 @@
 import json,sys,os,shutil
 sys.path.insert(0,'/home/claude/work/design27/gen')
 from mood import MOODS
-COL={'none':['#d2f5e6','#5fc7b6','#b9de6c','#2f8f93'],'sleep':['#d6e6ff','#86aef5','#8fdcec','#4a66d0'],'relax':['#ffe2ee','#f5a3c2','#ffc79c','#de6f9c'],'calm':['#eee6ff','#c3b2f5','#9fc6ff','#8f79dc'],
+COL={'none':['#d2f5e6','#62dfd4','#a6ea7c','#2f8f93'],'sleep':['#d6e6ff','#86aef5','#8fdcec','#4a66d0'],'relax':['#ffe2ee','#f5a3c2','#ffc79c','#de6f9c'],'calm':['#eee6ff','#c3b2f5','#9fc6ff','#8f79dc'],
      'stress':['#ffe8cc','#f3b27a','#f79090','#e07f4a'],'think':['#e6eefa','#a3b8dc','#bcaae8','#6f88c0'],'lonely':['#fdf0e0','#e9c39c','#f4aca2','#cc9468'],'wake':['#e6e3fe','#a9a3ea','#80b6f2','#6f68cc'],
      'nap':['#e9f9e1','#a9dfa0','#f1e28c','#6dbb7a'],'focus':['#fff6d2','#f3d67c','#f8b56a','#dba63f']}
 M=[]
@@ -35,17 +35,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mood h2{margin:0 20px 12px;font:700 19px/1.4 ZM,sans-serif}
 .row{display:flex;align-items:center}
 /* ---------- まるい顔 ---------- */
-.orbw{position:relative;flex:none;width:72px;height:72px;margin:8px 4px 0 26px;z-index:2}
+.orbw{position:relative;flex:none;width:62px;height:62px;margin:8px 4px 0 24px;z-index:2}
 .bd{position:absolute;inset:0;transform-origin:50% 62%}
 .orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--c2);box-shadow:0 8px 22px color-mix(in srgb,var(--c2) 42%,transparent);-webkit-mask-image:radial-gradient(#000 0 100%);mask-image:radial-gradient(#000 0 100%)}
-.orb i{position:absolute;border-radius:50%;filter:blur(9px);will-change:transform}
-.orb .g1{left:-10%;top:-12%;width:82%;height:82%;background:var(--c3);animation:g1 8s ease-in-out infinite}
-.orb .g2{left:30%;top:34%;width:78%;height:78%;background:var(--c4);opacity:.72;animation:g2 11s ease-in-out infinite}
-.orb .g3{left:6%;top:0;width:52%;height:52%;background:var(--c1);opacity:.8;animation:g3 6.5s ease-in-out infinite}
-.orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -9px 14px rgba(0,0,0,.1),inset 0 6px 10px rgba(255,255,255,.14)}
-@keyframes g1{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(52%,18%) scale(1.1)}60%{transform:translate(28%,58%) scale(.9)}80%{transform:translate(-8%,40%) scale(1.05)}}
-@keyframes g2{0%,100%{transform:translate(0,0)}35%{transform:translate(-46%,-12%)}65%{transform:translate(-30%,-52%)}85%{transform:translate(8%,-26%)}}
-@keyframes g3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(46%,22%) scale(1.15)}}
+.orb i{position:absolute;border-radius:50%;filter:blur(10px);will-change:transform;background:var(--c3)}
+.orb .g1{left:52%;top:-16%;width:54%;height:54%;opacity:.8;animation:g1 13s ease-in-out infinite}
+.orb .g2{left:-18%;top:30%;width:46%;height:46%;opacity:.7;animation:g2 17s ease-in-out infinite}
+.orb .g3{left:24%;top:66%;width:58%;height:52%;opacity:.75;animation:g3 15s ease-in-out infinite}
+.orb .g4{left:70%;top:44%;width:40%;height:40%;opacity:.6;animation:g2 19s ease-in-out infinite reverse}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+@keyframes g1{0%,100%{transform:translate(0,0)}50%{transform:translate(-26%,16%)}}
+@keyframes g2{0%,100%{transform:translate(0,0)}50%{transform:translate(20%,-22%)}}
+@keyframes g3{0%,100%{transform:translate(0,0)}50%{transform:translate(-22%,-14%)}}
 .face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .eyes{transition:transform .38s cubic-bezier(.3,.8,.3,1)}
 .v{opacity:0;fill:var(--eye);transition:opacity .22s ease,transform .1s ease;transform-box:fill-box;transform-origin:center}
@@ -63,19 +64,19 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .orbw[data-b=tilt] .bd{animation:tilt 5s ease-in-out infinite}
 .orbw[data-b=pulse] .bd{animation:pulse 2.4s ease-in-out infinite}
 .orbw[data-b=shake] .bd{animation:shake .22s linear infinite}
-.orbw[data-b=puff] .bd{animation:puff 1.9s ease-out both}
+.orbw[data-b=puff] .bd{animation:puff 2.3s ease-in-out infinite}
 .orbw[data-b=droop] .bd{animation:droop 3s ease-in-out infinite}
 .orbw.hop .bd{animation:hop .5s cubic-bezier(.3,1.6,.5,1)!important}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @keyframes nod{0%,100%{transform:translateY(0) rotate(0)}55%{transform:translateY(3px) rotate(7deg)}70%{transform:translateY(2px) rotate(5deg)}}
-@keyframes tilt{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(-4deg) translateY(2px)}}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@keyframes shake{0%,100%{transform:translateX(-1.6px) scale(.96)}50%{transform:translateX(1.6px) scale(.96)}}
-@keyframes puff{0%{transform:scale(.96)}30%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes tilt{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-6deg) translateY(2px)}}
+@keyframes pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes shake{0%,100%{transform:translateX(-1.4px)}50%{transform:translateX(1.4px)}}
+@keyframes puff{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes droop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2.5px) rotate(-4deg)}}
-@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.04,.96)}100%{transform:translateY(0)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-5px)}100%{transform:translateY(0)}}
 /* 顔のまわりの小さな演出 */
 .fx{position:absolute;pointer-events:none;opacity:0;transition:opacity .4s}
 .zz{right:-6px;top:-8px;font:700 13px/1 ZM,sans-serif;color:var(--c1)}
@@ -83,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @keyframes zz{0%{opacity:0;transform:translate(-6px,10px) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(8px,-14px) scale(1.15)}}
 .orbw[data-m=sleep] .zz,.orbw[data-m=nap] .zz{opacity:1}
 .ring{inset:0;border-radius:50%;border:1.5px solid var(--c1)}
-@keyframes ripple{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.55);opacity:0}}
+@keyframes ripple{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.28);opacity:0}}
 .orbw[data-m=calm] .ring{opacity:1;animation:ripple 4.8s ease-out infinite}
 .dots{right:-4px;top:-10px;display:flex;gap:3px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--c1);animation:dot 1.5s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.25s}.dots i:nth-child(3){animation-delay:.5s}
 @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
@@ -139,7 +140,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <div class="row">
    <button class="orbw" id="orbw" data-m="none" data-eye="open" data-b="float" aria-label="気分の顔">
     <span class="fx ring"></span><span class="fx aim"></span>
-    <span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i></span>
+    <span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></span>
      <svg class="face" viewBox="0 0 72 72" aria-hidden="true">
       <circle class="cheek" cx="16" cy="45" r="5.5"/><circle class="cheek" cx="56" cy="45" r="5.5"/>
       <g class="eyes" id="eyes">
