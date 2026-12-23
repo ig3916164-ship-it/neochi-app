@@ -48,11 +48,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .halo{position:absolute;left:35px;top:6px;width:320px;height:250px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pc,#e6da92) 46%,transparent),transparent);opacity:0;pointer-events:none}
 .pops{position:absolute;inset:0;pointer-events:none}
 .ly{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform}
-.arch{width:218px;height:172px;border-radius:109px 109px 5px 5px;background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc) 62%,color-mix(in srgb,var(--pc) 78%,#2a1c08));box-shadow:inset 0 0 0 3.5px rgba(255,255,255,.72),inset 0 0 0 4.5px rgba(60,40,10,.1),inset 0 -34px 34px -20px rgba(40,25,5,.42);overflow:hidden}
+.arch{width:218px;height:172px;border-radius:109px 109px 5px 5px;background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--pc) 72%,#f6ead0),color-mix(in srgb,var(--pc) 82%,#b89a6a) 62%,color-mix(in srgb,var(--pc) 62%,#5a3c18));box-shadow:inset 0 0 0 3.5px rgba(246,234,208,.85),inset 0 0 0 4.5px rgba(60,40,10,.1),inset 0 -34px 34px -20px rgba(40,25,5,.42);overflow:hidden}
+.arch::after{content:"";position:absolute;inset:0;background:url(tex/paper.jpg) 0 0/140px;mix-blend-mode:multiply;opacity:.75}
 .arch svg{position:absolute;inset:0;width:100%;height:100%}
 .arch circle{animation:tw 3.4s ease-in-out infinite}.arch circle:nth-child(2n){animation-delay:1.1s}.arch circle:nth-child(3n){animation-delay:2.1s}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
-.hill{width:96px;height:58px;border-radius:60% 60% 4px 4px/90% 90% 4px 4px;background:linear-gradient(180deg,#fbf5ea,#e6dac4);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -14px 14px -8px rgba(40,25,5,.25),0 3px 5px rgba(40,25,5,.3)}
+.hill{width:96px;height:58px;border-radius:60% 60% 4px 4px/90% 90% 4px 4px;background:url(tex/paper.jpg) 0 0/120px,linear-gradient(180deg,#f3e6c4,#d9c79c);background-blend-mode:multiply;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -14px 14px -8px rgba(40,25,5,.25),0 3px 5px rgba(40,25,5,.3)}
 .obj{width:200px;height:150px;display:flex;align-items:flex-end;justify-content:center}
 .obj img{max-width:192px;max-height:146px;filter:drop-shadow(1.6px 0 0 #fffdf8) drop-shadow(-1.6px 0 0 #fffdf8) drop-shadow(0 1.6px 0 #fffdf8) drop-shadow(0 -1.6px 0 #fffdf8) drop-shadow(0 5px 4px rgba(40,25,5,.36))}
 .fore{width:232px;height:30px}
@@ -100,9 +101,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <radialGradient id="gTb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       <linearGradient id="gFar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset="1" stop-color="#2a1c08" stop-opacity=".22"/></linearGradient>
       <linearGradient id="gGut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset=".5" stop-color="#2a1c08" stop-opacity=".34"/><stop offset="1" stop-color="#2a1c08" stop-opacity="0"/></linearGradient>
-      <linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdbb62"/><stop offset=".5" stop-color="#f1e6a4"/><stop offset="1" stop-color="#c2ae52"/></linearGradient>
+      <pattern id="pPaper" width="128" height="128" patternUnits="userSpaceOnUse"><image href="tex/paper.jpg" width="128" height="128"/></pattern><pattern id="pLea" width="96" height="96" patternUnits="userSpaceOnUse"><rect width="96" height="96" fill="#6a2f22"/><image href="tex/leather.jpg" width="96" height="96" style="mix-blend-mode:multiply"/></pattern><pattern id="pWood" width="256" height="256" patternUnits="userSpaceOnUse"><rect width="256" height="256" fill="#4a3324"/><image href="tex/wood.jpg" width="256" height="256" style="mix-blend-mode:multiply"/></pattern>
+      <linearGradient id="gDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14182a" stop-opacity="1"/><stop offset=".3" stop-color="#14182a" stop-opacity=".25"/><stop offset=".75" stop-color="#14182a" stop-opacity=".45"/><stop offset="1" stop-color="#14182a" stop-opacity="1"/></linearGradient>
+      <linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e211d"/><stop offset=".5" stop-color="#a23a33"/><stop offset="1" stop-color="#6a1f1b"/></linearGradient>
      </defs>
-     <ellipse cx="195" cy="262" rx="186" ry="17" fill="url(#gTb)"/>
+     <rect x="-20" y="196" width="430" height="112" fill="url(#pWood)"/><rect x="-20" y="196" width="430" height="112" fill="url(#gDesk)"/><ellipse cx="195" cy="262" rx="190" ry="20" fill="url(#gTb)"/>
      <g id="gSurf"></g><ellipse id="pShadow" cx="195" cy="196" rx="112" ry="13" fill="#2a1c08" opacity="0"/>
     </svg>
     <div class="pops" id="pops">
@@ -112,7 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
      <div class="ly fore" id="ly4"><svg viewBox="0 0 232 30" preserveAspectRatio="none"><path id="foreP" d="M0 30V14q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29 2V30z"/></svg></div>
     </div>
     <svg id="svF" viewBox="0 0 390 312" aria-hidden="true"><g id="gSheet"></g><g id="gFront"></g>
-     <g id="rib"><path d="M188 246h14v40l-7-6.500l-7 6.500z" fill="url(#gRib)" stroke="#a8953f" stroke-width=".6"/><text id="ribT" x="195" y="270" text-anchor="middle" font-family="ZM,sans-serif" font-weight="700" font-size="9.500" fill="#3a2f0c">01</text></g>
+     <g id="rib"><path d="M188 252h14v38l-7-6.500l-7 6.500z" fill="url(#gRib)" stroke="#4a1512" stroke-width=".6"/><text id="ribT" x="195" y="274" text-anchor="middle" font-family="ZM,sans-serif" font-weight="700" font-size="9.500" fill="#f0dfa0">01</text></g>
     </svg>
    </div>
    <button class="sarr l" id="bPrev" aria-label="まえのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -164,40 +167,40 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   /* 帯の角度（度：0＝右へねている、90＝立っている、180＝左へねている）から、断面の点をつくる */
   function curve(ang,x0,z0){const p=[[x0,z0]];let x=x0,z=z0;for(const a of ang){x+=W*Math.cos(rad(a));z+=W*Math.sin(rad(a));p.push([x,z])}return p}
   /* 紙の明るさ：左上からの光。立っている面ほど暗く、光のほうを向いた面ほど明るい */
-  function shade(a){const s=Math.sin(rad(a)),c=Math.cos(rad(a));let dot=c>=0?(.45*s+.89*c):(-.45*s-.89*c);const b=.68+.32*Math.max(0,dot);return `rgb(${Math.round(249*b)},${Math.round(242*b)},${Math.round(229*b)})`}
+  function shade(a){const s=Math.sin(rad(a)),c=Math.cos(rad(a));let dot=c>=0?(.45*s+.89*c):(-.45*s-.89*c);const b=.68+.32*Math.max(0,dot);return `rgb(${Math.round(240*b)},${Math.round(226*b)},${Math.round(194*b)})`}
   /* 面（手前のふちから奥のふちまでの帯）をまとめて持つ */
-  function Band(par){const q=[];for(let k=0;k<NN;k++)q.push(el('path',par,{'stroke-width':'.7','stroke-linejoin':'round'}));const far=el('path',par,{fill:'url(#gFar)'});
+  function Band(par){const q=[];for(let k=0;k<NN;k++)q.push(el('path',par,{'stroke-width':'.7','stroke-linejoin':'round'}));const tex=el('path',par,{fill:'url(#pPaper)',opacity:'.5',style:'mix-blend-mode:multiply'}),far=el('path',par,{fill:'url(#gFar)'});
     return {set(pts,ang){let fp='';for(let k=0;k<NN;k++){const a=pj(pts[k][0],pts[k][1],0),b=pj(pts[k+1][0],pts[k+1][1],0),c=pj(pts[k+1][0],pts[k+1][1],D),d=pj(pts[k][0],pts[k][1],D),col=shade(ang[k]);
         q[k].setAttribute('d',`M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`);q[k].setAttribute('fill',col);q[k].setAttribute('stroke',col)}
-      const n=pts.map(p=>pj(p[0],p[1],0)),fr=pts.map(p=>pj(p[0],p[1],D));far.setAttribute('d','M'+n.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'L'+fr.reverse().map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z')},
-     show(v){q.forEach(e=>e.style.display=v?'':'none');far.style.display=v?'':'none'}}}
+      const n=pts.map(p=>pj(p[0],p[1],0)),fr=pts.map(p=>pj(p[0],p[1],D));const dd='M'+n.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'L'+fr.reverse().map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z';far.setAttribute('d',dd);tex.setAttribute('d',dd)},
+     show(v){q.forEach(e=>e.style.display=v?'':'none');far.style.display=tex.style.display=v?'':'none'}}}
   const gSurf=$('#gSurf'),gSheet=$('#gSheet'),gFront=$('#gFront');
   const bR=Band(gSurf),bL=Band(gSurf),gut=el('path',gSurf,{fill:'url(#gGut)',opacity:0,d:(()=>{const a=pj(-13,15,0),b=pj(13,15,0),c=pj(13,15,D),d=pj(-13,15,D);return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`})()}),shR=el('path',gSurf,{fill:'#2a1c08',opacity:0}),shL=el('path',gSurf,{fill:'#2a1c08',opacity:0}),bS=Band(gSheet);
   const sEdgeF=el('path',gSheet,{fill:'none',stroke:'#e9dfca','stroke-width':'1'}),sEdge=el('path',gSheet,{fill:'none',stroke:'#b9aa88','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round'});
   /* 手前の断面：紙のたば（線で1枚ずつを見せる）、表紙、背 */
-  const stk=[0,1].map(()=>({body:el('path',gFront,{fill:'#f1e8d6'}),lines:[.17,.34,.51,.68,.85].map(()=>el('path',gFront,{fill:'none',stroke:'#a8997a','stroke-width':'.55',opacity:'.6'})),top:el('path',gFront,{fill:'none',stroke:'#fffaf0','stroke-width':'1.1','stroke-linecap':'round'}),
-    cov:el('path',gFront,{fill:'none',stroke:'#232a52','stroke-width':'5','stroke-linecap':'round'}),gold:el('path',gFront,{fill:'none',stroke:'#e6da92','stroke-width':'.8','stroke-linecap':'round',opacity:'.85'})}));
-  const spine=el('circle',gFront,{r:'4.200',fill:'#232a52'});
+  const FR=[.1,.19,.3,.38,.5,.57,.69,.78,.9];const spine=el('path',gFront,{fill:'url(#pLea)',stroke:'#2a120b','stroke-width':'.8'}),spG=el('path',gFront,{fill:'none',stroke:'#c9a85a','stroke-width':'.9',opacity:'.8'});
+  const stk=[0,1].map(()=>({body:el('path',gFront,{fill:'#dccba2'}),tx:el('path',gFront,{fill:'url(#pPaper)',opacity:'.6',style:'mix-blend-mode:multiply'}),lines:FR.map((f,j)=>el('path',gFront,{fill:'none',stroke:'#7d6a45','stroke-width':j%3?'.5':'.8',opacity:j%2?'.45':'.7'})),top:el('path',gFront,{fill:'none',stroke:'#f3e7c6','stroke-width':'1','stroke-linecap':'round'}),
+    cov:el('path',gFront,{fill:'none',stroke:'url(#pLea)','stroke-width':'6.500','stroke-linecap':'round'}),gold:el('path',gFront,{fill:'none',stroke:'#c9a85a','stroke-width':'.8','stroke-linecap':'round',opacity:'.8'})}));
   const P=(x,z)=>{const p=pj(x,z,0);return f1(p[0])+' '+f1(p[1])};
   /* rho＝本のひらきぐあい（度：0＝ひらききった、80＝ほぼとじて立っている） */
-  let RHO=72;
-  function half(side,rho){const fl=1-.86*Math.min(1,rho/72),ang=PHI.map(a=>a*fl+rho),g0=.6+3.6*fl,g=[-g0*Math.sin(rad(rho)),g0*Math.cos(rad(rho))];let top=curve(ang,g[0],g[1]);const L=top[NN][0]*Math.cos(rad(rho))+top[NN][1]*Math.sin(rad(rho));
-    let bot=[];for(let k=0;k<=NN;k++){const r=(L-2.5)*k/NN;bot.push([r*Math.cos(rad(rho)),r*Math.sin(rad(rho))])}
+  let RHO=72;const GAP=7;
+  function half(side,rho){const fl=1-.86*Math.min(1,rho/72),ang=PHI.map(a=>a*fl+rho),g0=.6+3.6*fl,g=[-g0*Math.sin(rad(rho)),g0*Math.cos(rad(rho))];const GX=GAP*Math.cos(rad(rho))+1;let top=curve(ang,g[0]+GX,g[1]);const L=top[NN][0]*Math.cos(rad(rho))+top[NN][1]*Math.sin(rad(rho));
+    let bot=[];for(let k=0;k<=NN;k++){const r=(L-2.5)*k/NN;bot.push([GX+r*Math.cos(rad(rho)),r*Math.sin(rad(rho))])}
     if(side<0){top=top.map(p=>[-p[0],p[1]]);bot=bot.map(p=>[-p[0],p[1]])}
     return {top,bot,ang:side<0?ang.map(a=>180-a):ang}}
   function book(rho){RHO=rho;[1,-1].forEach((side,i)=>{const h=half(side,rho),S=stk[i];(side>0?bR:bL).set(h.top,h.ang);
       S.body.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.bot.slice().reverse().map(p=>P(p[0],p[1])).join('L')+'Z');
-      S.lines.forEach((ln,j)=>{const f=[.17,.34,.51,.68,.85][j];ln.setAttribute('d','M'+h.top.map((p,k)=>P(h.bot[k][0]+(p[0]-h.bot[k][0])*f,h.bot[k][1]+(p[1]-h.bot[k][1])*f)).join('L'))});
+      S.tx.setAttribute('d',S.body.getAttribute('d'));S.lines.forEach((ln,j)=>{const f=FR[j];ln.setAttribute('d','M'+h.top.map((p,k)=>P(h.bot[k][0]+(p[0]-h.bot[k][0])*f,h.bot[k][1]+(p[1]-h.bot[k][1])*f)).join('L'))});
       S.top.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L'));
       const nx=side*Math.sin(rad(rho)),nz=-Math.cos(rad(rho)),e=h.bot[NN],ex=e[0]+side*7*Math.cos(rad(rho)),ez=e[1]+7*Math.sin(rad(rho));
-      S.cov.setAttribute('d',`M${P(nx*2.6,nz*2.6)}L${P(ex+nx*2.6,ez+nz*2.6)}`);S.gold.setAttribute('d',`M${P(nx*2.6+side*6*Math.cos(rad(rho)),nz*2.6+6*Math.sin(rad(rho)))}L${P(ex+nx*2.6-side*3*Math.cos(rad(rho)),ez+nz*2.6-3*Math.sin(rad(rho)))}`);
+      const sx=side*(GAP+1);S.cov.setAttribute('d',`M${P(sx+nx*3.4,nz*3.4)}L${P(ex+nx*3.4,ez+nz*3.4)}`);S.gold.setAttribute('d',`M${P(sx+nx*3.4+side*8*Math.cos(rad(rho)),nz*3.4+8*Math.sin(rad(rho)))}L${P(ex+nx*3.4-side*4*Math.cos(rad(rho)),ez+nz*3.4-4*Math.sin(rad(rho)))}`);
       const sh=side>0?shR:shL;sh.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.top.slice().reverse().map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L')+'Z')});
-    const c=pj(0,-2.6,0);spine.setAttribute('cx',f1(c[0]));spine.setAttribute('cy',f1(c[1]));gut.setAttribute('opacity',(1-Math.min(1,rho/40)).toFixed(2))}
+    {const w=GAP+5,a=P(-w,1.5),b=P(w,1.5);spine.setAttribute('d',`M${a}L${b}Q${P(w+3,-5)} ${P(w-3,-9)}Q${P(0,-12.5)} ${P(-w+3,-9)}Q${P(-w-3,-5)} ${a}Z`);spG.setAttribute('d',`M${P(-w+1,-3)}Q${P(0,-6)} ${P(w-1,-3)}M${P(-w+3,-6.500)}Q${P(0,-9.500)} ${P(w-3,-6.500)}`)}gut.setAttribute('opacity',(1-Math.min(1,rho/40)).toFixed(2))}
   /* めくる紙：e＝0（右にねている）〜1（左にねている）。先のほうが先に進み、根もとがおくれて、しなる */
   function sheet(e){if(e==null){bS.show(false);sEdge.style.display=sEdgeF.style.display='none';shR.setAttribute('opacity',0);shL.setAttribute('opacity',0);return}
     bS.show(true);sEdge.style.display=sEdgeF.style.display='';const C=62*Math.sin(Math.PI*e);
     const ang=PHI.map((a,k)=>{const g=Math.pow((k+.5)/NN,1.25);return cl(a+(180-2*a)*e+C*(g-.42),-3,183)});
-    const pts=curve(ang,0,4.8);bS.set(pts,ang);sEdge.setAttribute('d','M'+pts.map(p=>P(p[0],p[1])).join('L'));sEdgeF.setAttribute('d','M'+pts.map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L'));
+    const pts=curve(ang,(GAP+1)*(1-2*e),4.8);bS.set(pts,ang);sEdge.setAttribute('d','M'+pts.map(p=>P(p[0],p[1])).join('L'));sEdgeF.setAttribute('d','M'+pts.map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L'));
     const m=ang.reduce((x,y)=>x+y,0)/NN;shR.setAttribute('opacity',(Math.max(0,Math.cos(rad(m)))*Math.sin(Math.PI*cl(e*1.6))*.2).toFixed(3));shL.setAttribute('opacity',(Math.max(0,-Math.cos(rad(m)))*Math.sin(Math.PI*cl((1-e)*1.6))*.2).toFixed(3))}
   /* 立ち上がる絵：奥から、台紙・左右の丘・絵・手前のふち。奥のものから順に立つ */
   const LY=[{e:$('#ly0'),x:0,d:132,dl:0},{e:$('#ly1'),x:-78,d:108,dl:.1},{e:$('#ly2'),x:80,d:100,dl:.16},{e:$('#ly3'),x:0,d:72,dl:.22},{e:$('#ly4'),x:0,d:40,dl:.34}];
