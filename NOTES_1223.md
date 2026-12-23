@@ -9,3 +9,12 @@
 - Codemagic ビルド #53 は成功（publishing まで完了、Apple側の処理待ち）
 - 試聴ページ（slug 652eb24c…、版 1797983165-3834、保存キー onocheck28）：男性8（Kai/Yann/Chris/Hugo/Reid/Hope/Gray/Noah）、女性6（LunaS/LunaY/Sophie/Anna/Misa/Iris）、朗読2・瞑想2（Ellis）。作り方は voice27/build_v27.py・page_v27.py、声色値は voice27/raw/seed.json。男性の残り5（Ash/Eden/Leo/Roy/Sam）は raw にあるがページには未掲載
 - まだ入れていないもの：サウンド一覧の名前変更（12/22のメモ分）、朗読・瞑想の音読さん版のアプリ反映（声が決まってから）、1〜500を1本にしたmp3は app27/out/sheep_1_500.mp3（67分・間4秒）
+
+## 12/23 昼の追加（ユーザーの回答：◎の声ぜんぶで500匹／朗読・瞑想は10分・30分・40分／古い羊の声は消す／（ふわ息）は外す）
+- 女性はAnnaをやめて Chloe（可愛い系・ピッチ+0.5・声色値 -426600702・指示TK）に決定。羊の声は Ellis・Luna（低めでミステリアス、ピッチ-1、1159331455）・Chloe・Kai（-922703256）・Hugo（931622172）・Hope（363510757）の6つ
+- 同じ声色値＋同じ文だと、音読さんは同じ音を返す（作り直しても同じ）。おかしい回は文を分けて作り直す。hope_087 は最後の羊が切れていたので hopeA_087（436〜438）と hopeB_087（439〜440）に分けて作成中 → sheep4.py で特別扱いが必要（未対応）
+- app27/sheep4.py：4声（kai/luna/hugo/hope）を部品化（snd/sheepK・L・G・P、out/sheep_*.json）。luna 0・86 は中身を見て問題なしと判断。chloe は未処理（生成中。ondoku_chloe500.bin として保存→ raw_chloe → sheep4 に ('chloe','C') を足す）
+- app27/patch27c.py 適用済み（古い羊3つ削除、（ふわ息）外し）。patch27d.py は未適用（`sheep`＝6声、`long`＝朗読・瞑想の同梱）
+- long27/：texts27.py（台本）→ jobs27.py（168回ぶん、meta27.json に文ごとの間）→ 音読さんで生成中（__O3 に story*/medi*）→ build_long.py <pack…> で snd/vc/*.m4a と out/dur.json
+- 聞きくらべページ（版 1797995940-0d3c、onocheck29）は女性の比較用。作業が終わったら必要に応じて入れ替え
+- アプリは未コミットの変更あり（patch27c）。全部そろったら commit → push。TestFlightはユーザーが頼んだら
