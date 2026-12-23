@@ -30,3 +30,4 @@
 - 作り方：work/design27/gen/（common.py・mood.py・recipe.py・plus.py・index.py で project/*.dc.html と canvas.json を書き出す。assets.json＝キャンバスに上げた画像の番号、data.json＝アプリから取り出した公式レシピのデータ）。手元の確認は `python3 shot.py <名前>[:状態JSON]`（render.js で直して /tmp/t29 に画像。あふれ・44px未満のボタンも出る）
 - キャンバスの確認のコツ：動きは「再生」中だけ効く。auto_look で `--click 'iframe:visible >> nth=<並び順> >> internal:control=enter-frame >> role=button >> nth=0'`（アートボードの中を選ぶ）→ `--click 'role=button >> nth=1'`（再生）→ `iframe:visible >> nth=0 >> internal:control=enter-frame >> role=button >> nth=<n>`。気分1・レシピA・C・提案1・2・3で動くことを確認済み
 - ユーザーの返事待ち：気分はどれか／レシピ画面はA・B・Cどれか／足す要素はどれか。決まったらアプリに実装。カードの直し（f908ee5）のTestFlightも頼まれたら
+- 19:10 カードの追加直し（app27/patch27g.py、アプリ commit は直前の1つ）：題名の上そろえ、「Nつの音」→アイコン右下の +1/+2（1つなら出さない）。「レシピ」の札は右下のまま。TestFlightは未ビルド
