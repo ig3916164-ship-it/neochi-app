@@ -21,3 +21,4 @@
 - 13:25 羊6声をアプリに反映して push 済み（patch27d.py sheep 適用済み）。Chloeは chloe_020/071/076/082 を1匹ずつ作り直し（chloeS_NNN）、Hopeは 087 を3匹＋2匹に分けて作り直し。残り：朗読・瞑想（音読さんで生成中）→ 全部できたら __pack（keys: story*/medi*、1本100MB前後なので2〜3個に分ける）→ stage → `cd long27 && python3 build_long.py <bin…>` → `cd app27 && python3 patch27d.py long` → 文法チェック → commit/push → 報告
 - ユーザーに質問中：ダウンロード中に鳴らないのは①タップした音自体がDL中 ②前に聞けた音が別のDL中に鳴らない、のどちらか
 - 13:45 朗読3・瞑想3を組み立て（long27/build_long.py、要確認の回なし）、patch27d.py long を適用、アプリ push 済み。TestFlightは未ビルド（頼まれたら）。聞きくらべページは女性比較のまま。音読さんの残り文字数は未確認
+- 16:45 ユーザー報告：DLが必要な音をタップしてDL中、ほかの音が鳴らなかった気がする。コード上は止める作りではなく、PCの再現テストでもほかの音は開始処理まで進む（音そのものはPCで確認不可）。切り分け用のログ（tap／鳴った／DL開始・完了・失敗）を追加して push（patch27e.py）。次のTestFlightに入る
