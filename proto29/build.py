@@ -38,11 +38,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .orbw{position:relative;flex:none;width:62px;height:62px;margin:8px 4px 0 24px;z-index:2}
 .bd{position:absolute;inset:0;transform-origin:50% 62%}
 .orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--c2);box-shadow:0 8px 22px color-mix(in srgb,var(--c2) 42%,transparent);-webkit-mask-image:radial-gradient(#000 0 100%);mask-image:radial-gradient(#000 0 100%)}
-.orb i{position:absolute;border-radius:50%;filter:blur(10px);will-change:transform;background:var(--c3)}
-.orb .g1{left:52%;top:-16%;width:54%;height:54%;opacity:.8;animation:g1 13s ease-in-out infinite}
-.orb .g2{left:-18%;top:30%;width:46%;height:46%;opacity:.7;animation:g2 17s ease-in-out infinite}
-.orb .g3{left:24%;top:66%;width:58%;height:52%;opacity:.75;animation:g3 15s ease-in-out infinite}
-.orb .g4{left:70%;top:44%;width:40%;height:40%;opacity:.6;animation:g2 19s ease-in-out infinite reverse}
+.orb{filter:saturate(1.3) contrast(1.1)}
+.orb i{position:absolute;border-radius:50%;filter:blur(8px);will-change:transform;background:var(--c3)}
+.orb .g5{left:58%;top:60%;width:46%;height:46%;background:var(--c4);opacity:.55;animation:g1 21s ease-in-out infinite reverse}
+.orb .g1{left:52%;top:-16%;width:58%;height:58%;opacity:1;animation:g1 13s ease-in-out infinite}
+.orb .g2{left:-18%;top:30%;width:50%;height:50%;opacity:.95;animation:g2 17s ease-in-out infinite}
+.orb .g3{left:24%;top:66%;width:60%;height:54%;opacity:.95;animation:g3 15s ease-in-out infinite}
+.orb .g4{left:70%;top:44%;width:40%;height:40%;opacity:.85;animation:g2 19s ease-in-out infinite reverse}
 .orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 @keyframes g1{0%,100%{transform:translate(0,0)}50%{transform:translate(-26%,16%)}}
 @keyframes g2{0%,100%{transform:translate(0,0)}50%{transform:translate(20%,-22%)}}
@@ -127,6 +129,38 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .next{margin:30px 20px 0;opacity:.5}
 .next h3{margin:0 0 12px;font:700 17px/1.4 ZM,sans-serif}
 .sk{display:flex;gap:10px}.sk i{flex:none;width:150px;height:110px;border-radius:18px;background:rgba(255,255,255,.07)}
+
+/* ---------- 試作用：パターンの切りかえ ---------- */
+.pick{margin:0 20px 18px;display:grid;gap:8px}
+.pick div{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pick div::-webkit-scrollbar{display:none}
+.pick em{flex:none;width:62px;font:700 11px/1.3 ZM,sans-serif;font-style:normal;color:var(--mu)}
+.pick button{flex:none;height:32px;padding:0 11px;border-radius:16px;font:700 11.5px/1 ZM,sans-serif;border:1px solid rgba(255,255,255,.18);color:#c9ccd6}
+.pick button[aria-pressed=true]{background:#e6da92;border-color:#e6da92;color:#1c2230}
+/* ---------- 顔の置き場所と大きさ ---------- */
+.hrow{display:flex;align-items:center;justify-content:space-between;margin:0 20px 10px;min-height:44px}
+.hrow h2{margin:0}
+.mood[data-pos="1"] .orbw{zoom:.8;margin:8px 4px 0 26px}
+.mood[data-pos="2"] .orbw,.mood[data-pos="3"] .orbw{zoom:.62;margin:0 10px 0 0}
+.mood[data-pos="3"] .ph .orbw{margin:0 12px 0 0;align-self:center}
+.mood[data-pos="2"] .chips,.mood[data-pos="3"] .chips{padding-left:20px;margin-left:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.mood[data-pos="3"] .ph{align-items:center;justify-content:flex-start}.mood[data-pos="3"] .ph span{margin-left:auto}
+/* ---------- 顔の種類 ---------- */
+.oring{position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(from 210deg,var(--c1),var(--c3) 28%,var(--c1) 58%,transparent 60%,transparent 68%,var(--c1) 70%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px));opacity:0;animation:spin 26s linear infinite}
+.mood[data-fv=d] .oring{opacity:.95}.mood[data-fv=d] .hp{display:none}
+.mood:not([data-fv=a]) .cheek,.mood:not([data-fv=a]) .heart,.mood:not([data-fv=a]) .steam,.mood:not([data-fv=a]) .dots{display:none}
+.mood:not([data-fv=a]) .v-big circle+circle{display:none}
+.mood[data-fv=b] .eyes>g>*{scale:.6}.mood[data-fv=b] .v.s{stroke-width:5.5}
+.mood[data-fv=d] .eyes>g>*{scale:.78}
+.mood[data-fv=c] .v-open,.mood[data-fv=c] .v-wide,.mood[data-fv=c] .v-big,.mood[data-fv=c] .v-half,.mood[data-fv=c] .v-narrow{transform:scaleY(.3)}
+.mood[data-fv=c] .eyes.blink .v-open,.mood[data-fv=c] .eyes.blink .v-wide,.mood[data-fv=c] .eyes.blink .v-big,.mood[data-fv=c] .eyes.blink .v-half,.mood[data-fv=c] .eyes.blink .v-narrow{transform:scaleY(.05)}
+.mood[data-fv=c] .eyes>g>*{scale:.8}.mood[data-fv=c] .v.s{stroke-width:3.4}
+.mood:not([data-fv=a]) .zz{opacity:0!important}
+/* ---------- 下の出し方 ---------- */
+.mood:not([data-pv="1"]) .panel::before{display:none}
+.mood[data-pv="3"] .panel{background:none;border:0;border-radius:0;margin:10px 0 0;padding:4px 0 6px}
+.mood[data-pv="3"] .ph,.mood[data-pv="4"] .ph{padding:0 20px}.mood[data-pv="3"] .car,.mood[data-pv="4"] .car{padding:0 20px;scroll-padding:0 20px}
+.mood[data-pv="4"] .panel{border:0;border-radius:0;margin:14px 0 0;padding:22px 0 24px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c2) 24%,transparent) 16%,color-mix(in srgb,var(--c4) 22%,transparent) 84%,transparent)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);padding:11px 18px;border-radius:999px;background:rgba(31,36,51,.96);border:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.bd,.orb i,.fx,.fx i{animation:none!important}}
@@ -134,13 +168,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </head>
 <body>
 <div class="app">
- <p class="note"><b>試作</b>気分をタップすると、顔の表情と色が変わり、下におすすめが出ます。もう一度タップすると元にもどります。顔もタップできます。</p>
- <section class="mood" id="mood">
-  <h2>いまの気分は？</h2>
+ <p class="note"><b>試作</b>上の3段で、顔・置き場所・下の出し方を切りかえて見くらべられます。気分をタップすると、顔の表情と色が変わり、下におすすめが出ます。</p>
+ <div class="pick" id="pick">
+  <div data-g="fv"><em>顔</em><button data-v="a">A 前のまま</button><button data-v="b">B 小さな点の目</button><button data-v="c">C 細い目</button><button data-v="d">D 輪っかつき</button></div>
+  <div data-g="pos"><em>置き場所</em><button data-v="2">見出しの右</button><button data-v="3">下の箱の中</button><button data-v="1">項目の左（前）</button></div>
+  <div data-g="pv"><em>下の出し方</em><button data-v="2">箱だけ</button><button data-v="3">箱なし</button><button data-v="4">色の帯</button><button data-v="1">吹き出し（前）</button></div>
+ </div>
+ <section class="mood" id="mood" data-fv="b" data-pos="2" data-pv="2">
+  <div class="hrow"><h2>いまの気分は？</h2><span id="slotH"></span></div>
   <div class="row">
    <button class="orbw" id="orbw" data-m="none" data-eye="open" data-b="float" aria-label="気分の顔">
-    <span class="fx ring"></span><span class="fx aim"></span>
-    <span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></span>
+    <span class="oring"></span><span class="fx ring"></span><span class="fx aim"></span>
+    <span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><i class="g5"></i></span>
      <svg class="face" viewBox="0 0 72 72" aria-hidden="true">
       <circle class="cheek" cx="16" cy="45" r="5.5"/><circle class="cheek" cx="56" cy="45" r="5.5"/>
       <g class="eyes" id="eyes">
@@ -188,6 +227,9 @@ function setMood(k){T.forEach(clearTimeout);T=[];cur=k;const a=ACT[k],c=COL[k];o
   if(a.gaze){const g=()=>{const r=Math.random();if(r<.25)look(0,0);else look(rnd(-a.gaze,a.gaze).toFixed(1),rnd(-a.gaze*.6,a.gaze*.6).toFixed(1));later(g,rnd(900,2600))};later(g,500)}
   if(a.path){let i=0;const g=()=>{const p=a.path[i++%a.path.length];look(p[0],p[1]);later(g,rnd(1300,2300))};later(g,400)}
   if(a.blink){const b=()=>{blink();if(Math.random()<.22)setTimeout(blink,260);later(b,rnd(a.blink[0],a.blink[1]))};later(b,rnd(700,a.blink[0]))}}
+/* 試作用：パターンの切りかえ。顔は、置き場所に合わせて入れものを移す */
+function place(){const p=mood.dataset.pos,row=document.querySelector('.row'),ph=document.querySelector('.ph');if(p==='1')row.prepend(orbw);else if(p==='3'&&cur!=='none')ph.prepend(orbw);else $('#slotH').append(orbw)}
+document.querySelectorAll('#pick div').forEach(d=>{const g=d.dataset.g,sync=()=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mood.dataset[g])));d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mood.dataset[g]=b.dataset.v;sync();place()});sync()});
 /* チップと下の棚 */
 const chips=$('#chips'),pw=$('#pw'),panel=$('#panel');let tT=0;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1800)}
@@ -197,13 +239,13 @@ function fill(m){$('#pT').textContent=m.ph;$('#pN').textContent=m.mx.length+'つ
 function pick(k){const on=cur!==k;chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(on&&b.dataset.k===k)));
   /* まず、えらんだ気分のほうをちらっと見てから、表情を変える */
   T.forEach(clearTimeout);T=[];look(5,0);
-  setTimeout(()=>{setMood(on?k:'none');
+  setTimeout(()=>{setMood(on?k:'none');place();
     if(!on){pw.classList.remove('on');return}
     const m=M.find(x=>x.k===k);if(pw.classList.contains('on')){panel.classList.add('sw');setTimeout(()=>{fill(m);panel.classList.remove('sw')},230)}else{fill(m);pw.classList.add('on')}},200)}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
 $('#car').addEventListener('click',e=>{const c=e.target.closest('.cd');if(c)toast('「'+c.dataset.t+'」を流します（試作なので音は出ません）')});
 orbw.addEventListener('click',()=>{orbw.classList.remove('hop');void orbw.offsetWidth;orbw.classList.add('hop');blink();setTimeout(()=>orbw.classList.remove('hop'),520)});
-setMood('none');
+setMood('none');place();
 </script>
 </body>
 </html>
