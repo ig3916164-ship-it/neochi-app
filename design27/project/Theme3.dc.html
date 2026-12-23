@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>テーマ3 音のブレンドびん</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#e6da92}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none;text-align:left}
+.hs{overflow-x:auto;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.ai{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ai .f{fill:currentColor;fill-opacity:.24}
+.rt>*{flex-shrink:0}p,.ka{word-break:keep-all;overflow-wrap:anywhere}.bal{text-wrap:balance}
+button.dk,.dk{transition:transform .5s cubic-bezier(.2,.9,.25,1.12),opacity .35s}
+.fd{transition:opacity .35s}.arm{transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 9s linear infinite}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}.in{animation:up .4s ease both}
+@keyframes eq{0%,100%{height:4px}50%{height:13px}}.eq i{width:3px;height:4px;border-radius:2px;background:#e6da92;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@media (prefers-reduced-motion: reduce){button.dk,.dk,.fd,.arm{transition:none}.spin,.in,.eq i{animation:none}}
+.eqd i{background:#3a3128}.mk{transition:left .5s cubic-bezier(.3,.8,.3,1),opacity .3s}
+</style>
+</helmet>
+<div class="rt" style="width: 390px; height: 721px; box-sizing: border-box; padding: 20px 16px 24px; background: #14182a; color: #f2f1f4; font-family: 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="position: relative; height: 46px; margin-bottom: 18px">
+<div class="fd" style="display: flex; gap: 6px; opacity: {{hd.t}}">
+<span style="position: relative; flex: 1; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 700 14px/1 'Zen Maru Gothic', sans-serif; background: #e6da92; color: #1c2230">公式レシピ<i style="position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 2px; background: #e6da92; transform: rotate(45deg)"></i></span>
+<span style="flex: 1; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 700 14px/1 'Zen Maru Gothic', sans-serif; color: #a8a9b1">マイレシピ</span>
+</div>
+<div class="fd" style="position: absolute; inset: 0; display: flex; align-items: center; opacity: {{hd.p}}; pointer-events: {{hd.pp}}">
+<button onClick="{{close}}" aria-label="とじて、レシピをえらぶ画面にもどる" style="flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); box-sizing: border-box; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button>
+<span style="flex: 1; text-align: center; font: 700 13px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .14em; color: #e6da92">{{hd.label}}</span>
+<span style="flex: none; width: 46px"></span>
+</div>
+</div>
+<div style="position: relative; height: 338px; margin: 0 -16px; overflow: hidden">
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o0.x}}) scale({{p.o0.s}}); opacity: {{p.o0.o}}; z-index: {{p.o0.z}}; pointer-events: {{p.o0.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 5 1 36px; background: #d49568; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #daac7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #e0b990; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #d49568; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #daa87c; opacity: {{st.s4.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #e0ad90; opacity: {{st.s5.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№01</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o0.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="ヘアブラシ" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49568; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ヘアブラシ</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="シャンプー" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #daac7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">シャンプー</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="洗い流す" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0b990; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">洗い流す</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="ヘアケア" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49568; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ヘアケア</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s4.go}}" aria-label="タオルドライ" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s4.tbg}}; opacity: {{st.s4.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #daa87c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">5</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">タオルドライ</span>
+<span class="eq" style="flex: none; display: {{st.s4.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s5.go}}" aria-label="ドライヤー" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s5.tbg}}; opacity: {{st.s5.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0ad90; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">6</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ドライヤー</span>
+<span class="eq" style="flex: none; display: {{st.s5.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o1.x}}) scale({{p.o1.s}}); opacity: {{p.o1.o}}; z-index: {{p.o1.z}}; pointer-events: {{p.o1.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 8 1 36px; background: #68a5d4; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #7c9eda; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 10 1 36px; background: #ecb483; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #6890d4; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№02</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o1.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="窓に当たる雨" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #68a5d4; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">窓に当たる雨</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="遠雷" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #7c9eda; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">遠雷</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="暖炉" style="flex: 10 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #ecb483; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">暖炉</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">10分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="軒先の水滴" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #6890d4; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">軒先の水滴</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o2.x}}) scale({{p.o2.s}}); opacity: {{p.o2.o}}; z-index: {{p.o2.z}}; pointer-events: {{p.o2.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 8 1 36px; background: #68d497; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 10 1 36px; background: #a6da7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 10 1 36px; background: #90e0a6; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #68d491; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№03</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o2.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="森林" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #68d497; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">森林</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="虫" style="flex: 10 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #a6da7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">虫</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">10分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="カエル" style="flex: 10 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #90e0a6; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">カエル</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">10分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="葉ずれ" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #68d491; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">葉ずれ</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o3.x}}) scale({{p.o3.s}}); opacity: {{p.o3.o}}; z-index: {{p.o3.z}}; pointer-events: {{p.o3.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 6 1 36px; background: #a268d4; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #ae7cda; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #ba90e0; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 10 1 36px; background: #7168d4; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№04</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o3.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="古い本" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #a268d4; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">古い本</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="羽ペンで書く" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #ae7cda; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">羽ペンで書く</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="本を棚に戻す" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #ba90e0; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">本を棚に戻す</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="時計の針" style="flex: 10 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #7168d4; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">時計の針</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">10分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o4.x}}) scale({{p.o4.s}}); opacity: {{p.o4.o}}; z-index: {{p.o4.z}}; pointer-events: {{p.o4.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 5 1 36px; background: #d46887; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #da8a7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #e09890; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 10 1 36px; background: #d47868; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№05</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o4.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="耳たぶ" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d46887; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳たぶ</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="頭をなでる" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da8a7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頭をなでる</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="心音" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e09890; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">心音</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="女性の寝息" style="flex: 10 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d47868; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">女性の寝息</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">10分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o5.x}}) scale({{p.o5.s}}); opacity: {{p.o5.o}}; z-index: {{p.o5.z}}; pointer-events: {{p.o5.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 4 1 36px; background: #d49068; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #da9e7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #e0a190; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #d49a68; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #da7c92; opacity: {{st.s4.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #e090a6; opacity: {{st.s5.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№06</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o5.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="蒸しタオル" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49068; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">蒸しタオル</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="ローション" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da9e7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ローション</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="耳周りをオイル" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0a190; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳周りをオイル</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="耳オイル" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49a68; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳オイル</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s4.go}}" aria-label="耳拭き" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s4.tbg}}; opacity: {{st.s4.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da7c92; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">5</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳拭き</span>
+<span class="eq" style="flex: none; display: {{st.s4.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s5.go}}" aria-label="耳たぶ" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s5.tbg}}; opacity: {{st.s5.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e090a6; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">6</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳たぶ</span>
+<span class="eq" style="flex: none; display: {{st.s5.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o6.x}}) scale({{p.o6.s}}); opacity: {{p.o6.o}}; z-index: {{p.o6.z}}; pointer-events: {{p.o6.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 4 1 36px; background: #d46887; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #da7c92; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 8 1 36px; background: #e090a2; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #d49a68; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #da8a7c; opacity: {{st.s4.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№07</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o6.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="耳たぶ" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d46887; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳たぶ</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="耳拭き" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da7c92; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳拭き</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="耳拭き" style="flex: 8 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e090a2; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳拭き</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">8分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="耳オイル" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49a68; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳オイル</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s4.go}}" aria-label="頭をなでる" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s4.tbg}}; opacity: {{st.s4.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da8a7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">5</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頭をなでる</span>
+<span class="eq" style="flex: none; display: {{st.s4.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o7.x}}) scale({{p.o7.s}}); opacity: {{p.o7.o}}; z-index: {{p.o7.z}}; pointer-events: {{p.o7.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 2 1 36px; background: #d47368; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #da8a7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 12 1 36px; background: #e09890; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 15 1 36px; background: #d47868; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№08</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o7.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="布団に入る" style="flex: 2 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d47368; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">布団に入る</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">2分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="頭をなでる" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da8a7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頭をなでる</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="心音" style="flex: 12 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e09890; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">心音</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">12分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="女性の寝息" style="flex: 15 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d47868; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">女性の寝息</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">15分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o8.x}}) scale({{p.o8.s}}); opacity: {{p.o8.o}}; z-index: {{p.o8.z}}; pointer-events: {{p.o8.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 4 1 36px; background: #d49068; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #dab67c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #e0c690; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #d4c868; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #dabc7c; opacity: {{st.s4.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 4 1 36px; background: #e0ca90; opacity: {{st.s5.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№09</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o8.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="炭酸泉" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d49068; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">炭酸泉</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="ぐにゅぐにゅ" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #dab67c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ぐにゅぐにゅ</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="指の腹で叩く" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0c690; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">指の腹で叩く</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="爪で叩く" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d4c868; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">爪で叩く</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s4.go}}" aria-label="スライム" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s4.tbg}}; opacity: {{st.s4.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #dabc7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">5</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">スライム</span>
+<span class="eq" style="flex: none; display: {{st.s4.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+<button onClick="{{st.s5.go}}" aria-label="ビーズ" style="flex: 4 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s5.tbg}}; opacity: {{st.s5.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0ca90; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">6</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ビーズ</span>
+<span class="eq" style="flex: none; display: {{st.s5.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">4分</span>
+</button>
+</div>
+</div>
+<div class="dk" style="position: absolute; left: 50%; top: 6px; width: 304px; height: 326px; margin-left: -152px; transform: translateX({{p.o9.x}}) scale({{p.o9.s}}); opacity: {{p.o9.o}}; z-index: {{p.o9.z}}; pointer-events: {{p.o9.pe}}">
+<i style="position: absolute; left: 50px; top: 0; width: 40px; height: 17px; border-radius: 5px; background: linear-gradient(#c79a6c, #a87b4f)"></i>
+<i style="position: absolute; left: 46px; top: 14px; width: 48px; height: 26px; border: 2px solid rgba(255,255,255,.42); border-bottom: 0; border-radius: 8px 8px 0 0; box-sizing: border-box; background: rgba(255,255,255,.04)"></i>
+<div style="position: absolute; left: 6px; top: 38px; width: 128px; height: 288px; border: 2px solid rgba(255,255,255,.42); border-radius: 30px; box-sizing: border-box; padding: 5px; background: rgba(255,255,255,.04); overflow: hidden"><div style="display: flex; flex-direction: column; gap: 2px; height: 100%; border-radius: 22px; overflow: hidden"><i style="flex: 5 1 36px; background: #d4bd68; opacity: {{st.s0.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #dabc7c; opacity: {{st.s1.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #e0d690; opacity: {{st.s2.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 5 1 36px; background: #d4b268; opacity: {{st.s3.lop}}; border-radius: 3px; transition: opacity .4s"></i><i style="flex: 6 1 36px; background: #da7c92; opacity: {{st.s4.lop}}; border-radius: 3px; transition: opacity .4s"></i></div></div>
+<i style="position: absolute; left: 20px; top: 62px; width: 7px; height: 150px; border-radius: 4px; background: rgba(255,255,255,.3)"></i>
+<span style="position: absolute; left: 70px; top: 163px; transform: translate(-50%, -50%) rotate(-6deg); padding: 6px 10px 5px; border-radius: 6px; background: #f6efe2; color: #3a3128; font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .06em; box-shadow: 0 3px 8px rgba(0,0,0,.3)">№10</span>
+<div class="fd" style="position: absolute; left: 140px; top: 45px; width: 164px; height: 274px; display: flex; flex-direction: column; gap: 2px; opacity: {{p.o9.lab}}">
+<button onClick="{{st.s0.go}}" aria-label="ひげの音" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s0.tbg}}; opacity: {{st.s0.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d4bd68; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">1</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ひげの音</span>
+<span class="eq" style="flex: none; display: {{st.s0.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s1.go}}" aria-label="マイクこすり" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s1.tbg}}; opacity: {{st.s1.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #dabc7c; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">2</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">マイクこすり</span>
+<span class="eq" style="flex: none; display: {{st.s1.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s2.go}}" aria-label="水中" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s2.tbg}}; opacity: {{st.s2.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e0d690; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">3</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">水中</span>
+<span class="eq" style="flex: none; display: {{st.s2.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+<button onClick="{{st.s3.go}}" aria-label="指の腹で叩く" style="flex: 5 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s3.tbg}}; opacity: {{st.s3.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #d4b268; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">4</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">指の腹で叩く</span>
+<span class="eq" style="flex: none; display: {{st.s3.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">5分</span>
+</button>
+<button onClick="{{st.s4.go}}" aria-label="耳拭き" style="flex: 6 1 36px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 0; border-radius: 10px; background: {{st.s4.tbg}}; opacity: {{st.s4.op}}">
+<i style="flex: none; width: 12px; height: 1.5px; background: rgba(255,255,255,.4)"></i>
+<span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: #da7c92; color: #1c2230; font: 700 10.5px/18px 'Zen Maru Gothic', sans-serif; text-align: center">5</span>
+<span style="flex: 1; min-width: 0; font: 700 13px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">耳拭き</span>
+<span class="eq" style="flex: none; display: {{st.s4.eq}}; gap: 2px; align-items: flex-end; height: 13px"><i></i><i></i><i></i></span>
+<span style="flex: none; font-size: 11px; color: #a8a9b1">6分</span>
+</button>
+</div>
+</div>
+<sc-if value="{{isB}}" hint-placeholder-val="{{true}}">
+<button onClick="{{prevR}}" aria-label="まえのレシピ" style="position: absolute; left: 0; top: 0; bottom: 0; width: 38px; z-index: 9"></button>
+<button onClick="{{nextR}}" aria-label="つぎのレシピ" style="position: absolute; right: 0; top: 0; bottom: 0; width: 38px; z-index: 9"></button>
+</sc-if>
+</div>
+<sc-if value="{{isB}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; height: 275px">
+<div style="display: flex; align-items: center; justify-content: center; gap: 18px; margin: 2px 0 10px"><button onClick="{{prevR}}" aria-label="まえのレシピ" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); box-sizing: border-box; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span style="min-width: 72px; text-align: center; font: 700 14px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .1em; color: #e6da92">{{cnt}}</span><button onClick="{{nextR}}" aria-label="つぎのレシピ" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); box-sizing: border-box; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
+<h1 style="margin: 0; font: 700 21px/1.35 'Zen Maru Gothic', sans-serif; text-align: center">{{R.name}}</h1>
+<p class="bal" style="margin: 5px 12px 0; min-height: 41px; font-size: 12.5px; line-height: 1.65; color: #c9ccd6; text-align: center">{{R.desc}}</p>
+<div style="display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; font-size: 12px; line-height: 1.5; color: #e6da92"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"></path></svg><span>{{R.meta}}（{{R.base}}）</span></div>
+<button onClick="{{play}}" style="margin-top: auto; height: 56px; border-radius: 28px; background: #e6da92; color: #1c2230; display: flex; align-items: center; justify-content: center; gap: 7px; font: 700 16px/1 'Zen Maru Gothic', sans-serif"><span style="display: {{cta.a}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#1c2230"></path></svg></span><span style="display: {{cta.b}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12v9H6z"></path></svg></span>{{cta.t}}</button>
+<button style="height: 44px; text-align: center; font-size: 12.5px; color: #c9ccd6">自分用にコピーして編集</button>
+</div>
+</sc-if>
+<sc-if value="{{isP}}" hint-placeholder-val="{{false}}">
+<div class="in" style="display: flex; flex-direction: column; height: 275px; padding-top: 12px; box-sizing: border-box">
+<h1 style="margin: 0 0 2px; font: 700 20px/1.35 'Zen Maru Gothic', sans-serif; text-align: center">{{R.name}}</h1>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px"><span style="font-size: 12px; color: #a8a9b1">いま <b style="font: 700 15px/1.3 'Zen Maru Gothic', sans-serif; color: #f2f1f4; margin-left: 4px">{{now.name}}</b></span><span style="font: 700 12px/1 'Zen Maru Gothic', sans-serif; letter-spacing: .08em; color: #e6da92">{{now.pos}}</span></div>
+<div style="display: flex; gap: 3px"><span style="flex: {{sg.s0.f}} 1 0; display: {{sg.s0.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s0.w}}; background: {{sg.s0.c}}; border-radius: 4px; transition: width .35s"></i></span><span style="flex: {{sg.s1.f}} 1 0; display: {{sg.s1.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s1.w}}; background: {{sg.s1.c}}; border-radius: 4px; transition: width .35s"></i></span><span style="flex: {{sg.s2.f}} 1 0; display: {{sg.s2.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s2.w}}; background: {{sg.s2.c}}; border-radius: 4px; transition: width .35s"></i></span><span style="flex: {{sg.s3.f}} 1 0; display: {{sg.s3.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s3.w}}; background: {{sg.s3.c}}; border-radius: 4px; transition: width .35s"></i></span><span style="flex: {{sg.s4.f}} 1 0; display: {{sg.s4.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s4.w}}; background: {{sg.s4.c}}; border-radius: 4px; transition: width .35s"></i></span><span style="flex: {{sg.s5.f}} 1 0; display: {{sg.s5.d}}; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden"><i style="width: {{sg.s5.w}}; background: {{sg.s5.c}}; border-radius: 4px; transition: width .35s"></i></span></div>
+<div style="display: flex; justify-content: space-between; margin-top: 7px; font-size: 11.5px; line-height: 1.3; color: #a8a9b1"><span>{{now.left}}</span><span>{{now.total}}</span></div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 22px; margin: 12px 0 12px">
+<button onClick="{{prevS}}" aria-label="まえの音にもどる" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); box-sizing: border-box; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6v12M18.5 6.5v11L10 12z"></path></svg></button>
+<button onClick="{{toggle}}" aria-label="とめる・流す" style="width: 64px; height: 64px; border-radius: 50%; background: #e6da92; color: #1c2230; display: grid; place-items: center"><span style="display: {{tg.a}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"></path></svg></span><span style="display: {{tg.b}}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8L19 12z" fill="#1c2230"></path></svg></span></button>
+<button onClick="{{nextS}}" aria-label="つぎの音へとばす" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); box-sizing: border-box; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6v12M5.5 6.5v11L14 12z"></path></svg></button>
+</div>
+<div style="margin-top: auto; border-radius: 18px; padding: 10px 14px; background: #1f2433; border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 10px">
+<span style="flex: none; color: #e6da92; display: grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"></path></svg></span>
+<span style="flex: none; max-width: 132px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 10.5px; line-height: 1.2; color: #a8a9b1">朝まで残る音</span><b style="font: 700 13.5px/1.3 'Zen Maru Gothic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{R.base}}</b></span>
+<span style="flex: none; margin-left: 4px; color: #c9ccd6; display: grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5l4.5 4V6L7.500 10zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10"></path></svg></span>
+<span style="flex: 1; position: relative; height: 4px; border-radius: 2px; background: rgba(255,255,255,.16)"><i style="position: absolute; left: 0; top: 0; bottom: 0; width: 58%; border-radius: 2px; background: #e6da92"></i><i style="position: absolute; left: 58%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4)"></i></span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":721}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, play: false, step: 0, pause: false }; }
+  renderVals() {
+    const REC = [{"n": ["ヘアブラシ", "シャンプー", "洗い流す", "ヘアケア", "タオルドライ", "ドライヤー"], "m": [5, 6, 4, 5, 4, 6], "c": ["#d49568", "#daac7c", "#e0b990", "#d49568", "#daa87c", "#e0ad90"], "no": "№01", "name": "ヘッドスパで寝落ち", "desc": "ブラッシングから始まり、シャンプー、ドライヤーまで。最後は小雨だけが残ります。", "base": "小雨", "lock": false, "mins": 30}, {"n": ["窓に当たる雨", "遠雷", "暖炉", "軒先の水滴"], "m": [8, 8, 10, 8], "c": ["#68a5d4", "#7c9eda", "#ecb483", "#6890d4"], "no": "№02", "name": "雨の夜に深く眠る", "desc": "屋根の雨音に、遠くの雷と暖炉。朝まで雨が続きます。", "base": "屋根に落ちる雨", "lock": false, "mins": 34}, {"n": ["森林", "虫", "カエル", "葉ずれ"], "m": [8, 10, 10, 8], "c": ["#68d497", "#a6da7c", "#90e0a6", "#68d491"], "no": "№03", "name": "焚き火と虫の声", "desc": "森の焚き火のそばで。虫とカエルの声がゆっくり遠ざかります。", "base": "焚き火のパチパチ", "lock": false, "mins": 36}, {"n": ["古い本", "羽ペンで書く", "本を棚に戻す", "時計の針"], "m": [6, 6, 4, 10], "c": ["#a268d4", "#ae7cda", "#ba90e0", "#7168d4"], "no": "№04", "name": "夜の図書館", "desc": "静かな図書館で、ページをめくる音と羽ペン。", "base": "図書館（ライブラリー）", "lock": false, "mins": 26}, {"n": ["耳たぶ", "頭をなでる", "心音", "女性の寝息"], "m": [5, 6, 8, 10], "c": ["#d46887", "#da8a7c", "#e09890", "#d47868"], "no": "№05", "name": "耳元でゆっくり", "desc": "耳をさする音、なでる音、心音から寝息へ。", "base": "ブラウンノイズ", "lock": true, "mins": 29}, {"n": ["蒸しタオル", "ローション", "耳周りをオイル", "耳オイル", "耳拭き", "耳たぶ"], "m": [4, 5, 6, 5, 6, 5], "c": ["#d49068", "#da9e7c", "#e0a190", "#d49a68", "#da7c92", "#e090a6"], "no": "№06", "name": "サロンでほぐれる", "desc": "温かいタオルからクリーム、オイル、耳かきまで。サロンのフルコースを。", "base": "小雨（静か）", "lock": true, "mins": 31}, {"n": ["耳たぶ", "耳拭き", "耳拭き", "耳オイル", "頭をなでる"], "m": [4, 8, 8, 6, 6], "c": ["#d46887", "#da7c92", "#e090a2", "#d49a68", "#da8a7c"], "no": "№07", "name": "耳かきフルコース", "desc": "左の耳、右の耳、最後にオイルでマッサージ。", "base": "ブラウンノイズ", "lock": true, "mins": 32}, {"n": ["布団に入る", "頭をなでる", "心音", "女性の寝息"], "m": [2, 6, 12, 15], "c": ["#d47368", "#da8a7c", "#e09890", "#d47868"], "no": "№08", "name": "隣の寝息で眠る", "desc": "布団に入って、髪をなでる音。心音から寝息へ。", "base": "小雨（静か）", "lock": true, "mins": 35}, {"n": ["炭酸泉", "ぐにゅぐにゅ", "指の腹で叩く", "爪で叩く", "スライム", "ビーズ"], "m": [4, 4, 4, 4, 4, 4], "c": ["#d49068", "#dab67c", "#e0c690", "#d4c868", "#dabc7c", "#e0ca90"], "no": "№09", "name": "音フェチの試食会", "desc": "炭酸、ジェル、タッピング。音フェチのためのつまみ食い。", "base": "小雨（静か）", "lock": true, "mins": 24}, {"n": ["ひげの音", "マイクこすり", "水中", "指の腹で叩く", "耳拭き"], "m": [5, 5, 6, 5, 6], "c": ["#d4bd68", "#dabc7c", "#e0d690", "#d4b268", "#da7c92"], "no": "№10", "name": "鼓膜にふれる音", "desc": "マイクに近い音だけを集めた、耳の奥に響く時間。", "base": "ブラウンノイズ", "lock": true, "mins": 27}];
+    const N = REC.length, s = this.state, cur = s.i, R = REC[cur], cnt = R.m.length, play = s.play, step = Math.min(s.step, cnt - 1);
+    const turning = play && !s.pause;
+    const pos = (d, a, play) => ({ x: (d * 318) + 'px', s: a === 0 ? 1 : 0.9, o: play ? (a === 0 ? 1 : 0) : (a === 0 ? 1 : a === 1 ? 0.55 : 0), z: a === 0 ? 3 : 1 });
+    const p = {}, st = {}, sg = {};
+    for (let n = 0; n < N; n++) {
+      const d = ((n - cur) % N + N + 5) % N - 5, a = Math.abs(d);
+      p['o' + n] = Object.assign({ pe: a === 0 ? 'auto' : 'none', lab: a === 0 ? 1 : 0 }, pos(d, a, play));
+    }
+    for (let k = 0; k < 6; k++) {
+      const has = k < cnt, on = play && k === step, done = play && k < step;
+      st['s' + k] = { cbg: on ? 'rgba(58,49,40,.13)' : 'transparent', tbg: on ? 'rgba(230,218,146,.16)' : 'transparent', op: done ? 0.45 : 1, lop: done ? 0.22 : 1,
+        eq: on && turning ? 'flex' : 'none', ring: on ? '0 0 0 3px #e6da92' : 'none', go: () => this.setState({ step: k, pause: false }) };
+      sg['s' + k] = { d: has ? 'flex' : 'none', f: has ? R.m[k] : 0, c: has ? R.c[k] : 'transparent', w: !has ? '0%' : k < step ? '100%' : k === step ? '40%' : '0%' };
+    }
+    const rest = R.m.slice(step + 1).reduce((x, y) => x + y, 0) + R.m[step] * 0.6;
+    const two = (v) => (v < 10 ? '0' : '') + v;
+    return { p, st, sg, isB: !play, isP: play,
+      R: { name: R.name, desc: R.desc, base: R.base, no: R.no, meta: '約' + R.mins + '分・' + cnt + 'つの音・朝まで' },
+      hd: { t: play ? 0 : 1, p: play ? 1 : 0, pp: play ? 'auto' : 'none', label: (s.pause ? 'とめています　' : '再生中　') + R.no },
+      now: { name: R.n[step], pos: (step + 1) + ' / ' + cnt, left: 'この音は あと約' + Math.max(1, Math.round(R.m[step] * 0.6)) + '分', total: 'コースの残り 約' + Math.round(rest) + '分' },
+      cnt: two(cur + 1) + ' / ' + two(N),
+      cta: { t: R.lock ? '開放して流す' : 'このコースを流す', a: R.lock ? 'none' : 'grid', b: R.lock ? 'grid' : 'none' },
+      mk: { x: ((step + 0.5) / (cnt + 1) * 100) + '%', o: play ? 1 : 0 },
+      tg: { a: s.pause ? 'none' : 'grid', b: s.pause ? 'grid' : 'none' },
+      play: () => this.setState({ play: true, step: 0, pause: false }), close: () => this.setState({ play: false, pause: false }),
+      toggle: () => this.setState({ pause: !s.pause }),
+      prevS: () => this.setState({ step: Math.max(0, step - 1), pause: false }), nextS: () => this.setState({ step: Math.min(cnt - 1, step + 1), pause: false }),
+      prevR: () => this.setState({ i: (cur + N - 1) % N }), nextR: () => this.setState({ i: (cur + 1) % N }) };
+  }
+}
+</script>
+</body>
+</html>
