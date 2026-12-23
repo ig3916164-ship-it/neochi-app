@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ささやきオノマトペ チェック（Noiz マイボイス）</title>
+<meta name="claude:search" content="Noiz AIのマイボイス3人（夜凪 栞・ねおち A・ねおち D）で作った、ささやきのオノマトペ「とろーん」「すやすや」各30秒を試聴して◎○△×で評価するチェックページ。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#121a2b);--card:light-dark(#fffaf2,#1b2540);--ink:light-dark(#1f2433,#ece6d8);--sub:light-dark(#6b6f7c,#a9b0c4);--acc:#e8954a;--line:light-dark(#e4dccd,#2a3658)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,main{max-width:820px;margin:auto;padding:20px max(4vw,16px) 6px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}.bar>div{max-width:820px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnt{flex:1;font-size:13px;color:var(--sub)}
+button{font:inherit;border:0;border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}
+.copy{background:var(--acc);color:#1b1206;font-weight:700}
+h2{font-size:19px;margin:22px 0 4px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.top b{font-size:17px}.top small{color:var(--sub);font-size:12px;white-space:nowrap}
+.md{font-size:13px;color:var(--acc);margin:2px 0}.or{font-size:12px;color:var(--sub)}
+audio{width:100%;margin-top:8px}
+.j{display:flex;gap:8px;margin-top:8px}.j button{background:var(--line);color:var(--ink);min-width:52px;font-size:19px}.j button[aria-pressed=true]{background:var(--acc);color:#1b1206}
+textarea{width:100%;margin-top:8px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:transparent;color:var(--ink);resize:vertical;min-height:42px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+.okb{display:inline-block;margin:8px 0 2px;padding:4px 12px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;font-size:14px}</style></head><body>
+<header><h1>合格済み（のばした版）・柔らかい声</h1><p class="lead">合格済みの音は、40秒以上になるようにのばしました（評価は不要です。気になる点があればメモだけ書いてください）。新しい声は「柔らかい声」にしぼり、言い終わりの「スー」という息の伸びをおさえ、よしよしは「よし、よし」とゆっくりにしました。とろーんは、イントネーションくらべ用に書き方を変えたものも入れています。音は私には聞こえないので、聞いて確かめてください。◎○△×とメモをつけて「結果をコピー」で送ってください。</p></header>
+<div class="bar"><div><span class="cnt" id="cnt"></span><button class="copy" id="cp">結果をコピー</button></div></div>
+<main id="list"></main><div class="toast" id="t"></div>
+<script>{
+const D=[{"id": "E_toron", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "とろーん（夜凪 栞 クリア）", "mood": "合格した音をそのまま使い、同じ語をくり返して約46秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 46, "file": "a/E_toron.mp3"}, {"id": "E_Dsuya", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "すやすや（ねおち D）", "mood": "もとから40秒以上あるので、そのままです。", "orig": "合格済み", "len": 57, "file": "a/E_Dsuya.mp3"}, {"id": "E_uto", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "うと、うと（夜凪 栞）", "mood": "もとから40秒以上あるので、そのままです。", "orig": "合格済み", "len": 42, "file": "a/E_uto.mp3"}, {"id": "E_kokkuri", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "こっくり（夜凪 栞）", "mood": "合格した音をそのまま使い、同じ語をくり返して約46秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 46, "file": "a/E_kokkuri.mp3"}, {"id": "E_puka", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "ぷか（夜凪 栞）", "mood": "合格した音をそのまま使い、同じ語をくり返して約45秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 45, "file": "a/E_puka.mp3"}, {"id": "E_mochi", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "もちもち（夜凪 栞）", "mood": "合格した音をそのまま使い、同じ語をくり返して約45秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 45, "file": "a/E_mochi.mp3"}, {"id": "E_kocho", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "こちょこちょ（夜凪 栞 クリア）", "mood": "合格した音をそのまま使い、同じ語をくり返して約44秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 44, "file": "a/E_kocho.mp3"}, {"id": "E_poka", "cat": "合格済み（40秒以上にのばした版）", "ok": true, "name": "ぽかぽか（夜凪 栞）", "mood": "合格した音をそのまま使い、同じ語をくり返して約44秒にのばしました。言い方は変えず、順番・間・音量だけ少し変えています。", "orig": "合格済み", "len": 44, "file": "a/E_poka.mp3"}, {"id": "S_toron", "cat": "柔らかい声（息の伸びをおさえた版）", "name": "とろーん", "mood": "前回と同じ生成。言い終わりの「スー」という息の伸びを短く切りました。", "orig": "Noiz AI・柔らかい声・ささやき・感情0.3・速さ0.7", "len": 15, "file": "a/S_toron.mp3"}, {"id": "S_toron_nami", "cat": "柔らかい声（息の伸びをおさえた版）", "name": "とろーん（「とろ〜ん」と書いて生成）", "mood": "イントネーションくらべ用。書き方を変えると抑揚が変わることがあります。息の伸びも短く切っています。", "orig": "Noiz AI・柔らかい声・ささやき・感情0.3・速さ0.7", "len": 16, "file": "a/S_toron_nami.mp3"}, {"id": "S_toron_kata", "cat": "柔らかい声（息の伸びをおさえた版）", "name": "とろーん（「トローン」と書いて生成）", "mood": "イントネーションくらべ用。息の伸びも短く切っています。", "orig": "Noiz AI・柔らかい声・ささやき・感情0.3・速さ0.7", "len": 15, "file": "a/S_toron_kata.mp3"}, {"id": "S_yoshi_slow", "cat": "柔らかい声（息の伸びをおさえた版）", "name": "よし、よし（ゆっくり）", "mood": "「よし、よし」と区切って、話す速さを0.7→0.5に落としました。2回で1組、組のあいだは約3秒。息の伸びも短く切っています。", "orig": "Noiz AI・柔らかい声・ささやき・感情0.3・速さ0.5", "len": 18, "file": "a/S_yoshi_slow.mp3"}];
+const K='onocheck16';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=['◎','○','△','×'],mm=s=>Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';
+const card=(x,i)=>`<div class="c" data-id="${esc(x.id)}"><div class="top"><b>${i}．${esc(x.name)}</b><small>${mm(x.len)}</small></div><div class="md">${esc(x.mood)}</div><div class="or">${esc(x.orig)}</div><audio controls preload="none" src="${esc(x.file)}"></audio>${x.ok?'<div class="okb">✓ 合格済み</div>':''}<div class="j"${x.ok?' hidden':''}>${R.map(r=>`<button data-r="${r}" aria-pressed="${(S[x.id]||{}).r===r}">${r}</button>`).join('')}</div><textarea id="m${esc(x.id)}" placeholder="メモ（例：3回目だけ声が出ている、間がもう少しほしい）">${esc((S[x.id]||{}).m||'')}</textarea></div>`;
+let n=0;document.getElementById('list').innerHTML=["合格済み（40秒以上にのばした版）", "柔らかい声（息の伸びをおさえた版）"].map(c=>[c,c]).map(([c,l])=>`<h2>${l}</h2>`+D.filter(x=>x.cat===c).map(x=>card(x,++n)).join('')).join('');
+const cnt=()=>{const d=D.filter(x=>!x.ok&&(S[x.id]||{}).r).length;document.getElementById('cnt').textContent=`評価 ${d} / ${D.filter(x=>!x.ok).length}`};cnt();
+document.addEventListener('click',e=>{const b=e.target.closest('.j button');if(!b)return;const id=b.closest('.c').dataset.id;S[id]=S[id]||{};S[id].r=S[id].r===b.dataset.r?'':b.dataset.r;b.parentElement.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',S[id].r===z.dataset.r));save();cnt()});
+document.addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;const id=e.target.closest('.c').dataset.id;S[id]=S[id]||{};S[id].m=e.target.value;save()});
+document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
+const toast=t=>{const e=document.getElementById('t');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+document.getElementById('cp').onclick=async()=>{let k=0;const txt='ささやきオノマトペ（合格済みのばした版・柔らかい声）チェック結果\n'+D.map(x=>{k++;const s=S[x.id]||{};return `${k}．${x.name}（${x.id}・${x.cat}）：${x.ok?'合格済み':(s.r||'未')}${s.m?' メモ：'+s.m.replace(/\n/g,' '):''}`}).join('\n');try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(_){toast('コピーできませんでした')}};
+}</script></body></html>

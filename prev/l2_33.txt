@@ -1,0 +1,6 @@
+file 'c2/v_utouto.wav'
+file 'c2/v_kokkuri.wav'
+file 'c2/v_pukapuka.wav'
+file 'c2/v_mochimochi.wav'
+file 'c2/v_pokapoka.wav'
+file 'c2/v_kochokocho.wav'

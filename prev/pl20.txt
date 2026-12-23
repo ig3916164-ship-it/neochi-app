@@ -1,0 +1,6 @@
+file 'c/brain_alpha.wav'
+file 'c/bgm_fs455855.wav'
+file 'c/bgm_fs439553.wav'
+file 'c/bgm_fs391438.wav'
+file 'c/bgm_fs447511.wav'
+file 'c/bgm_fs379805.wav'

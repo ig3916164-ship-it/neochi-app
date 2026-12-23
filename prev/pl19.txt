@@ -1,0 +1,7 @@
+file 'c/mel_bowl.wav'
+file 'c/mel_kalimba.wav'
+file 'c/mel_harp.wav'
+file 'c/p57.wav'
+file 'c/p96.wav'
+file 'c/brain_delta.wav'
+file 'c/brain_theta.wav'

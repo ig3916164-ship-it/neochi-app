@@ -1,0 +1,6 @@
+file 'c/bgm_fs261100.wav'
+file 'c/bgm_fs496204.wav'
+file 'c/bgm_fs609250.wav'
+file 'c/bgm_fs473996.wav'
+file 'c/bgm_fs399401.wav'
+file 'c/bgm_fs676858.wav'

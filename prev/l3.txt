@@ -1,0 +1,6 @@
+file 'c/s31.wav'
+file 'c/s128.wav'
+file 'c/p28.wav'
+file 'c/p53.wav'
+file 'c/n16_fs484338.wav'
+file 'c/n16_fs620007.wav'

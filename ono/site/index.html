@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ささやきオノマトペ チェック（Noiz マイボイス）</title>
+<meta name="claude:search" content="Noiz AIのマイボイス3人（夜凪 栞・ねおち A・ねおち D）で作った、ささやきのオノマトペ「とろーん」「すやすや」各30秒を試聴して◎○△×で評価するチェックページ。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#121a2b);--card:light-dark(#fffaf2,#1b2540);--ink:light-dark(#1f2433,#ece6d8);--sub:light-dark(#6b6f7c,#a9b0c4);--acc:#e8954a;--line:light-dark(#e4dccd,#2a3658)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,main{max-width:820px;margin:auto;padding:20px max(4vw,16px) 6px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}.bar>div{max-width:820px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnt{flex:1;font-size:13px;color:var(--sub)}
+button{font:inherit;border:0;border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}
+.copy{background:var(--acc);color:#1b1206;font-weight:700}
+h2{font-size:19px;margin:22px 0 4px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.top b{font-size:17px}.top small{color:var(--sub);font-size:12px;white-space:nowrap}
+.md{font-size:13px;color:var(--acc);margin:2px 0}.or{font-size:12px;color:var(--sub)}
+audio{width:100%;margin-top:8px}
+.j{display:flex;gap:8px;margin-top:8px}.j button{background:var(--line);color:var(--ink);min-width:52px;font-size:19px}.j button[aria-pressed=true]{background:var(--acc);color:#1b1206}
+textarea{width:100%;margin-top:8px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:transparent;color:var(--ink);resize:vertical;min-height:42px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style></head><body>
+<header><h1>ささやきオノマトペ（とろーん・すやすや）</h1><p class="lead">Noiz AIのマイボイス3人で作りました。設定は、ささやき・感情の強さ0.5（半分）・話す速さ0.7、語と語のあいだにポーズを入れています。Noizのままだと間が短かったので、1回ずつ切り分けて、間を約2秒にそろえました。伸ばす所で「うーん」と声が鳴っている回は、測定でなるべく外しています（音は私には聞こえないので、測った値での判断です）。◎○△×とメモをつけて「結果をコピー」で送ってください。</p></header>
+<div class="bar"><div><span class="cnt" id="cnt"></span><button class="copy" id="cp">結果をコピー</button></div></div>
+<main id="list"></main><div class="toast" id="t"></div>
+<script>{
+const D=[{"id": "yonagi_toron", "cat": "とろーん", "name": "夜凪 栞のとろーん", "mood": "夜凪 栞のとろーんは、とろーんだけを8回ずつ読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補17回→使った回10）", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/yonagi_toron.mp3"}, {"id": "yonagi_suya", "cat": "すやすや", "name": "夜凪 栞のすやすや", "mood": "夜凪 栞のすやすやは、すやすやだけを8回ずつ読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補16回→使った回16）", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/yonagi_suya.mp3"}, {"id": "neochiA_toron", "cat": "とろーん", "name": "ねおち Aのとろーん", "mood": "とろーん5回とすやすや5回を続けて読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補14回→使った回5）。よい回が5つだったので、くり返して使っています", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/neochiA_toron.mp3"}, {"id": "neochiA_suya", "cat": "すやすや", "name": "ねおち Aのすやすや", "mood": "とろーん5回とすやすや5回を続けて読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補10回→使った回6）。よい回が6つだったので、くり返して使っています", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/neochiA_suya.mp3"}, {"id": "neochiD_toron", "cat": "とろーん", "name": "ねおち Dのとろーん", "mood": "とろーん5回とすやすや5回を続けて読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補13回→使った回4）。よい回が4つだったので、くり返して使っています", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/neochiD_toron.mp3"}, {"id": "neochiD_suya", "cat": "すやすや", "name": "ねおち Dのすやすや", "mood": "とろーん5回とすやすや5回を続けて読ませた2通りから、「うーん」の鳴りが少ない回を選び、間2秒で並べています（候補7回→使った回6）。よい回が6つだったので、くり返して使っています", "orig": "Noiz AI マイボイス・ささやき・感情の強さ0.5・話す速さ0.7", "len": 31, "file": "a/neochiD_suya.mp3"}];
+const K='onocheck1';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=['◎','○','△','×'],mm=s=>Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';
+const card=(x,i)=>`<div class="c" data-id="${esc(x.id)}"><div class="top"><b>${i}．${esc(x.name)}</b><small>${mm(x.len)}</small></div><div class="md">${esc(x.mood)}</div><div class="or">${esc(x.orig)}</div><audio controls preload="none" src="${esc(x.file)}"></audio><div class="j">${R.map(r=>`<button data-r="${r}" aria-pressed="${(S[x.id]||{}).r===r}">${r}</button>`).join('')}</div><textarea id="m${esc(x.id)}" placeholder="メモ（例：3回目だけ声が出ている、間がもう少しほしい）">${esc((S[x.id]||{}).m||'')}</textarea></div>`;
+let n=0;document.getElementById('list').innerHTML=['とろーん','すやすや'].map(c=>[c,c]).map(([c,l])=>`<h2>${l}</h2>`+D.filter(x=>x.cat===c).map(x=>card(x,++n)).join('')).join('');
+const cnt=()=>{const d=D.filter(x=>(S[x.id]||{}).r).length;document.getElementById('cnt').textContent=`評価 ${d} / ${D.length}`};cnt();
+document.addEventListener('click',e=>{const b=e.target.closest('.j button');if(!b)return;const id=b.closest('.c').dataset.id;S[id]=S[id]||{};S[id].r=S[id].r===b.dataset.r?'':b.dataset.r;b.parentElement.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',S[id].r===z.dataset.r));save();cnt()});
+document.addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;const id=e.target.closest('.c').dataset.id;S[id]=S[id]||{};S[id].m=e.target.value;save()});
+document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
+const toast=t=>{const e=document.getElementById('t');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+document.getElementById('cp').onclick=async()=>{let k=0;const txt='ささやきオノマトペ チェック結果\n'+D.map(x=>{k++;const s=S[x.id]||{};return `${k}．${x.name}（${x.id}・${x.cat}）：${s.r||'未'}${s.m?' メモ：'+s.m.replace(/\n/g,' '):''}`}).join('\n');try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(_){toast('コピーできませんでした')}};
+}</script></body></html>

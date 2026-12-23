@@ -7,3 +7,4 @@ gx/
 *.jpg
 *.png
 tabler/node_modules/
+asr/sherpa-onnx-*/
