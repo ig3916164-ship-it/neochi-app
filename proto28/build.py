@@ -48,47 +48,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .dots{position:absolute;left:0;right:0;top:446px;display:flex;justify-content:center;gap:6px}
 .dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.26);transition:width .3s,background .3s}
 .dots i.on{width:18px;background:var(--gold)}
-/* ---------- ② 飛び出す絵本（ねかせた本を手前から見る） ---------- */
-.scene{position:relative;height:292px;margin-top:6px;perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.glow{position:absolute;left:50%;top:150px;width:360px;height:150px;margin-left:-180px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,218,146,.2),rgba(230,218,146,0));pointer-events:none}
-.bk{position:absolute;left:50%;top:186px;width:0;height:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
-.bk>*{position:absolute;pointer-events:none}
-.board{top:-116px;width:156px;height:232px;background:linear-gradient(180deg,#2b3360,#1c2244);transform:translateZ(-11px)}
-.board.br{left:0;border-radius:3px 10px 10px 3px}
-.edge{top:110px;height:11px;transform-origin:50% 0;transform:rotateX(-90deg);background:repeating-linear-gradient(180deg,#efe6d4 0 1.2px,#cbbfa6 1.2px 2.4px)}
-.edge.er{left:0;width:150px;border-radius:0 0 4px 0}.edge.el{left:-150px;width:150px;border-radius:0 0 0 4px}
-.side{left:150px;top:-110px;width:11px;height:220px;transform-origin:0 50%;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#e6dcc8 0 1.2px,#c2b69c 1.2px 2.4px)}
-.pgb,.sf,.sb{background:#f6efe2;color:#3a3128;overflow:hidden}
-.pgb{top:-110px;width:150px;height:220px}
-.pl{left:-150px;border-radius:8px 0 0 8px;transform:translateZ(2px)}
-.pr{left:0;border-radius:0 8px 8px 0}
-.pgi{position:absolute;inset:0}
-.pgi.l{background:linear-gradient(90deg,rgba(0,0,0,.02),rgba(0,0,0,0) 62%,rgba(60,40,10,.2))}
-.pgi.r{background:linear-gradient(270deg,rgba(0,0,0,.02),rgba(0,0,0,0) 62%,rgba(60,40,10,.2))}
-.pgi b{position:absolute;bottom:14px;font:700 30px/1 ZM,sans-serif;color:#a0855a;letter-spacing:.02em;transform:scaleY(1.35);transform-origin:50% 100%}
-.pgi.l b{left:16px}.pgi.r b{right:16px;font-size:22px;color:#5d5246}
-.pgi small{position:absolute;bottom:60px;font:500 10.5px/1.3 ZM,sans-serif;color:#8a7d6c;transform:scaleY(1.35);transform-origin:50% 100%;letter-spacing:.06em}
-.pgi.l small{left:17px}.pgi.r small{right:17px;text-align:right}
-.pgi i{position:absolute;top:16px;left:18px;right:18px;height:74px;background:repeating-linear-gradient(180deg,rgba(58,49,40,.13) 0 1.5px,transparent 1.5px 12px);opacity:.7}
-.pgi em{position:absolute;top:12px;right:10px;padding:5px 9px;border-radius:999px;background:rgba(20,24,42,.8);color:#fff;font:700 10px/1.1 ZM,sans-serif;font-style:normal;transform:scaleY(1.3)}
-.sheet{left:0;top:-110px;width:150px;height:220px;transform-origin:0 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;display:none}
-.sf,.sb,.cf,.cb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.sf{border-radius:0 8px 8px 0}.sb{border-radius:8px 0 0 8px;transform:rotateY(180deg)}
-.shd{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-.cover{left:0;top:-116px;width:156px;height:232px;transform-origin:0 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
-.cf{border-radius:3px 10px 10px 3px;background:radial-gradient(120% 90% at 30% 10%,#3b467e,#232a52 60%,#1a2042);color:var(--gold)}
-.cf::before{content:"";position:absolute;inset:9px;border:1.5px solid rgba(230,218,146,.7);border-radius:5px}
-.cf div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;transform:scaleY(1.25)}
-.cf svg{width:36px;height:36px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.cf small{font:500 8.5px/1 ZM,sans-serif;letter-spacing:.3em}.cf b{font:700 17px/1.3 ZM,sans-serif;letter-spacing:.06em}
-.cb{border-radius:10px 3px 3px 10px;transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#2a3160 0 8px,#252b56 8px 16px)}
-.psh{left:-95px;top:-22px;width:190px;height:56px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,5,.5),rgba(40,25,5,0));transform:translateZ(3px);opacity:0}
-.pop{left:0;top:0;transform-origin:50% 100%;opacity:0;will-change:transform}
-.pop.back{width:206px;height:152px;border-radius:103px 103px 8px 8px;background:radial-gradient(60% 50% at 50% 40%,color-mix(in srgb,var(--pc) 78%,#fff),var(--pc) 70%,color-mix(in srgb,var(--pc) 84%,#000));box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 0 0 1px rgba(0,0,0,.08)}
-.pop.back::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 22% 30%,#fff 0 1.6px,transparent 2px),radial-gradient(circle at 78% 24%,#fff 0 1.3px,transparent 1.800px),radial-gradient(circle at 64% 12%,#fff 0 1px,transparent 1.500px),radial-gradient(circle at 34% 14%,#fff 0 1.2px,transparent 1.700px),radial-gradient(circle at 88% 46%,#fff 0 1px,transparent 1.500px),radial-gradient(circle at 11% 50%,#fff 0 1px,transparent 1.500px);opacity:.75}
-.pop.front{width:190px;height:136px;display:flex;align-items:flex-end;justify-content:center}
-.pop.front img{max-width:182px;max-height:132px;filter:drop-shadow(0 3px 3px rgba(40,25,5,.3))}
-.sarr{position:absolute;top:64px;width:44px;height:44px;display:grid;place-items:center;color:var(--gold);z-index:5}
+/* ---------- ② 飛び出す絵本（断面：手前の小口がわから見る） ---------- */
+.scene{position:relative;height:312px;margin-top:2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:0;width:390px;height:312px;margin-left:-195px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.halo{position:absolute;left:35px;top:6px;width:320px;height:250px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pc,#e6da92) 46%,transparent),transparent);opacity:0;pointer-events:none}
+.pops{position:absolute;inset:0;pointer-events:none}
+.ly{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform}
+.arch{width:218px;height:172px;border-radius:109px 109px 5px 5px;background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc) 62%,color-mix(in srgb,var(--pc) 78%,#2a1c08));box-shadow:inset 0 0 0 3.5px rgba(255,255,255,.72),inset 0 0 0 4.5px rgba(60,40,10,.1),inset 0 -34px 34px -20px rgba(40,25,5,.42);overflow:hidden}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.arch circle{animation:tw 3.4s ease-in-out infinite}.arch circle:nth-child(2n){animation-delay:1.1s}.arch circle:nth-child(3n){animation-delay:2.1s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+.hill{width:96px;height:58px;border-radius:60% 60% 4px 4px/90% 90% 4px 4px;background:linear-gradient(180deg,#fbf5ea,#e6dac4);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -14px 14px -8px rgba(40,25,5,.25),0 3px 5px rgba(40,25,5,.3)}
+.obj{width:200px;height:150px;display:flex;align-items:flex-end;justify-content:center}
+.obj img{max-width:192px;max-height:146px;filter:drop-shadow(1.6px 0 0 #fffdf8) drop-shadow(-1.6px 0 0 #fffdf8) drop-shadow(0 1.6px 0 #fffdf8) drop-shadow(0 -1.6px 0 #fffdf8) drop-shadow(0 5px 4px rgba(40,25,5,.36))}
+.fore{width:232px;height:30px}
+.fore svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.75)) drop-shadow(0 3px 3px rgba(40,25,5,.3))}
+.sarr{position:absolute;top:96px;width:44px;height:44px;display:grid;place-items:center;color:var(--gold);z-index:5}
 .sarr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sarr.l{left:4px}.sarr.r{right:4px}.sarr[hidden]{display:none}
 .binfo{margin:4px 20px 0;min-height:118px;text-align:center;transition:opacity .25s}
@@ -125,15 +101,26 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="view" id="v2">
   <p class="lead" id="bLead">本をタップするとひらいて、絵が立ち上がります。</p>
   <div class="scene" id="scene">
-   <div class="glow"></div>
-   <div class="bk" id="bk">
-    <div class="board br"></div><div class="edge er"></div><div class="edge el" id="edgeL"></div><div class="side"></div>
-    <div class="pgb pl" id="pl"></div><div class="pgb pr" id="pr"></div>
-    <div class="sheet" id="sheet"><div class="sf" id="sf"></div><div class="sb" id="sb"></div></div>
-    <div class="cover" id="cover"><div class="cf"><div><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg><small>ねおちレシピ</small><b>公式レシピ帳</b></div></div><div class="cb"></div></div>
-    <div class="psh" id="psh"></div>
-    <div class="pop back" id="popB"></div>
-    <div class="pop front" id="popF"><img id="popI" alt="" draggable="false"></div>
+   <div class="stage">
+    <div class="halo" id="halo"></div>
+    <svg id="svB" viewBox="0 0 390 312" aria-hidden="true"><defs>
+      <radialGradient id="gTb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gFar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset="1" stop-color="#2a1c08" stop-opacity=".22"/></linearGradient>
+      <linearGradient id="gGut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset=".5" stop-color="#2a1c08" stop-opacity=".34"/><stop offset="1" stop-color="#2a1c08" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdbb62"/><stop offset=".5" stop-color="#f1e6a4"/><stop offset="1" stop-color="#c2ae52"/></linearGradient>
+     </defs>
+     <ellipse cx="195" cy="262" rx="186" ry="17" fill="url(#gTb)"/>
+     <g id="gSurf"></g><ellipse id="pShadow" cx="195" cy="196" rx="112" ry="13" fill="#2a1c08" opacity="0"/>
+    </svg>
+    <div class="pops" id="pops">
+     <div class="ly arch" id="ly0"><svg viewBox="0 0 218 172"><g fill="#fffdf6"><circle cx="46" cy="56" r="1.800"/><circle cx="72" cy="30" r="1.300"/><circle cx="104" cy="20" r="1.600"/><circle cx="150" cy="34" r="1.200"/><circle cx="184" cy="74" r="1.500"/><circle cx="30" cy="92" r="1.100"/><circle cx="128" cy="48" r="1"/></g><path d="M176 40a13 13 0 1 1-13.500-15.500a10.500 10.500 0 0 0 13.500 15.500z" fill="#f3e7a6"/></svg></div>
+     <div class="ly hill" id="ly1"></div><div class="ly hill" id="ly2"></div>
+     <div class="ly obj" id="ly3"><img id="popI" alt="" draggable="false"></div>
+     <div class="ly fore" id="ly4"><svg viewBox="0 0 232 30" preserveAspectRatio="none"><path id="foreP" d="M0 30V14q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29 2V30z"/></svg></div>
+    </div>
+    <svg id="svF" viewBox="0 0 390 312" aria-hidden="true"><g id="gSheet"></g><g id="gFront"></g>
+     <g id="rib"><path d="M188 246h14v40l-7-6.500l-7 6.500z" fill="url(#gRib)" stroke="#a8953f" stroke-width=".6"/><text id="ribT" x="195" y="270" text-anchor="middle" font-family="ZM,sans-serif" font-weight="700" font-size="9.500" fill="#3a2f0c">01</text></g>
+    </svg>
    </div>
    <button class="sarr l" id="bPrev" aria-label="まえのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
    <button class="sarr r" id="bNext" aria-label="つぎのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -173,43 +160,80 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   $('#fPrev').onclick=()=>go(Math.round(pos)-1);$('#fNext').onclick=()=>go(Math.round(pos)+1);
   $('#fPlay').onclick=()=>{const r=R[cur()];toast(TIER[r.tier]?'「'+r.name+'」は'+TIER[r.tier]+'（試作なので音は出ません）':'「'+r.name+'」を流します（試作なので音は出ません）')};
   draw()})();
-/* ---------- ② 飛び出す絵本 ---------- */
-(function(){const sc=$('#scene'),bk=$('#bk'),pl=$('#pl'),pr=$('#pr'),sheet=$('#sheet'),sf=$('#sf'),sb=$('#sb'),cover=$('#cover'),popB=$('#popB'),popF=$('#popF'),popI=$('#popI'),psh=$('#psh'),edgeL=$('#edgeL'),info=$('#bInfo');
-  const PW=150,TILT=58;let cur=0,open=false,busy=false;
-  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out=t=>1-Math.pow(1-t,3),back=t=>{const c=2.1;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+/* ---------- ② 飛び出す絵本（断面） ----------
+   本を手前の小口がわから、ほんの少し上から見る。x＝左右、z＝高さ、d＝奥行き。紙は12本の細い帯でできていて、帯ごとの角度でしなりを作る */
+(function(){const sc=$('#scene'),NS='http://www.w3.org/2000/svg';
+  const NN=12,W=12.5,D=190,SE=.25,PS=.15,CX=195,Y0=246,PHI=[50,26,10,2,-1,-2,-2,-2,-2,-2,-1.5,-1.5];
+  const rad=a=>a*Math.PI/180,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out=t=>1-Math.pow(1-t,3),back=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+  const pj=(x,z,d)=>{const k=1-PS*d/D;return [CX+x*k,Y0-z*k-d*SE]},f1=v=>v.toFixed(1);
+  const el=(tag,par,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
   function tween(ms,fn,done){const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)}
-  const Lh=i=>`<div class="pgi l"><i></i><small>公式レシピ</small><b>№${two(i+1)}</b></div><span class="shd"></span>`;
-  const Rh=i=>`<div class="pgi r"><i></i><small>朝まで${R[i].base}</small><b>約${R[i].mins}分</b></div><span class="shd"></span>`;
-  /* 絵の立ち上がり：a＝0（ねている）〜1（立っている）。うしろの台紙が先、手前の絵が少しおくれて立つ */
-  function pop(a){const b=cl(a,0,1.12),f=cl((a-.2)/.8,0,1.12);
-    popB.style.transform=`translate3d(-50%,calc(-100% - 8px),4px) rotateX(${(-86*b).toFixed(1)}deg)`;popF.style.transform=`translate3d(-50%,calc(-100% + 24px),7px) rotateX(${(-89*f).toFixed(1)}deg)`;
-    popB.style.opacity=cl(a*6);popF.style.opacity=cl((a-.16)*6);psh.style.opacity=cl(a)*.6}
-  function popSet(i){popB.style.setProperty('--pc',R[i].bg);popI.src='pop/p'+i+'.png'}
-  function bases(l,r){pl.innerHTML=Lh(l);pr.innerHTML=Rh(r)}
-  function ang(a,sh){sheet.style.transform=`translateZ(3px) rotateY(${a.toFixed(1)}deg)`;sheet.querySelectorAll('.shd').forEach(e=>e.style.opacity=(sh*.22).toFixed(3))}
+  /* 帯の角度（度：0＝右へねている、90＝立っている、180＝左へねている）から、断面の点をつくる */
+  function curve(ang,x0,z0){const p=[[x0,z0]];let x=x0,z=z0;for(const a of ang){x+=W*Math.cos(rad(a));z+=W*Math.sin(rad(a));p.push([x,z])}return p}
+  /* 紙の明るさ：左上からの光。立っている面ほど暗く、光のほうを向いた面ほど明るい */
+  function shade(a){const s=Math.sin(rad(a)),c=Math.cos(rad(a));let dot=c>=0?(.45*s+.89*c):(-.45*s-.89*c);const b=.68+.32*Math.max(0,dot);return `rgb(${Math.round(249*b)},${Math.round(242*b)},${Math.round(229*b)})`}
+  /* 面（手前のふちから奥のふちまでの帯）をまとめて持つ */
+  function Band(par){const q=[];for(let k=0;k<NN;k++)q.push(el('path',par,{'stroke-width':'.7','stroke-linejoin':'round'}));const far=el('path',par,{fill:'url(#gFar)'});
+    return {set(pts,ang){let fp='';for(let k=0;k<NN;k++){const a=pj(pts[k][0],pts[k][1],0),b=pj(pts[k+1][0],pts[k+1][1],0),c=pj(pts[k+1][0],pts[k+1][1],D),d=pj(pts[k][0],pts[k][1],D),col=shade(ang[k]);
+        q[k].setAttribute('d',`M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`);q[k].setAttribute('fill',col);q[k].setAttribute('stroke',col)}
+      const n=pts.map(p=>pj(p[0],p[1],0)),fr=pts.map(p=>pj(p[0],p[1],D));far.setAttribute('d','M'+n.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'L'+fr.reverse().map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z')},
+     show(v){q.forEach(e=>e.style.display=v?'':'none');far.style.display=v?'':'none'}}}
+  const gSurf=$('#gSurf'),gSheet=$('#gSheet'),gFront=$('#gFront');
+  const bR=Band(gSurf),bL=Band(gSurf),gut=el('path',gSurf,{fill:'url(#gGut)',opacity:0,d:(()=>{const a=pj(-13,15,0),b=pj(13,15,0),c=pj(13,15,D),d=pj(-13,15,D);return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`})()}),shR=el('path',gSurf,{fill:'#2a1c08',opacity:0}),shL=el('path',gSurf,{fill:'#2a1c08',opacity:0}),bS=Band(gSheet);
+  const sEdgeF=el('path',gSheet,{fill:'none',stroke:'#e9dfca','stroke-width':'1'}),sEdge=el('path',gSheet,{fill:'none',stroke:'#b9aa88','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round'});
+  /* 手前の断面：紙のたば（線で1枚ずつを見せる）、表紙、背 */
+  const stk=[0,1].map(()=>({body:el('path',gFront,{fill:'#f1e8d6'}),lines:[.17,.34,.51,.68,.85].map(()=>el('path',gFront,{fill:'none',stroke:'#a8997a','stroke-width':'.55',opacity:'.6'})),top:el('path',gFront,{fill:'none',stroke:'#fffaf0','stroke-width':'1.1','stroke-linecap':'round'}),
+    cov:el('path',gFront,{fill:'none',stroke:'#232a52','stroke-width':'5','stroke-linecap':'round'}),gold:el('path',gFront,{fill:'none',stroke:'#e6da92','stroke-width':'.8','stroke-linecap':'round',opacity:'.85'})}));
+  const spine=el('circle',gFront,{r:'4.200',fill:'#232a52'});
+  const P=(x,z)=>{const p=pj(x,z,0);return f1(p[0])+' '+f1(p[1])};
+  /* rho＝本のひらきぐあい（度：0＝ひらききった、80＝ほぼとじて立っている） */
+  let RHO=72;
+  function half(side,rho){const fl=1-.86*Math.min(1,rho/72),ang=PHI.map(a=>a*fl+rho),g0=.6+3.6*fl,g=[-g0*Math.sin(rad(rho)),g0*Math.cos(rad(rho))];let top=curve(ang,g[0],g[1]);const L=top[NN][0]*Math.cos(rad(rho))+top[NN][1]*Math.sin(rad(rho));
+    let bot=[];for(let k=0;k<=NN;k++){const r=(L-2.5)*k/NN;bot.push([r*Math.cos(rad(rho)),r*Math.sin(rad(rho))])}
+    if(side<0){top=top.map(p=>[-p[0],p[1]]);bot=bot.map(p=>[-p[0],p[1]])}
+    return {top,bot,ang:side<0?ang.map(a=>180-a):ang}}
+  function book(rho){RHO=rho;[1,-1].forEach((side,i)=>{const h=half(side,rho),S=stk[i];(side>0?bR:bL).set(h.top,h.ang);
+      S.body.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.bot.slice().reverse().map(p=>P(p[0],p[1])).join('L')+'Z');
+      S.lines.forEach((ln,j)=>{const f=[.17,.34,.51,.68,.85][j];ln.setAttribute('d','M'+h.top.map((p,k)=>P(h.bot[k][0]+(p[0]-h.bot[k][0])*f,h.bot[k][1]+(p[1]-h.bot[k][1])*f)).join('L'))});
+      S.top.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L'));
+      const nx=side*Math.sin(rad(rho)),nz=-Math.cos(rad(rho)),e=h.bot[NN],ex=e[0]+side*7*Math.cos(rad(rho)),ez=e[1]+7*Math.sin(rad(rho));
+      S.cov.setAttribute('d',`M${P(nx*2.6,nz*2.6)}L${P(ex+nx*2.6,ez+nz*2.6)}`);S.gold.setAttribute('d',`M${P(nx*2.6+side*6*Math.cos(rad(rho)),nz*2.6+6*Math.sin(rad(rho)))}L${P(ex+nx*2.6-side*3*Math.cos(rad(rho)),ez+nz*2.6-3*Math.sin(rad(rho)))}`);
+      const sh=side>0?shR:shL;sh.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.top.slice().reverse().map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L')+'Z')});
+    const c=pj(0,-2.6,0);spine.setAttribute('cx',f1(c[0]));spine.setAttribute('cy',f1(c[1]));gut.setAttribute('opacity',(1-Math.min(1,rho/40)).toFixed(2))}
+  /* めくる紙：e＝0（右にねている）〜1（左にねている）。先のほうが先に進み、根もとがおくれて、しなる */
+  function sheet(e){if(e==null){bS.show(false);sEdge.style.display=sEdgeF.style.display='none';shR.setAttribute('opacity',0);shL.setAttribute('opacity',0);return}
+    bS.show(true);sEdge.style.display=sEdgeF.style.display='';const C=62*Math.sin(Math.PI*e);
+    const ang=PHI.map((a,k)=>{const g=Math.pow((k+.5)/NN,1.25);return cl(a+(180-2*a)*e+C*(g-.42),-3,183)});
+    const pts=curve(ang,0,4.8);bS.set(pts,ang);sEdge.setAttribute('d','M'+pts.map(p=>P(p[0],p[1])).join('L'));sEdgeF.setAttribute('d','M'+pts.map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L'));
+    const m=ang.reduce((x,y)=>x+y,0)/NN;shR.setAttribute('opacity',(Math.max(0,Math.cos(rad(m)))*Math.sin(Math.PI*cl(e*1.6))*.2).toFixed(3));shL.setAttribute('opacity',(Math.max(0,-Math.cos(rad(m)))*Math.sin(Math.PI*cl((1-e)*1.6))*.2).toFixed(3))}
+  /* 立ち上がる絵：奥から、台紙・左右の丘・絵・手前のふち。奥のものから順に立つ */
+  const LY=[{e:$('#ly0'),x:0,d:132,dl:0},{e:$('#ly1'),x:-78,d:108,dl:.1},{e:$('#ly2'),x:80,d:100,dl:.16},{e:$('#ly3'),x:0,d:72,dl:.22},{e:$('#ly4'),x:0,d:40,dl:.34}];
+  LY.forEach(l=>{const k=1-PS*l.d/D,p=pj(l.x,20,l.d);l.k=k;l.e.style.left=p[0]+'px';l.e.style.top=p[1]+'px'});
+  const halo=$('#halo'),pSh=$('#pShadow'),popI=$('#popI'),pops=$('#pops');
+  function pop(a,rise){LY.forEach(l=>{const t=cl((a-l.dl)/(1-.34)),u=rise?back(t):t,sy=.16+.84*u;l.e.style.transform=`translate(-50%,-100%) scale(${l.k.toFixed(3)}) scaleY(${sy.toFixed(3)})`;l.e.style.opacity=cl(t*5)});halo.style.opacity=cl(a)*.9;pSh.setAttribute('opacity',(cl(a)*.3).toFixed(2))}
+  function popSet(i){const c=R[i].bg;pops.style.setProperty('--pc',c);halo.style.setProperty('--pc',c);popI.src='pop/p'+i+'.png';$('#foreP').setAttribute('fill',`color-mix(in srgb,${c} 62%,#4a3618)`);$('#ribT').textContent=two(i+1)}
+  /* 下の説明 */
+  const info=$('#bInfo');let cur=0,open=false,busy=false;
   function show(){const r=R[cur];$('#bPos').textContent=open?two(cur+1)+' / '+two(N)+(TIER[r.tier]?'　・　'+TIER[r.tier]:''):'表紙';$('#bName').textContent=open?r.name:'公式レシピ帳';$('#bDesc').textContent=open?r.desc:N+'のコースが入っています。';
     $('#bSt').innerHTML=open?r.steps.map((z,k)=>`<span style="--sc:color-mix(in srgb,${r.bg} ${88-k%3*14}%,#fff)"><i>${k+1}</i>${z[0]}</span>`).join(''):'';$('#bSt').scrollLeft=0;
-    $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;
-    $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれてページがめくれ、次の絵が立ち上がります。':'本をタップするとひらいて、絵が立ち上がります。'}
+    $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;$('#rib').style.opacity=open?1:0;
+    $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれ、紙がしなってめくれて、次の絵が立ち上がります。':'本をタップするとひらいて、絵が立ち上がります。'}
   function swapInfo(){info.classList.add('sw');setTimeout(()=>{show();info.classList.remove('sw')},200)}
-  function setCover(e){cover.style.transform=`translateZ(${(1.2-12.2*e).toFixed(2)}px) rotateY(${(-180*e).toFixed(1)}deg)`;bk.style.transform=`translateX(${(-PW/2*1.08*(1-e)).toFixed(1)}px) rotateX(${TILT}deg) scale(1.08)`;const o=cl((e-.82)/.18);pl.style.opacity=o;edgeL.style.opacity=o}
-  /* めくる：p＝0〜1。はじめに絵をたたみ、つづけて紙を1枚めくる */
-  function prep(dir){const n=(cur+dir+N)%N;sheet.style.display='block';if(dir>0){sf.innerHTML=Rh(cur);sb.innerHTML=Lh(n);pr.innerHTML=Rh(n);ang(0,0)}else{sf.innerHTML=Rh(n);sb.innerHTML=Lh(cur);pl.innerHTML=Lh(n);ang(-180,0)}return n}
-  function prog(dir,p){pop(1-cl(p/.22));const e=io(cl((p-.14)/.86));ang(dir>0?-180*e:-180*(1-e),Math.sin(Math.PI*e))}
-  function finish(n){cur=n;bases(cur,cur);sheet.style.display='none';popSet(cur);swapInfo();tween(640,t=>pop(back(t)),()=>{pop(1);busy=false})}
-  function turn(dir){if(!open||busy)return;busy=true;const n=prep(dir);tween(820,p=>prog(dir,p),()=>finish(n))}
-  function openBook(){if(open||busy)return;busy=true;popSet(cur);bases(cur,cur);tween(820,t=>setCover(io(t)),()=>{setCover(1);open=true;swapInfo();tween(700,t=>pop(back(t)),()=>{pop(1);busy=false})})}
-  function closeBook(){if(!open||busy)return;busy=true;tween(260,t=>pop(1-out(t)),()=>{pop(0);open=false;swapInfo();tween(760,t=>setCover(1-io(t)),()=>{setCover(0);busy=false})})}
+  function prog(dir,p){pop(1-cl(p/.2),false);const e=io(cl((p-.12)/.88));sheet(dir>0?e:1-e)}
+  function finish(n){cur=n;sheet(null);popSet(cur);swapInfo();tween(820,t=>pop(t,true),()=>{pop(1,true);busy=false})}
+  function turn(dir){if(!open||busy)return;busy=true;const n=(cur+dir+N)%N;tween(1050,p=>prog(dir,p),()=>finish(n))}
+  function openBook(){if(open||busy)return;busy=true;popSet(cur);tween(1150,t=>{book(72*(1-out(cl(t/.7))));pop(cl((t-.38)/.62),true)},()=>{book(0);pop(1,true);open=true;swapInfo();busy=false})}
+  function closeBook(){if(!open||busy)return;busy=true;open=false;swapInfo();tween(900,t=>{pop(1-cl(t/.3),false);book(72*io(cl((t-.2)/.8)))},()=>{book(72);pop(0,false);busy=false})}
   let dd=0,dn=0,dp=0;
   dragX(sc,{start(){dd=0},
-    move(dx){if(!open)return;if(!dd){if(busy)return;dd=dx<0?1:-1;busy=true;dn=prep(dd)}dp=cl((dd>0?-dx:dx)/210);prog(dd,dp)},
-    end(dx,v){if(!dd){if(!open&&dx<-30)openBook();return}const d=dd,n=dn,p0=dp;dd=0;const go=p0>.28||(d>0?v<-.35:v>.35);
-      if(go)tween(Math.max(200,(1-p0)*720),t=>prog(d,p0+(1-p0)*t),()=>finish(n));
-      else tween(Math.max(160,p0*420),t=>prog(d,p0*(1-t)),()=>{bases(cur,cur);sheet.style.display='none';pop(1);busy=false})},
+    move(dx){if(!open)return;if(!dd){if(busy)return;dd=dx<0?1:-1;busy=true;dn=(cur+dd+N)%N}dp=cl((dd>0?-dx:dx)/230);prog(dd,dp)},
+    end(dx,v){if(!dd){if(!open&&Math.abs(dx)>30)openBook();return}const d=dd,n=dn,p0=dp;dd=0;const go=p0>.3||(d>0?v<-.35:v>.35);
+      if(go)tween(Math.max(260,(1-p0)*820),t=>prog(d,p0+(1-p0)*t),()=>finish(n));
+      else tween(Math.max(180,p0*520),t=>prog(d,p0*(1-t)),()=>{sheet(null);pop(1,true);busy=false})},
     tap(e){if(e.target.closest('.sarr'))return;if(!open)openBook()}});
   $('#bNext').onclick=()=>turn(1);$('#bPrev').onclick=()=>turn(-1);$('#bClose').onclick=closeBook;
   $('#bPlay').onclick=()=>{const r=R[cur];toast(TIER[r.tier]?'「'+r.name+'」は'+TIER[r.tier]+'（試作なので音は出ません）':'「'+r.name+'」を流します（試作なので音は出ません）')};
-  bases(cur,cur);popSet(cur);pop(0);setCover(0);show()})();
+  book(72);sheet(null);popSet(cur);pop(0,false);show()})();
 /* 見せ方の切りかえ */
 [['#tab1','#v1'],['#tab2','#v2']].forEach(([b,v],k,all)=>{$(b).onclick=()=>all.forEach(([b2,v2])=>{$(b2).setAttribute('aria-pressed',String(b2===b));$(v2).classList.toggle('on',v2===v)})});
 </script>

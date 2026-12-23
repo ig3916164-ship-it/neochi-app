@@ -1,0 +1,128 @@
+# ②を「断面で見る飛び出す絵本」に作りかえる：本を手前の小口がわから見る。紙はしなってめくれる。絵は何枚かの紙が重なって立つ
+s=open('build_v2.py').read()
+def cut(a,b,new):
+    global s
+    i=s.index(a);j=s.index(b,i);s=s[:i]+new+s[j:]
+CSS=r'''/* ---------- ② 飛び出す絵本（断面：手前の小口がわから見る） ---------- */
+.scene{position:relative;height:312px;margin-top:2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:0;width:390px;height:312px;margin-left:-195px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.halo{position:absolute;left:35px;top:6px;width:320px;height:250px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pc,#e6da92) 46%,transparent),transparent);opacity:0;pointer-events:none}
+.pops{position:absolute;inset:0;pointer-events:none}
+.ly{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform}
+.arch{width:218px;height:172px;border-radius:109px 109px 5px 5px;background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc) 62%,color-mix(in srgb,var(--pc) 78%,#2a1c08));box-shadow:inset 0 0 0 3.5px rgba(255,255,255,.72),inset 0 0 0 4.5px rgba(60,40,10,.1),inset 0 -34px 34px -20px rgba(40,25,5,.42);overflow:hidden}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.arch circle{animation:tw 3.4s ease-in-out infinite}.arch circle:nth-child(2n){animation-delay:1.1s}.arch circle:nth-child(3n){animation-delay:2.1s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+.hill{width:96px;height:58px;border-radius:60% 60% 4px 4px/90% 90% 4px 4px;background:linear-gradient(180deg,#fbf5ea,#e6dac4);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -14px 14px -8px rgba(40,25,5,.25),0 3px 5px rgba(40,25,5,.3)}
+.obj{width:200px;height:150px;display:flex;align-items:flex-end;justify-content:center}
+.obj img{max-width:192px;max-height:146px;filter:drop-shadow(1.6px 0 0 #fffdf8) drop-shadow(-1.6px 0 0 #fffdf8) drop-shadow(0 1.6px 0 #fffdf8) drop-shadow(0 -1.6px 0 #fffdf8) drop-shadow(0 5px 4px rgba(40,25,5,.36))}
+.fore{width:232px;height:30px}
+.fore svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.75)) drop-shadow(0 3px 3px rgba(40,25,5,.3))}
+'''
+cut('/* ---------- ② 飛び出す絵本（ねかせた本を手前から見る） ---------- */','.sarr{',CSS)
+s=s.replace('.sarr{position:absolute;top:64px;','.sarr{position:absolute;top:96px;')
+HT=r'''<div class="scene" id="scene">
+   <div class="stage">
+    <div class="halo" id="halo"></div>
+    <svg id="svB" viewBox="0 0 390 312" aria-hidden="true"><defs>
+      <radialGradient id="gTb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gFar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset="1" stop-color="#2a1c08" stop-opacity=".22"/></linearGradient>
+      <linearGradient id="gGut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1c08" stop-opacity="0"/><stop offset=".5" stop-color="#2a1c08" stop-opacity=".34"/><stop offset="1" stop-color="#2a1c08" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdbb62"/><stop offset=".5" stop-color="#f1e6a4"/><stop offset="1" stop-color="#c2ae52"/></linearGradient>
+     </defs>
+     <ellipse cx="195" cy="262" rx="186" ry="17" fill="url(#gTb)"/>
+     <g id="gSurf"></g><ellipse id="pShadow" cx="195" cy="196" rx="112" ry="13" fill="#2a1c08" opacity="0"/>
+    </svg>
+    <div class="pops" id="pops">
+     <div class="ly arch" id="ly0"><svg viewBox="0 0 218 172"><g fill="#fffdf6"><circle cx="46" cy="56" r="1.800"/><circle cx="72" cy="30" r="1.300"/><circle cx="104" cy="20" r="1.600"/><circle cx="150" cy="34" r="1.200"/><circle cx="184" cy="74" r="1.500"/><circle cx="30" cy="92" r="1.100"/><circle cx="128" cy="48" r="1"/></g><path d="M176 40a13 13 0 1 1-13.500-15.500a10.500 10.500 0 0 0 13.500 15.500z" fill="#f3e7a6"/></svg></div>
+     <div class="ly hill" id="ly1"></div><div class="ly hill" id="ly2"></div>
+     <div class="ly obj" id="ly3"><img id="popI" alt="" draggable="false"></div>
+     <div class="ly fore" id="ly4"><svg viewBox="0 0 232 30" preserveAspectRatio="none"><path id="foreP" d="M0 30V14q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29-2q14.500-16 29 2V30z"/></svg></div>
+    </div>
+    <svg id="svF" viewBox="0 0 390 312" aria-hidden="true"><g id="gSheet"></g><g id="gFront"></g>
+     <g id="rib"><path d="M188 246h14v40l-7-6.500l-7 6.500z" fill="url(#gRib)" stroke="#a8953f" stroke-width=".6"/><text id="ribT" x="195" y="270" text-anchor="middle" font-family="ZM,sans-serif" font-weight="700" font-size="9.500" fill="#3a2f0c">01</text></g>
+    </svg>
+   </div>
+   <button class="sarr l" id="bPrev" aria-label="まえのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="sarr r" id="bNext" aria-label="つぎのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  '''
+cut('<div class="scene" id="scene">','<div class="binfo"',HT)
+JS=r'''/* ---------- ② 飛び出す絵本（断面） ----------
+   本を手前の小口がわから、ほんの少し上から見る。x＝左右、z＝高さ、d＝奥行き。紙は12本の細い帯でできていて、帯ごとの角度でしなりを作る */
+(function(){const sc=$('#scene'),NS='http://www.w3.org/2000/svg';
+  const NN=12,W=12.5,D=190,SE=.25,PS=.15,CX=195,Y0=246,PHI=[50,26,10,2,-1,-2,-2,-2,-2,-2,-1.5,-1.5];
+  const rad=a=>a*Math.PI/180,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out=t=>1-Math.pow(1-t,3),back=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+  const pj=(x,z,d)=>{const k=1-PS*d/D;return [CX+x*k,Y0-z*k-d*SE]},f1=v=>v.toFixed(1);
+  const el=(tag,par,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+  function tween(ms,fn,done){const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)}
+  /* 帯の角度（度：0＝右へねている、90＝立っている、180＝左へねている）から、断面の点をつくる */
+  function curve(ang,x0,z0){const p=[[x0,z0]];let x=x0,z=z0;for(const a of ang){x+=W*Math.cos(rad(a));z+=W*Math.sin(rad(a));p.push([x,z])}return p}
+  /* 紙の明るさ：左上からの光。立っている面ほど暗く、光のほうを向いた面ほど明るい */
+  function shade(a){const s=Math.sin(rad(a)),c=Math.cos(rad(a));let dot=c>=0?(.45*s+.89*c):(-.45*s-.89*c);const b=.68+.32*Math.max(0,dot);return `rgb(${Math.round(249*b)},${Math.round(242*b)},${Math.round(229*b)})`}
+  /* 面（手前のふちから奥のふちまでの帯）をまとめて持つ */
+  function Band(par){const q=[];for(let k=0;k<NN;k++)q.push(el('path',par,{'stroke-width':'.7','stroke-linejoin':'round'}));const far=el('path',par,{fill:'url(#gFar)'});
+    return {set(pts,ang){let fp='';for(let k=0;k<NN;k++){const a=pj(pts[k][0],pts[k][1],0),b=pj(pts[k+1][0],pts[k+1][1],0),c=pj(pts[k+1][0],pts[k+1][1],D),d=pj(pts[k][0],pts[k][1],D),col=shade(ang[k]);
+        q[k].setAttribute('d',`M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`);q[k].setAttribute('fill',col);q[k].setAttribute('stroke',col)}
+      const n=pts.map(p=>pj(p[0],p[1],0)),fr=pts.map(p=>pj(p[0],p[1],D));far.setAttribute('d','M'+n.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'L'+fr.reverse().map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z')},
+     show(v){q.forEach(e=>e.style.display=v?'':'none');far.style.display=v?'':'none'}}}
+  const gSurf=$('#gSurf'),gSheet=$('#gSheet'),gFront=$('#gFront');
+  const bR=Band(gSurf),bL=Band(gSurf),gut=el('path',gSurf,{fill:'url(#gGut)',opacity:0,d:(()=>{const a=pj(-13,15,0),b=pj(13,15,0),c=pj(13,15,D),d=pj(-13,15,D);return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}Z`})()}),shR=el('path',gSurf,{fill:'#2a1c08',opacity:0}),shL=el('path',gSurf,{fill:'#2a1c08',opacity:0}),bS=Band(gSheet);
+  const sEdgeF=el('path',gSheet,{fill:'none',stroke:'#e9dfca','stroke-width':'1'}),sEdge=el('path',gSheet,{fill:'none',stroke:'#b9aa88','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round'});
+  /* 手前の断面：紙のたば（線で1枚ずつを見せる）、表紙、背 */
+  const stk=[0,1].map(()=>({body:el('path',gFront,{fill:'#f1e8d6'}),lines:[.17,.34,.51,.68,.85].map(()=>el('path',gFront,{fill:'none',stroke:'#a8997a','stroke-width':'.55',opacity:'.6'})),top:el('path',gFront,{fill:'none',stroke:'#fffaf0','stroke-width':'1.1','stroke-linecap':'round'}),
+    cov:el('path',gFront,{fill:'none',stroke:'#232a52','stroke-width':'5','stroke-linecap':'round'}),gold:el('path',gFront,{fill:'none',stroke:'#e6da92','stroke-width':'.8','stroke-linecap':'round',opacity:'.85'})}));
+  const spine=el('circle',gFront,{r:'4.200',fill:'#232a52'});
+  const P=(x,z)=>{const p=pj(x,z,0);return f1(p[0])+' '+f1(p[1])};
+  /* rho＝本のひらきぐあい（度：0＝ひらききった、80＝ほぼとじて立っている） */
+  let RHO=72;
+  function half(side,rho){const fl=1-.86*Math.min(1,rho/72),ang=PHI.map(a=>a*fl+rho),g0=.6+3.6*fl,g=[-g0*Math.sin(rad(rho)),g0*Math.cos(rad(rho))];let top=curve(ang,g[0],g[1]);const L=top[NN][0]*Math.cos(rad(rho))+top[NN][1]*Math.sin(rad(rho));
+    let bot=[];for(let k=0;k<=NN;k++){const r=(L-2.5)*k/NN;bot.push([r*Math.cos(rad(rho)),r*Math.sin(rad(rho))])}
+    if(side<0){top=top.map(p=>[-p[0],p[1]]);bot=bot.map(p=>[-p[0],p[1]])}
+    return {top,bot,ang:side<0?ang.map(a=>180-a):ang}}
+  function book(rho){RHO=rho;[1,-1].forEach((side,i)=>{const h=half(side,rho),S=stk[i];(side>0?bR:bL).set(h.top,h.ang);
+      S.body.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.bot.slice().reverse().map(p=>P(p[0],p[1])).join('L')+'Z');
+      S.lines.forEach((ln,j)=>{const f=[.17,.34,.51,.68,.85][j];ln.setAttribute('d','M'+h.top.map((p,k)=>P(h.bot[k][0]+(p[0]-h.bot[k][0])*f,h.bot[k][1]+(p[1]-h.bot[k][1])*f)).join('L'))});
+      S.top.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L'));
+      const nx=side*Math.sin(rad(rho)),nz=-Math.cos(rad(rho)),e=h.bot[NN],ex=e[0]+side*7*Math.cos(rad(rho)),ez=e[1]+7*Math.sin(rad(rho));
+      S.cov.setAttribute('d',`M${P(nx*2.6,nz*2.6)}L${P(ex+nx*2.6,ez+nz*2.6)}`);S.gold.setAttribute('d',`M${P(nx*2.6+side*6*Math.cos(rad(rho)),nz*2.6+6*Math.sin(rad(rho)))}L${P(ex+nx*2.6-side*3*Math.cos(rad(rho)),ez+nz*2.6-3*Math.sin(rad(rho)))}`);
+      const sh=side>0?shR:shL;sh.setAttribute('d','M'+h.top.map(p=>P(p[0],p[1])).join('L')+'L'+h.top.slice().reverse().map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L')+'Z')});
+    const c=pj(0,-2.6,0);spine.setAttribute('cx',f1(c[0]));spine.setAttribute('cy',f1(c[1]));gut.setAttribute('opacity',(1-Math.min(1,rho/40)).toFixed(2))}
+  /* めくる紙：e＝0（右にねている）〜1（左にねている）。先のほうが先に進み、根もとがおくれて、しなる */
+  function sheet(e){if(e==null){bS.show(false);sEdge.style.display=sEdgeF.style.display='none';shR.setAttribute('opacity',0);shL.setAttribute('opacity',0);return}
+    bS.show(true);sEdge.style.display=sEdgeF.style.display='';const C=62*Math.sin(Math.PI*e);
+    const ang=PHI.map((a,k)=>{const g=Math.pow((k+.5)/NN,1.25);return cl(a+(180-2*a)*e+C*(g-.42),-3,183)});
+    const pts=curve(ang,0,4.8);bS.set(pts,ang);sEdge.setAttribute('d','M'+pts.map(p=>P(p[0],p[1])).join('L'));sEdgeF.setAttribute('d','M'+pts.map(p=>{const q=pj(p[0],p[1],D);return f1(q[0])+' '+f1(q[1])}).join('L'));
+    const m=ang.reduce((x,y)=>x+y,0)/NN;shR.setAttribute('opacity',(Math.max(0,Math.cos(rad(m)))*Math.sin(Math.PI*cl(e*1.6))*.2).toFixed(3));shL.setAttribute('opacity',(Math.max(0,-Math.cos(rad(m)))*Math.sin(Math.PI*cl((1-e)*1.6))*.2).toFixed(3))}
+  /* 立ち上がる絵：奥から、台紙・左右の丘・絵・手前のふち。奥のものから順に立つ */
+  const LY=[{e:$('#ly0'),x:0,d:132,dl:0},{e:$('#ly1'),x:-78,d:108,dl:.1},{e:$('#ly2'),x:80,d:100,dl:.16},{e:$('#ly3'),x:0,d:72,dl:.22},{e:$('#ly4'),x:0,d:40,dl:.34}];
+  LY.forEach(l=>{const k=1-PS*l.d/D,p=pj(l.x,20,l.d);l.k=k;l.e.style.left=p[0]+'px';l.e.style.top=p[1]+'px'});
+  const halo=$('#halo'),pSh=$('#pShadow'),popI=$('#popI'),pops=$('#pops');
+  function pop(a,rise){LY.forEach(l=>{const t=cl((a-l.dl)/(1-.34)),u=rise?back(t):t,sy=.16+.84*u;l.e.style.transform=`translate(-50%,-100%) scale(${l.k.toFixed(3)}) scaleY(${sy.toFixed(3)})`;l.e.style.opacity=cl(t*5)});halo.style.opacity=cl(a)*.9;pSh.setAttribute('opacity',(cl(a)*.3).toFixed(2))}
+  function popSet(i){const c=R[i].bg;pops.style.setProperty('--pc',c);halo.style.setProperty('--pc',c);popI.src='pop/p'+i+'.png';$('#foreP').setAttribute('fill',`color-mix(in srgb,${c} 62%,#4a3618)`);$('#ribT').textContent=two(i+1)}
+  /* 下の説明 */
+  const info=$('#bInfo');let cur=0,open=false,busy=false;
+  function show(){const r=R[cur];$('#bPos').textContent=open?two(cur+1)+' / '+two(N)+(TIER[r.tier]?'　・　'+TIER[r.tier]:''):'表紙';$('#bName').textContent=open?r.name:'公式レシピ帳';$('#bDesc').textContent=open?r.desc:N+'のコースが入っています。';
+    $('#bSt').innerHTML=open?r.steps.map((z,k)=>`<span style="--sc:color-mix(in srgb,${r.bg} ${88-k%3*14}%,#fff)"><i>${k+1}</i>${z[0]}</span>`).join(''):'';$('#bSt').scrollLeft=0;
+    $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;$('#rib').style.opacity=open?1:0;
+    $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれ、紙がしなってめくれて、次の絵が立ち上がります。':'本をタップするとひらいて、絵が立ち上がります。'}
+  function swapInfo(){info.classList.add('sw');setTimeout(()=>{show();info.classList.remove('sw')},200)}
+  function prog(dir,p){pop(1-cl(p/.2),false);const e=io(cl((p-.12)/.88));sheet(dir>0?e:1-e)}
+  function finish(n){cur=n;sheet(null);popSet(cur);swapInfo();tween(820,t=>pop(t,true),()=>{pop(1,true);busy=false})}
+  function turn(dir){if(!open||busy)return;busy=true;const n=(cur+dir+N)%N;tween(1050,p=>prog(dir,p),()=>finish(n))}
+  function openBook(){if(open||busy)return;busy=true;popSet(cur);tween(1150,t=>{book(72*(1-out(cl(t/.7))));pop(cl((t-.38)/.62),true)},()=>{book(0);pop(1,true);open=true;swapInfo();busy=false})}
+  function closeBook(){if(!open||busy)return;busy=true;open=false;swapInfo();tween(900,t=>{pop(1-cl(t/.3),false);book(72*io(cl((t-.2)/.8)))},()=>{book(72);pop(0,false);busy=false})}
+  let dd=0,dn=0,dp=0;
+  dragX(sc,{start(){dd=0},
+    move(dx){if(!open)return;if(!dd){if(busy)return;dd=dx<0?1:-1;busy=true;dn=(cur+dd+N)%N}dp=cl((dd>0?-dx:dx)/230);prog(dd,dp)},
+    end(dx,v){if(!dd){if(!open&&Math.abs(dx)>30)openBook();return}const d=dd,n=dn,p0=dp;dd=0;const go=p0>.3||(d>0?v<-.35:v>.35);
+      if(go)tween(Math.max(260,(1-p0)*820),t=>prog(d,p0+(1-p0)*t),()=>finish(n));
+      else tween(Math.max(180,p0*520),t=>prog(d,p0*(1-t)),()=>{sheet(null);pop(1,true);busy=false})},
+    tap(e){if(e.target.closest('.sarr'))return;if(!open)openBook()}});
+  $('#bNext').onclick=()=>turn(1);$('#bPrev').onclick=()=>turn(-1);$('#bClose').onclick=closeBook;
+  $('#bPlay').onclick=()=>{const r=R[cur];toast(TIER[r.tier]?'「'+r.name+'」は'+TIER[r.tier]+'（試作なので音は出ません）':'「'+r.name+'」を流します（試作なので音は出ません）')};
+  book(72);sheet(null);popSet(cur);pop(0,false);show()})();
+'''
+cut('/* ---------- ② 飛び出す絵本 ---------- */','/* 見せ方の切りかえ */',JS)
+open('build.py','w').write(s);print('ok')

@@ -2,8 +2,9 @@
 import json,sys,os,shutil
 sys.path.insert(0,'/home/claude/work/design27/gen')
 from mood import MOODS
-COL={'none':['#eef1fd','#b7c1e8','#8a96cf'],'sleep':['#d3e3ff','#86aef5','#5878da'],'relax':['#ffdcea','#f5a3c2','#e0789f'],'calm':['#e9e0ff','#c3b2f5','#9a84e0'],'stress':['#ffe3c2','#f3b27a','#e48c55'],
-     'think':['#e0e9f7','#a3b8dc','#7a91c4'],'lonely':['#fcead6','#e9c39c','#d19c72'],'wake':['#e0ddfc','#a9a3ea','#7b74d2'],'nap':['#e3f7da','#a9dfa0','#78c276'],'focus':['#fff3c8','#f3d67c','#dfb24a']}
+COL={'none':['#d2f5e6','#5fc7b6','#b9de6c','#2f8f93'],'sleep':['#d6e6ff','#86aef5','#8fdcec','#4a66d0'],'relax':['#ffe2ee','#f5a3c2','#ffc79c','#de6f9c'],'calm':['#eee6ff','#c3b2f5','#9fc6ff','#8f79dc'],
+     'stress':['#ffe8cc','#f3b27a','#f79090','#e07f4a'],'think':['#e6eefa','#a3b8dc','#bcaae8','#6f88c0'],'lonely':['#fdf0e0','#e9c39c','#f4aca2','#cc9468'],'wake':['#e6e3fe','#a9a3ea','#80b6f2','#6f68cc'],
+     'nap':['#e9f9e1','#a9dfa0','#f1e28c','#6dbb7a'],'focus':['#fff6d2','#f3d67c','#f8b56a','#dba63f']}
 M=[]
 for k,lab,ph,c,mx in MOODS:
     for j in range(len(mx)):shutil.copy(f'/home/claude/neochi-app/www/img/cd/{k}{j}.jpg',f'site/img/{k}{j}.jpg')
@@ -19,9 +20,10 @@ HTML=r'''<!doctype html>
 @font-face{font-family:ZM;src:url(fonts/zenmaru-700.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:ZM;src:url(fonts/zenmaru-500.woff) format("woff");font-weight:500;font-display:swap}
 @font-face{font-family:NS;src:url(fonts/noto-500.woff) format("woff");font-weight:500;font-display:swap}
-@property --c1{syntax:"<color>";inherits:true;initial-value:#eef1fd}
-@property --c2{syntax:"<color>";inherits:true;initial-value:#b7c1e8}
-@property --c3{syntax:"<color>";inherits:true;initial-value:#8a96cf}
+@property --c1{syntax:"<color>";inherits:true;initial-value:#d2f5e6}
+@property --c2{syntax:"<color>";inherits:true;initial-value:#5fc7b6}
+@property --c3{syntax:"<color>";inherits:true;initial-value:#b9de6c}
+@property --c4{syntax:"<color>";inherits:true;initial-value:#2f8f93}
 :root{--bg:#14182a;--tx:#f2f1f4;--mu:#a8a9b1;--ink:#1c2230;--eye:#1d2444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:NS,"Noto Sans JP",system-ui,sans-serif;font-weight:500}
@@ -29,24 +31,29 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .app{max-width:430px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 0 40px;overflow:hidden;background:radial-gradient(120% 50% at 55% -8%,rgba(230,224,160,.2),rgba(120,150,130,.07) 45%,transparent 72%) top/100% 100vh no-repeat}
 .note{margin:0 20px 22px;font-size:12px;line-height:1.7;color:var(--mu)}
 .note b{font:700 11px/1 ZM,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);margin-right:8px}
-.mood{--c1:#eef1fd;--c2:#b7c1e8;--c3:#8a96cf;transition:--c1 .7s ease,--c2 .7s ease,--c3 .7s ease}
+.mood{--c1:#d2f5e6;--c2:#5fc7b6;--c3:#b9de6c;--c4:#2f8f93;transition:--c1 .7s ease,--c2 .7s ease,--c3 .7s ease,--c4 .7s ease}
 .mood h2{margin:0 20px 12px;font:700 19px/1.4 ZM,sans-serif}
 .row{display:flex;align-items:center}
 /* ---------- まるい顔 ---------- */
-.orbw{position:relative;flex:none;width:72px;height:72px;margin-left:20px;z-index:2}
+.orbw{position:relative;flex:none;width:72px;height:72px;margin:8px 4px 0 26px;z-index:2}
 .bd{position:absolute;inset:0;transform-origin:50% 62%}
-.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 34% 28%,var(--c1),var(--c2) 56%,var(--c3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -8px 14px rgba(0,0,0,.08),0 8px 22px color-mix(in srgb,var(--c2) 42%,transparent);-webkit-mask-image:radial-gradient(#000 0 100%);mask-image:radial-gradient(#000 0 100%)}
-.orb::before,.orb::after{content:"";position:absolute;width:74%;height:74%;border-radius:50%;filter:blur(11px);opacity:.8}
-.orb::before{left:-16%;top:-14%;background:var(--c1);animation:dr1 7s ease-in-out infinite alternate}
-.orb::after{right:-20%;bottom:-20%;background:var(--c3);animation:dr2 9s ease-in-out infinite alternate}
-@keyframes dr1{to{transform:translate(42%,30%)}}@keyframes dr2{to{transform:translate(-46%,-34%)}}
+.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--c2);box-shadow:0 8px 22px color-mix(in srgb,var(--c2) 42%,transparent);-webkit-mask-image:radial-gradient(#000 0 100%);mask-image:radial-gradient(#000 0 100%)}
+.orb i{position:absolute;border-radius:50%;filter:blur(9px);will-change:transform}
+.orb .g1{left:-10%;top:-12%;width:82%;height:82%;background:var(--c3);animation:g1 8s ease-in-out infinite}
+.orb .g2{left:30%;top:34%;width:78%;height:78%;background:var(--c4);opacity:.72;animation:g2 11s ease-in-out infinite}
+.orb .g3{left:6%;top:0;width:52%;height:52%;background:var(--c1);opacity:.8;animation:g3 6.5s ease-in-out infinite}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -9px 14px rgba(0,0,0,.1),inset 0 6px 10px rgba(255,255,255,.14)}
+@keyframes g1{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(52%,18%) scale(1.1)}60%{transform:translate(28%,58%) scale(.9)}80%{transform:translate(-8%,40%) scale(1.05)}}
+@keyframes g2{0%,100%{transform:translate(0,0)}35%{transform:translate(-46%,-12%)}65%{transform:translate(-30%,-52%)}85%{transform:translate(8%,-26%)}}
+@keyframes g3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(46%,22%) scale(1.15)}}
 .face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .eyes{transition:transform .38s cubic-bezier(.3,.8,.3,1)}
 .v{opacity:0;fill:var(--eye);transition:opacity .22s ease,transform .1s ease;transform-box:fill-box;transform-origin:center}
-.v.s{fill:none;stroke:var(--eye);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.v.s{fill:none;stroke:var(--eye);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .orbw[data-eye=open] .v-open,.orbw[data-eye=big] .v-big,.orbw[data-eye=sleep] .v-sleep,.orbw[data-eye=happy] .v-happy,.orbw[data-eye=half] .v-half,.orbw[data-eye=line] .v-line,.orbw[data-eye=narrow] .v-narrow,.orbw[data-eye=squint] .v-squint,.orbw[data-eye=wide] .v-wide{opacity:1}
 .eyes.blink .v-open,.eyes.blink .v-big,.eyes.blink .v-half,.eyes.blink .v-narrow,.eyes.blink .v-wide{transform:scaleY(.08)}
 .cheek{fill:rgba(255,110,150,.0);transition:fill .5s}
+.hb{fill:none;stroke:#f4f0e6;stroke-width:4.6;stroke-linecap:round}.hc{fill:#f4f0e6}.hi{fill:#cfc8b8}.hp{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.16))}
 .orbw[data-m=relax] .cheek{fill:rgba(255,110,150,.34)}.orbw[data-m=lonely] .cheek{fill:rgba(240,130,110,.2)}
 /* からだの動き（気分ごとにずっと続く） */
 .orbw[data-b=float] .bd{animation:float 4.2s ease-in-out infinite}
@@ -101,8 +108,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.3,.9,.3,1)}
 .pw.on{grid-template-rows:1fr}
 .pin{overflow:hidden;min-height:0}
-.panel{position:relative;margin:16px 12px 0;padding:16px 0 16px;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 40%,#161b30),color-mix(in srgb,var(--c3) 26%,#141829));border:1px solid color-mix(in srgb,var(--c2) 50%,transparent)}
-.panel::before{content:"";position:absolute;left:36px;top:-8px;width:16px;height:16px;border-radius:4px 0 0 0;transform:rotate(45deg);background:color-mix(in srgb,var(--c2) 40%,#161b30);border-left:1px solid color-mix(in srgb,var(--c2) 50%,transparent);border-top:1px solid color-mix(in srgb,var(--c2) 50%,transparent)}
+.panel{position:relative;margin:16px 12px 0;padding:16px 0 16px;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 40%,#161b30),color-mix(in srgb,var(--c4) 30%,#141829));border:1px solid color-mix(in srgb,var(--c2) 50%,transparent)}
+.panel::before{content:"";position:absolute;left:42px;top:-8px;width:16px;height:16px;border-radius:4px 0 0 0;transform:rotate(45deg);background:color-mix(in srgb,var(--c2) 40%,#161b30);border-left:1px solid color-mix(in srgb,var(--c2) 50%,transparent);border-top:1px solid color-mix(in srgb,var(--c2) 50%,transparent)}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 16px;transition:opacity .25s}
 .ph b{font:700 15px/1.4 ZM,sans-serif;color:var(--c1)}
 .ph span{font-size:11.5px;color:rgba(255,255,255,.72)}
@@ -121,7 +128,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .sk{display:flex;gap:10px}.sk i{flex:none;width:150px;height:110px;border-radius:18px;background:rgba(255,255,255,.07)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);padding:11px 18px;border-radius:999px;background:rgba(31,36,51,.96);border:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.bd,.orb::before,.orb::after,.fx,.fx i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bd,.orb i,.fx,.fx i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -132,13 +139,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <div class="row">
    <button class="orbw" id="orbw" data-m="none" data-eye="open" data-b="float" aria-label="気分の顔">
     <span class="fx ring"></span><span class="fx aim"></span>
-    <span class="bd"><span class="orb"></span>
+    <span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i></span>
      <svg class="face" viewBox="0 0 72 72" aria-hidden="true">
       <circle class="cheek" cx="16" cy="45" r="5.5"/><circle class="cheek" cx="56" cy="45" r="5.5"/>
       <g class="eyes" id="eyes">
-       <g transform="translate(26 36)"><ellipse class="v v-open" rx="4" ry="5.6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.5,-1 Q0,5 5.5,-1"/><path class="v s v-happy" d="M-5.5,2.500 Q0,-5 5.5,2.500"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"/><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"/></g>
-       <g transform="translate(46 36)"><ellipse class="v v-open" rx="4" ry="5.6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.5,-1 Q0,5 5.5,-1"/><path class="v s v-happy" d="M-5.5,2.500 Q0,-5 5.5,2.500"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"/><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"/></g>
+       <g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"/><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"/></g>
+       <g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><g class="v v-big"><circle r="6.2"/><circle cx="-1.9" cy="-2.2" r="2" fill="#fff"/></g><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"/><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"/></g>
       </g>
+      <g class="hp"><path class="hb" d="M-1,33 A37,38 0 0 1 73,33"/><rect class="hc" x="-7.5" y="24" width="12" height="25" rx="6"/><rect class="hc" x="67.5" y="24" width="12" height="25" rx="6"/><rect class="hi" x="1.500" y="27" width="3.500" height="19" rx="1.700"/><rect class="hi" x="67" y="27" width="3.500" height="19" rx="1.700"/></g>
      </svg>
     </span>
     <span class="fx zz"><i>z</i><i>z</i></span><span class="fx dots"><i></i><i></i><i></i></span><span class="fx steam"><i></i><i></i><i></i></span>
@@ -169,7 +177,7 @@ let cur='none',T=[];const later=(f,ms)=>{const id=setTimeout(f,ms);T.push(id);re
 const look=(x,y)=>{eyes.style.transform=`translate(${x}px,${y}px)`};
 function blink(){eyes.classList.add('blink');setTimeout(()=>eyes.classList.remove('blink'),120)}
 function setMood(k){T.forEach(clearTimeout);T=[];cur=k;const a=ACT[k],c=COL[k];orbw.dataset.m=k;
-  ['--c1','--c2','--c3'].forEach((p,i)=>mood.style.setProperty(p,c[i]));
+  ['--c1','--c2','--c3','--c4'].forEach((p,i)=>mood.style.setProperty(p,c[i]));
   if(a.seq){let i=0;const step=()=>{const s=a.seq[i%a.seq.length];orbw.dataset.eye=s[0];orbw.dataset.b=s[2];i++;later(step,s[1])};step()}else{orbw.dataset.eye=a.eye;orbw.dataset.b=a.b}
   if(a.fix)look(a.fix[0],a.fix[1]);
   if(a.gaze){const g=()=>{const r=Math.random();if(r<.25)look(0,0);else look(rnd(-a.gaze,a.gaze).toFixed(1),rnd(-a.gaze*.6,a.gaze*.6).toFixed(1));later(g,rnd(900,2600))};later(g,500)}
