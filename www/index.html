@@ -4211,7 +4211,7 @@ function keiHome(){seriSheet('kei')}
 /* ホーム：カテゴリの6マス */
 (()=>{let lastY=0,mute=0,acc=0;const set=(c,h)=>{if(c.classList.contains('chide')===h)return;c.classList.toggle('chide',h);const mc=document.getElementById('mchips');if(mc)mc.classList.toggle('chide',h);mute=performance.now()+420;acc=0};
   const on=()=>{const c=document.getElementById('chips');if(!c)return;const v=document.getElementById('v-sound');if(!v||!v.classList.contains('on'))return;
-  const y=window.scrollY||document.documentElement.scrollTop||0,dy=y-lastY;lastY=y;
+  const y=window.scrollY||document.documentElement.scrollTop||0,dy=y-lastY;lastY=y;if(window.__chMute){acc=0;return}
   if(y<40){set(c,false);return}if(performance.now()<mute)return;
   acc=(Math.sign(acc)===Math.sign(dy)?acc:0)+dy;   /* 下へ12px以上で隠す、上へ12px以上で出す */
   if(acc>12)set(c,true);else if(acc<-12)set(c,false)};
@@ -8837,7 +8837,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   setInterval(fabSync,500);fabSync();
   /* ---------- サウンドの横スクロール：3つのページを横に並べ、ブラウザ本来のスクロールで切りかえる ---------- */
   (function(){const P=$('#hsPager');if(!P)return;window.__hpOn=1;const M=['sound','music','mix'],pages=[...P.querySelectorAll('.hsPage')],lists=pages.map(x=>x.querySelector('.hsList'));
-    const idx=m=>Math.max(0,M.indexOf(m==='fav'||m==='story'?'sound':m));let cur=0,shifted=false,off=0,stT=0,inSet=false;const dirty=new Set(M);
+    const idx=m=>Math.max(0,M.indexOf(m==='fav'||m==='story'?'sound':m));let cur=0,shifted=false,off=0,stT=0,inSet=false;const dirty=new Set(M);/* 各ページの「一覧の上はしが画面のどこにあったか」を覚える。サウンドの外（ホームやレシピ）へ出たら忘れる */const mem=[null,null,null];{const vs=document.getElementById('v-sound');if(vs)new MutationObserver(()=>{if(!vs.classList.contains('on'))mem.fill(null)}).observe(vs,{attributes:true,attributeFilter:['class']})}
     const W=()=>P.clientWidth||innerWidth;
     const activate=i=>{lists.forEach((l,k)=>{if(k===i)l.id='soundList';else if(l.id==='soundList')l.id=''});cur=i;pages.forEach((x,k)=>x.classList.toggle('on',k===i))};
     const setH=()=>{const h=pages[cur].scrollHeight;if(h)P.style.height=h+'px'};
@@ -8855,19 +8855,19 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       const m=shifted&&(m0==='mix'||cur===2)?'music':m0;
       $('#chips').style.display=m==='sound'?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix')}};
     let hxH=0;const hxEls=()=>[$('#qForm'),$('#chips'),$('#mchips')].filter(Boolean);
-    function shift(){const st=document.querySelector('#v-sound .sticky');
+    function shift(){const st=document.querySelector('#v-sound .sticky');{const p0=P.getBoundingClientRect().top,u=st?st.getBoundingClientRect().bottom+Math.min(0,parseFloat(getComputedStyle(st).marginBottom)||0)-p0:0;mem[cur]=(query||u<8)?null:p0}
       /* マイミックスでは検索とチップがたたまれる。その高さ（hxH）ぶん、ミックスのページを上にずらして見せ、切りかわる瞬間に段差が出ないようにする */
       if(st){st.classList.add('hxm');if(cur===2){st.classList.remove('mixm');$('#mchips').style.display='';$('#chips').style.display='none';$('#xchips').style.display='none'}
         const a=st.getBoundingClientRect().height;st.classList.add('mixm');const b=st.getBoundingClientRect().height;st.classList.remove('mixm');hxH=Math.max(0,a-b)}
       const mb=st?Math.max(0,-(parseFloat(getComputedStyle(st).marginBottom)||0)):0,sb=st?st.getBoundingClientRect().bottom-mb:0,pt=P.getBoundingClientRect().top;off=Math.max(0,sb-pt);shifted=true;
-      pages.forEach((x,k)=>{const y=(k===cur?0:off)-(k===2?hxH:0);x.style.transform=y?`translate3d(0,${y}px,0)`:''})}
-    function settle(){const w=W(),i=Math.round(P.scrollLeft/w);if(Math.abs(P.scrollLeft-i*w)>2)return;
+      let hh=pages[cur].scrollHeight;pages.forEach((x,k)=>{const y=k===cur?(k===2?-hxH:0):(mem[k]!=null?mem[k]-pt:off-(k===2?hxH:0));x.style.transform=y?`translate3d(0,${y}px,0)`:'';if(k!==cur&&x.scrollHeight)hh=Math.max(hh,x.scrollHeight+y)});if(hh>P.clientHeight)P.style.height=hh+'px'}
+    function settle(){const w=W(),i=Math.round(P.scrollLeft/w);if(Math.abs(P.scrollLeft-i*w)>2)return;let tgt=null;
       if(i!==cur){const y=scrollY;if(dirty.has(M[i]))renderAt(i);activate(i);pages.forEach(x=>x.style.transform='');window.__hpSet=1;try{setMode(M[i],true)}catch(_){}window.__hpSet=0;
-        lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();scrollTo(0,Math.max(0,y-off));try{syncTiles()}catch(_){}M.forEach((m,k)=>{if(k!==i)dirty.add(m)});setTimeout(prep,400)}
+        lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();if(mem[i]==null)scrollTo(0,Math.max(0,y-off));else tgt=mem[i];try{syncTiles()}catch(_){}M.forEach((m,k)=>{if(k!==i)dirty.add(m)});setTimeout(prep,400)}
       else pages.forEach(x=>x.style.transform='');
       hxEls().forEach(el=>{el.style.transform=''});{const st=document.querySelector('#v-sound .sticky');if(st){st.classList.toggle('mixm',mode==='mix');
         $('#chips').style.display=(mode==='sound'||mode==='fav')?'':'none';$('#mchips').style.display=mode==='music'?'':'none';$('#xchips').style.display=mode==='mix'?'':'none';requestAnimationFrame(()=>st.classList.remove('hxm'))}}
-      shifted=false;off=0;hxH=0;setH();mk=''}
+      /* 覚えていた位置へ：上の部分の形がととのってから、一覧の上はしを元の高さに合わせる。このスクロールでチップが出たり消えたりしないよう、少しのあいだ止める */if(tgt!=null){window.__chMute=1;scrollTo(0,Math.max(0,scrollY+P.getBoundingClientRect().top-tgt));clearTimeout(window.__chMT);window.__chMT=setTimeout(()=>{window.__chMute=0;try{document.dispatchEvent(new Event('scroll',{bubbles:true}))}catch(_){}},320)}shifted=false;off=0;hxH=0;setH();mk=''}
     P.addEventListener('scroll',()=>{const f=P.scrollLeft/W();if(!shifted&&Math.abs(f-cur)>.01)shift();mark(M[Math.min(M.length-1,Math.max(0,Math.round(f)))]);
       if(shifted){const t=Math.min(1,Math.max(0,f-1)),x=t>.001?`translate3d(${(-t*W()).toFixed(1)}px,0,0)`:'';hxEls().forEach(el=>{el.style.transform=x})}
       clearTimeout(stT);stT=setTimeout(settle,120)},{passive:true});
@@ -10006,6 +10006,16 @@ function npfSync(){const w=$('#npf');if(!w||!npfK)return;
 nav.tabs{bottom:calc(8px + var(--safe-b) - var(--navd))!important}
 /* 真ん中の「レシピ」：丸を少し下げて、文字をサウンド・おすすめと同じ高さに */
 nav.tabs button.center .ic{margin-top:-30px!important}
+</style>
+
+<style>
+/* ===== 12/23夜：下のメニューを切りかえる瞬間、真ん中の丸がわずかに動いて見えるのを止める =====
+   ・選んだとき／外したときで影の形が変わらないようにする（色だけ、ふわっと変える）
+   ・すべる光と丸を、いつも同じ重ね方で描く（切りかえの最中だけ描き方が変わると、iPhoneで1ピクセルほどずれて見えることがある） */
+.navglow{will-change:transform,opacity}
+nav.tabs button.center .ic{will-change:transform;transition:background-color .55s ease,transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease!important;
+  box-shadow:0 0 0 4px rgba(14,18,32,.9),0 6px 16px rgba(0,0,0,.35),0 0 14px transparent!important}
+nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,32,.9),0 6px 16px rgba(0,0,0,.35),0 0 14px color-mix(in srgb,var(--mint) 35%,transparent)!important}
 </style>
 </body>
 </html>
