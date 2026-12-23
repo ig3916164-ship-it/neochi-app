@@ -3480,7 +3480,8 @@ function rFetch(p){const k=rKey(p);if(RDL[k])return RDL[k].p;const o={pct:0};
     return b})();
   RDL[k]=o;o.p.then(()=>{delete RDL[k];rSync()},e=>{delete RDL[k];dlog('dl NG '+k+' '+(e&&e.message));try{[...active.keys()].forEach(sid=>{const s=byId[sid];if(s&&s.file==='r:'+p){stopSound(sid,.2);manual&&manual.delete&&manual.delete(sid)}});syncTiles()}catch(_){}rSync();toast('ダウンロードできませんでした。ネットにつながっているか確かめてください')});rSync();return o.p}
 function rUrl(p){const k=rKey(p);if(RURL[k])return Promise.resolve(RURL[k]);
-  return rIdb('readonly',s=>s.get(k)).catch(()=>null).then(b=>b||rFetch(p)).then(b=>{const u=URL.createObjectURL(b);RURL[k]=u;return u})}
+  return rIdb('readonly',s=>s.get(k)).catch(()=>null).then(b=>b||rFetchL(p)).then(b=>{const u=URL.createObjectURL(b);RURL[k]=u;return u})}
+function rFetchL(p){const k=rKey(p),t0=Date.now(),was=!!RDL[k],pr=rFetch(p);if(!was){dlog('DL開始 '+k);pr.then(()=>dlog('DL完了 '+k+' '+Math.round((Date.now()-t0)/1000)+'秒'),e=>dlog('DL失敗 '+k+' '+(e&&e.message)))}return pr}
 function rDel(p){const k=rKey(p);if(RURL[k]){try{URL.revokeObjectURL(RURL[k])}catch(_){}delete RURL[k]}RHAS.delete(k);delete PKU['r:'+p];return rIdb('readwrite',s=>s.delete(k)).catch(()=>{})}
 /* タイルに「未ダウンロード」「ダウンロード中」を出す（数字は出さず、ふちの光の線で進み具合） */
 const RRING='<i class="lv"></i>';
@@ -3688,12 +3689,12 @@ function fileVoice(o,src,{rate=1,onReady}={}){const raw=src;
   const lk=src.startsWith('pk:')?src.split(':').slice(1,3).join('_'):'';
   if(IS_APP&&src.startsWith('pk:')){const sm=SEAM.has(src);src=pkFile(src);if(sm)SEAM.add(src)}
   if(SEAM.has(src)){const p=poolGet(src),g=ctx.createGain();p.e.loop=true;try{p.e.currentTime=0}catch(_){}g.gain.value=1;p.n.connect(g);g.connect(o);let dead=false;
-    const go=()=>{if(!dead&&onReady)onReady()};if(p.e.readyState>=3)go();else p.e.addEventListener('playing',go,{once:true});p.e.play().catch(()=>go());const vi={raw,seam:true,el:()=>p.e,pend:()=>false,seek:t=>{try{p.e.currentTime=t}catch(_){}}};VOICES.add(vi);
+    const go=()=>{if(!dead){dlog('鳴った '+String(raw).slice(0,28));onReady&&onReady()}};if(p.e.readyState>=3)go();else p.e.addEventListener('playing',go,{once:true});p.e.play().catch(()=>go());const vi={raw,seam:true,el:()=>p.e,pend:()=>false,seek:t=>{try{p.e.currentTime=t}catch(_){}}};VOICES.add(vi);
     return()=>{dead=true;VOICES.delete(vi);try{g.disconnect()}catch(_){}poolPut(p)}}
   const LP=LOOPS[lk]||[0,0,0];let dead=false,cur=0,ready=false,pend=false;
   const mk=()=>{const p=poolGet(src),g=ctx.createGain();p.e.loop=true;try{if(p.e.currentTime>0.05)p.e.currentTime=0}catch(_){}try{p.e.preservesPitch=true;p.e.playbackRate=rate}catch(_){}g.gain.value=0;p.n.connect(g);g.connect(o);return{p,e:p.e,g}};
   const P=[mk(),null];P[0].g.gain.value=1;const ensureB=()=>{if(!P[1]){P[1]=mk()}return P[1]};
-  const go=()=>{if(!ready&&!dead){ready=true;onReady&&onReady()}};
+  const go=()=>{if(!ready&&!dead){ready=true;dlog('鳴った '+String(raw).slice(0,28));onReady&&onReady()}};
   if(P[0].e.readyState>=3)go();else P[0].e.addEventListener('playing',go,{once:true});
   if(P[0].p._noSrc)dlog('wait src');else P[0].e.play().catch(e=>{dlog('play NG '+(e&&e.name));const A=P[0];if(e&&e.name==='NotAllowedError')A.p._want=true;else setTimeout(()=>{if(!dead&&A.p.busy&&A.e.paused&&!A.p._noSrc)A.e.play().then(()=>dlog('replay OK')).catch(er=>{dlog('replay NG '+(er&&er.name));A.p._want=true})},400);go()});
   const iv=setInterval(()=>{if(dead||pend)return;const A=P[cur],d=A.e.duration;
@@ -4874,7 +4875,7 @@ function hardStopAll(){stopRecipe();manual.clear();bgmId=null;if(!ctx)return;con
   if(sleepGain){sleepGain.gain.cancelScheduledValues(now);sleepGain.gain.setValueAtTime(1,now)}setTimer(0);syncTiles();refresh()}
 function toggleSound(sid){const r=toggleSound0(sid);try{if(curTab==='sound'&&mode==='sound'&&plOn()&&$('#plSw')){const y=scrollY;renderSound();scrollTo(0,y)}else fitSync()}catch(_){}return r}
 function toggleSound0(sid){
-  const s=byId[sid];if(s&&s.repl){toast('ライセンスの都合で外した音のため、今は再生できません（差し替え待ち）');return}if(isLocked(s)){paywall(undefined,s);return}
+  const s=byId[sid];try{dlog('tap '+sid+(isManualOn(sid)?' 止める':' 鳴らす'))}catch(_){}if(s&&s.repl){toast('ライセンスの都合で外した音のため、今は再生できません（差し替え待ち）');return}if(isLocked(s)){paywall(undefined,s);return}
   if(rp){if(paused){hardStopAll();resume()}else stopAll();toast('レシピを終了して、サウンドに切り替えました')}
   if(!isManualOn(sid)&&curTab!=='scene'&&endScene(.4))toast('シーンを終了して、サウンドに切り替えました');
   if(isManualOn(sid)){manual.delete(sid);stopSound(sid,.3)}
