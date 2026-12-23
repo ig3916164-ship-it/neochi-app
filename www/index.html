@@ -4229,7 +4229,13 @@ const VC_LIST=[
  {k:'vc_sheepK',g:'sheep',t:'深い森の声',d:'とても低く、落ちついた男性の声',img:'one8',min:0,c:'#8fa6ee',c2:'#2c3a72',units:1,sh:'K',nw:1},
  {k:'vc_sheepG',g:'sheep',t:'毛布の声',d:'低めで、やさしい男性の声',img:'one2',min:0,c:'#e8b98a',c2:'#6e4a2c',units:1,sh:'G',nw:1},
  {k:'vc_sheepP',g:'sheep',t:'たき火の声',d:'あたたかく、おだやかな男性の声',img:'one7',min:0,c:'#f0b07a',c2:'#7a3f24',units:1,sh:'P',nw:1},
+ {k:'vc_story10',g:'story',t:'月の郵便屋さん',d:'眠りの手紙を届ける、夜の郵便屋さんのおはなし',min:11,c:'#f5d98a',f:'snd/vc/story10.m4a',nw:1},
+ {k:'vc_story30',g:'story',t:'森の小さな図書館',d:'フクロウの司書さんが、一冊ずつ読んでくれます',min:34,c:'#a8d8a0',f:'snd/vc/story30.m4a',nw:1},
+ {k:'vc_story40',g:'story',t:'夜行列車 ねむり号',d:'ゆっくり走る夜行列車で、駅をひとつずつ',min:43,c:'#9fb8f0',f:'snd/vc/story40.m4a',nw:1},
  {k:'vc_story1',g:'story',t:'眠たくなる、ところまで',d:'夜凪 栞・夜の駅と最後の列車のおはなし',min:1,c:'#f5d98a'},
+ {k:'vc_medi10',g:'medi',t:'呼吸をととのえる',d:'吸って、吐いて。呼吸だけを感じる時間',min:12,c:'#9fdcc4',f:'snd/vc/medi10.m4a',nw:1},
+ {k:'vc_medi30',g:'medi',t:'からだをゆるめる',d:'足の先から頭まで、順番に力をぬいていきます',min:30,c:'#c4b0f0',f:'snd/vc/medi30.m4a',nw:1},
+ {k:'vc_medi40',g:'medi',t:'深い眠りへ',d:'呼吸、からだ、そして階段をおりて眠りの底へ',min:41,c:'#8fb0e8',f:'snd/vc/medi40.m4a',nw:1},
  {k:'vc_medi1',g:'medi',t:'からだを感じる時間',d:'夜凪 栞・呼吸から足先まで、ゆっくり',min:4,c:'#9fdcc4'}];
 const VC_DELAY={sheep:15,story:8,medi:8};
 const vcSet=()=>{let c=store.get('vcSet',{});if(!c.v2){c=Object.assign({},c,{vv:.45,bv:.33,v2:1});store.set('vcSet',c)}return Object.assign({bgm:'m7',bv:.33,vv:.45,gap:4,br:true},c)};
@@ -4282,7 +4288,7 @@ async function vcPlayU(k){vcStop(.6);initAudio();try{ctx.resume()}catch(_){}
 async function vcPlay(k){if(VP&&VP.k===k){vcToggle();return}
   if((VC_LIST.find(x=>x.k===k)||{}).units)return vcPlayU(k);
   vcStop(.6);initAudio();try{ctx.resume()}catch(_){}const v=VC_LIST.find(x=>x.k===k);const o={k,el:new Audio(),dl:0,loading:true};VP=o;vcSync();refresh();
-  try{const b=await vcBlob(k,p=>{o.dl=p;vcSync()});if(VP!==o)return;o.el.src=URL.createObjectURL(b);o.loading=false;
+  try{if(v.f){o.el.src=v.f}else{const b=await vcBlob(k,p=>{o.dl=p;vcSync()});if(VP!==o)return;o.el.src=URL.createObjectURL(b)}o.loading=false;
     o.src=ctx.createMediaElementSource(o.el);o.g=ctx.createGain();o.g.gain.value=vcGain(vcSet().vv);o.src.connect(o.g);o.g.connect(volGain);
     o.el.addEventListener('timeupdate',vcSync);o.el.addEventListener('ended',()=>{if(VP===o){vcStop(4)}});
     if(paused)resume();vcBgmStart();const d=o.bgm?VC_DELAY[v.g]:0;o.wait=d>0;o.t0=Date.now();
@@ -4675,9 +4681,9 @@ function onoSheet(){const L=ONOMIX.map(([t,a,b])=>({t,a:byId[a],b:byId[b]})).fil
 function noiseSheet(){pickSheet('ノイズコレクション','ホワイト、ピンク、ブラウン。色のちがうノイズを集めました',SOUNDS.filter(x=>x.sec==='ノイズ').map(x=>x.id))}
 function vcListSheet(g){const L=VC_LIST.filter(v=>v.g===g),T=g==='story'?['朗読','静かな声で読む、短いおはなし','story','おはなしをえらぶ']:['瞑想','声にしたがって、からだの力をぬいていく時間','medi','時間をえらぶ'];
   openZen(`<div class="vch"><img class="pgshead" src="img/pg/${T[2]}_line.svg" alt=""><h2 class="sh-t">${T[0]}</h2><p class="sub">${T[1]}</p></div>
-   <section class="vcs"><div class="vcsh"><b>${T[3]}</b><small>お試し版・これから増やします</small></div>
-   <div class="vclist">${L.map(v=>`<button class="vclr" data-vc="${v.k}" style="--vc:${v.c}"><span class="vcp"></span><span class="vclt"><b>${v.t}</b><small>${v.d}</small><span class="vcbar"><i></i></span><em class="vct"></em></span><em class="vclm">約${v.min}分</em></button>`).join('')}</div>${vcSetHTML(1).replace('class="vcset','class="vcset open')}</section>
-   <p class="note" style="margin-top:14px">初めて流すときだけダウンロードします。はじめはBGMだけが流れ、しばらくして声が入ります。</p>`,'voice');
+   <section class="vcs"><div class="vcsh"><b>${T[3]}</b><small>やさしい声で、ゆっくり</small></div>
+   <div class="vclist">${L.map(v=>`<button class="vclr" data-vc="${v.k}" style="--vc:${v.c}"><span class="vcp"></span><span class="vclt"><b>${v.t}${v.nw?'<i class="nwnew vcnew">NEW</i>':''}</b><small>${v.d}</small><span class="vcbar"><i></i></span><em class="vct"></em></span><em class="vclm">約${v.min}分</em></button>`).join('')}</div>${vcSetHTML(1).replace('class="vcset','class="vcset open')}</section>
+   <p class="note" style="margin-top:14px">はじめはBGMだけが流れ、しばらくして声が入ります。とちゅうで眠ってしまっても、そのまま最後まで流れて止まります。</p>`,'voice');
   $('#zenIn').querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>vcPlay(b.dataset.vc));vcBindSet();vcSync()}
 function pgOpen(k){let w=$('#pgx');if(!w){w=document.createElement('div');w.id='pgx';document.body.appendChild(w)}
   w.innerHTML=`<button class="pgxx" id="pgxX" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -4694,7 +4700,7 @@ function pgOpen(k){let w=$('#pgx');if(!w){w=document.createElement('div');w.id='
 function pgClose(){const w=$('#pgx');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},330)}
 function renderProg(){let pb=$('#progBox'),rb=$('#recBox');const hc=$('#homeCats');if(!hc)return;
   if(!pb){hc.insertAdjacentHTML('afterend','<div id="progBox"></div><div id="recBox"></div>');pb=$('#progBox');rb=$('#recBox')}
-  const HP=[['sheep','羊を数える','やさしい声が、<br>羊を1匹ずつかぞえます。','img/pg/sheep.jpg',`<img class="pgl pgimg" src="img/pg/sheep_line.svg" alt="">`,'声をえらぶ','睡眠プログラム - やさしい声, BGM'],['ono','オノマトペと音','ささやく言葉に、<br>ぴったりの音を重ねました。','img/pg/samp.jpg',`<img class="pgl pgimg" src="img/pg/ono_line.svg" alt="">`,'組み合わせをえらぶ','睡眠プログラム - ささやき, 音'],['noise','ノイズコレクション','ホワイト、ピンク、ブラウン。<br>色のちがうノイズを集めました。','img/pg/sheep4.jpg',`<img class="pgl pgimg" src="img/pg/noise_line.svg" alt="">`,'ノイズをえらぶ','睡眠プログラム - ノイズ'],['medi','瞑想','声にしたがって、<br>からだの力をぬいていきます。','img/pg/samp2.jpg',`<img class="pgl pgimg" src="img/pg/medi_line.svg" alt="">`,'時間をえらぶ','睡眠プログラム - 声, BGM・お試し版'],['story','朗読','静かな声で読む、<br>短いおはなし。','img/pg/sheep3.jpg',`<img class="pgl pgimg" src="img/pg/story_line.svg" alt="">`,'おはなしをえらぶ','睡眠プログラム - 声, BGM・お試し版']];
+  const HP=[['sheep','羊を数える','やさしい声が、<br>羊を1匹ずつかぞえます。','img/pg/sheep.jpg',`<img class="pgl pgimg" src="img/pg/sheep_line.svg" alt="">`,'声をえらぶ','睡眠プログラム - やさしい声, BGM'],['ono','オノマトペと音','ささやく言葉に、<br>ぴったりの音を重ねました。','img/pg/samp.jpg',`<img class="pgl pgimg" src="img/pg/ono_line.svg" alt="">`,'組み合わせをえらぶ','睡眠プログラム - ささやき, 音'],['noise','ノイズコレクション','ホワイト、ピンク、ブラウン。<br>色のちがうノイズを集めました。','img/pg/sheep4.jpg',`<img class="pgl pgimg" src="img/pg/noise_line.svg" alt="">`,'ノイズをえらぶ','睡眠プログラム - ノイズ'],['medi','瞑想','声にしたがって、<br>からだの力をぬいていきます。','img/pg/samp2.jpg',`<img class="pgl pgimg" src="img/pg/medi_line.svg" alt="">`,'時間をえらぶ','睡眠プログラム - 声, BGM'],['story','朗読','静かな声で読む、<br>短いおはなし。','img/pg/sheep3.jpg',`<img class="pgl pgimg" src="img/pg/story_line.svg" alt="">`,'おはなしをえらぶ','睡眠プログラム - 声, BGM']];
   pb.innerHTML=`<h3 class="row-h">睡眠プログラム</h3><div class="pgrail" id="pgRail">${HP.map(([k,t,d,img,art,go,meta])=>`<div class="pga pgc" data-pk="${k}" role="button" tabindex="0"><div class="pgbimg" style="background-image:url(${img})">${art}</div><div class="pgbbody"><b>${t}</b><small>${meta}</small><p>${d.replace('<br>','')}</p><span class="pgbgo"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${go}</span></div></div>`).join('')}</div><div class="pgdots">${HP.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
   const rl=$('#pgRail'),dt=pb.querySelectorAll('.pgdots i');rl.onscroll=()=>{const k=Math.round(rl.scrollLeft/rl.clientWidth);dt.forEach((d,i)=>d.classList.toggle('on',i===k))};
   pb.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>pgTap(b.dataset.pk));
