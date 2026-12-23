@@ -9,3 +9,4 @@ gx/
 tabler/node_modules/
 asr/sherpa-onnx-*/
 nz28/wav/
+nz28/fs_raw/*.mp3

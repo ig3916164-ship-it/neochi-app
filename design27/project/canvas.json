@@ -7,7 +7,7 @@
 "title": "ねおちレシピ ホームのデザイン案",
 "launch": {
 "view": "canvas",
-"page": "p5"
+"page": "p2"
 },
 "pages": [
 {
@@ -323,6 +323,33 @@
 "title": "カード7 見本のイメージ",
 "page": "p5",
 "is_interactive": true
+},
+"Kibun4.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 588,
+"title": "気分4 いちばんのおすすめを大きく",
+"page": "p2",
+"is_interactive": true
+},
+"Kibun5.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 390,
+"h": 536,
+"title": "気分5 気分をマスで見せる",
+"page": "p2",
+"is_interactive": true
+},
+"Kibun6.dc.html": {
+"x": 2350,
+"y": 0,
+"w": 390,
+"h": 566,
+"title": "気分6 会話ふう",
+"page": "p2",
+"is_interactive": true
 }
 },
 "order": [
@@ -358,7 +385,10 @@
 "Card4.dc.html",
 "Card5.dc.html",
 "Card6.dc.html",
-"Card7.dc.html"
+"Card7.dc.html",
+"Kibun4.dc.html",
+"Kibun5.dc.html",
+"Kibun6.dc.html"
 ],
 "notes": {
 "t1": {
