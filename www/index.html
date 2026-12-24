@@ -6128,7 +6128,7 @@ document.addEventListener('pointerdown',e=>{const f=document.activeElement;if(f&
   else if(k==='leaf'){p={k,x:R(0,W),y:-12,vy:R(20,34),vx:R(-8,8),amp:R(14,30),f:R(.25,.55),ph:R(0,6.3),rot:R(0,6.3),vr:R(-1.6,1.6),s:R(4,6.5),c:[[214,140,80],[196,112,72],[222,178,92]][Math.floor(R(0,3))],a:R(.2,.34),life:60000}}
   else if(k==='star'){p={k,x:R(W*.2,W*1.1),y:R(-10,H*.35),vx:-R(260,380),vy:R(110,170),len:R(50,90),a:R(.35,.55),life:1600}}
   p.born=t;ps.push(p);next=t+R(c.gap[0],c.gap[1])};
- const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(Math.abs(innerWidth-W)>1||Math.abs(innerHeight-H)>1||cv.width!==Math.round(W*dpr))fit();const k=KIND();if(k!==kindNow){kindNow=k;ps.length=0;next=t+300}
+ const loop=t=>{if(window.__fxHold&&t<window.__fxHold){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;if(Math.abs(innerWidth-W)>1||Math.abs(innerHeight-H)>1||cv.width!==Math.round(W*dpr))fit();const k=KIND();if(k!==kindNow){kindNow=k;ps.length=0;next=t+300}
   if(!store.get('fx',true)||document.documentElement.classList.contains('light')&&false){x.clearRect(0,0,W,H);ps.length=0;requestAnimationFrame(loop);return}
   if(!document.hidden){if(t>next&&ps.length<CFG[k].max)spawn(t);
    x.clearRect(0,0,W,H);
@@ -8648,7 +8648,7 @@ Z2.bindCards();</script>
 /* ===== ホームの2つの入口／マイミックス／レシピ帳 ===== */
 .mxbars{display:flex;align-items:flex-end;gap:4px}
 .mxbars i{flex:1;border-radius:2px;background:#9fd0f5;animation:mxb 2.4s ease-in-out infinite alternate}
-@keyframes mxb{from{height:20%}to{height:100%}}
+@keyframes mxb{from{height:20%}to{height:100%}} @keyframes mxb2{from{transform:scaleY(.2)}to{transform:scaleY(1)}} :is(#soundList,.hsList) .mxhero2 .mxbars i{height:100%;transform-origin:50% 100%;animation-name:mxb2;will-change:transform} .hsPage:not(.on) .mxbars i{animation-play-state:paused} .mix-text .mxbars i{animation:none!important}
 :is(#soundList,.hsList) .mxhero2,#rmMine .myhero{position:relative;overflow:hidden;margin:18px 2px 6px;padding:20px 18px 42px;border-radius:26px;align-items:center}
 :is(#soundList,.hsList) .mxhero2{border:1px solid rgba(160,205,245,.24);background:radial-gradient(120% 100% at 0% 0%,rgba(143,197,240,.22),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
 #rmMine .myhero{border:1px solid rgba(255,226,184,.22);background:radial-gradient(120% 100% at 0% 0%,rgba(240,210,122,.20),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
@@ -8854,9 +8854,14 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     const ro=new ResizeObserver(()=>{if(!shifted)setH()});lists.forEach(l=>ro.observe(l));
     function renderAt(i){if(i===cur)return;const real=$('#soundList'),pm=mode,pc=chip,pq=query;window.__hsB=true;if(real)real.id='';lists[i].id='soundList';
       try{mode=M[i];if(chip==='fav'||M[i]!=='sound')chip='all';query='';renderSound()}catch(e){try{dlog('hp '+e.message)}catch(_){}}
-      mode=pm;chip=pc;query=pq;lists[i].id='';if(real)real.id='soundList';window.__hsB=false;dirty.delete(M[i])}
-    const prep=()=>{if(shifted)return;[cur-1,cur+1].forEach(i=>{if(i>=0&&i<M.length&&dirty.has(M[i]))renderAt(i)})};
-    window.__hsDrop=()=>{M.forEach((m,i)=>{if(i!==cur)dirty.add(m)});clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,500)};
+      mode=pm;chip=pc;query=pq;lists[i].id='';if(real)real.id='soundList';window.__hsB=false;dirty.delete(M[i]);sigs[i]=sigOf(i)}
+    /* となりのページは、中身が変わったときだけ描き直す（スワイプのたびに描き直すと、続けてスワイプしたときにカクつく）。sigOf＝そのページの中身を決めるもの */
+    const sigOf=k=>{try{const fv=[...favs].sort(),fs=fv.filter(id=>!(byId[id]&&byId[id].bgm)).join(','),fm=fv.filter(id=>byId[id]&&byId[id].bgm).join(','),lk=SOUNDS.reduce((n,x)=>n+(isLocked(x)?1:0),0);
+      return k===0?['s',chip==='fav'?'all':chip,fs,lk].join('|'):k===1?['m',mchip,musicUse,fm,lk].join('|'):['x',JSON.stringify(mixes)].join('|')}catch(_){return 'e'+Math.random()}};
+    const sigs=[null,null,null],stale=k=>dirty.has(M[k])||sigs[k]!==sigOf(k);let touching=false;
+    P.addEventListener('touchstart',()=>{touching=true;clearTimeout(window.__hpT)},{passive:true});['touchend','touchcancel'].forEach(ev=>P.addEventListener(ev,()=>{touching=false},{passive:true}));
+    const prep=()=>{clearTimeout(window.__hpT);if(shifted||touching){window.__hpT=setTimeout(prep,900);return}[cur-1,cur+1].forEach(i=>{if(i>=0&&i<M.length&&stale(i))renderAt(i)})};
+    window.__hsDrop=()=>{clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,1200)};
     /* ほかから setMode / renderSound されたとき：そのページへすぐ移る */
     window.__hpEnsure=()=>{const i=idx(mode);if(i!==cur||!lists[i].id){activate(i);if(!shifted)P.scrollLeft=i*W()}dirty.delete(M[i])};
     /* 上の項目とチップは、半分を過ぎた瞬間に切りかえる（あとから光るラグをなくす） */
@@ -8869,15 +8874,15 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       /* マイミックスでは検索とチップがたたまれる。その高さ（hxH）ぶん、ミックスのページを上にずらして見せ、切りかわる瞬間に段差が出ないようにする */
       if(st){st.classList.add('hxm');if(cur===2){st.classList.remove('mixm');$('#mchips').style.display='';$('#chips').style.display='none';$('#xchips').style.display='none'}
         const a=st.getBoundingClientRect().height;st.classList.add('mixm');const b=st.getBoundingClientRect().height;st.classList.remove('mixm');hxH=Math.max(0,a-b)}
-      const mb=st?Math.max(0,-(parseFloat(getComputedStyle(st).marginBottom)||0)):0,sb=st?st.getBoundingClientRect().bottom-mb:0,pt=P.getBoundingClientRect().top;off=Math.max(0,sb-pt);shifted=true;
+      const mb=st?Math.max(0,-(parseFloat(getComputedStyle(st).marginBottom)||0)):0,sb=st?st.getBoundingClientRect().bottom-mb:0,pt=P.getBoundingClientRect().top;off=Math.max(0,sb-pt);shifted=true;window.__fxHold=performance.now()+1500;
       let hh=pages[cur].scrollHeight;pages.forEach((x,k)=>{const y=k===cur?(k===2?-hxH:0):(mem[k]!=null?mem[k]-pt:off-(k===2?hxH:0));x.style.transform=y?`translate3d(0,${y}px,0)`:'';if(k!==cur&&x.scrollHeight)hh=Math.max(hh,x.scrollHeight+y)});if(hh>P.clientHeight)P.style.height=hh+'px'}
     function settle(){const w=W(),i=Math.round(P.scrollLeft/w);if(Math.abs(P.scrollLeft-i*w)>2)return;let tgt=null;
-      if(i!==cur){const y=scrollY;if(dirty.has(M[i]))renderAt(i);activate(i);pages.forEach(x=>x.style.transform='');window.__hpSet=1;try{setMode(M[i],true)}catch(_){}window.__hpSet=0;
-        lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();if(mem[i]==null)scrollTo(0,Math.max(0,y-off));else tgt=mem[i];try{syncTiles()}catch(_){}M.forEach((m,k)=>{if(k!==i)dirty.add(m)});setTimeout(prep,400)}
+      if(i!==cur){const y=scrollY,old=cur;/* 出ていくページは、いまの中身のまま取っておく（検索中だったときだけ、あとで描き直す） */sigs[old]=query?null:sigOf(old);if(!query)dirty.delete(M[old]);if(stale(i))renderAt(i);activate(i);pages.forEach(x=>x.style.transform='');window.__hpSet=1;try{setMode(M[i],true)}catch(_){}window.__hpSet=0;
+        lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();if(mem[i]==null)scrollTo(0,Math.max(0,y-off));else tgt=mem[i];try{syncTiles()}catch(_){}clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,900)}
       else pages.forEach(x=>x.style.transform='');
       hxEls().forEach(el=>{el.style.transform=''});{const st=document.querySelector('#v-sound .sticky');if(st){st.classList.toggle('mixm',mode==='mix');
         $('#chips').style.display=(mode==='sound'||mode==='fav')?'':'none';$('#mchips').style.display=mode==='music'?'':'none';$('#xchips').style.display=mode==='mix'?'':'none';requestAnimationFrame(()=>st.classList.remove('hxm'))}}
-      /* 覚えていた位置へ：上の部分の形がととのってから、一覧の上はしを元の高さに合わせる。このスクロールでチップが出たり消えたりしないよう、少しのあいだ止める */if(tgt!=null){window.__chMute=1;scrollTo(0,Math.max(0,scrollY+P.getBoundingClientRect().top-tgt));clearTimeout(window.__chMT);window.__chMT=setTimeout(()=>{window.__chMute=0;try{document.dispatchEvent(new Event('scroll',{bubbles:true}))}catch(_){}},320)}shifted=false;off=0;hxH=0;setH();mk=''}
+      /* 覚えていた位置へ：上の部分の形がととのってから、一覧の上はしを元の高さに合わせる。このスクロールでチップが出たり消えたりしないよう、少しのあいだ止める */if(tgt!=null){window.__chMute=1;scrollTo(0,Math.max(0,scrollY+P.getBoundingClientRect().top-tgt));clearTimeout(window.__chMT);window.__chMT=setTimeout(()=>{window.__chMute=0;try{document.dispatchEvent(new Event('scroll',{bubbles:true}))}catch(_){}},320)}shifted=false;off=0;hxH=0;setH();mk='';window.__fxHold=0}
     P.addEventListener('scroll',()=>{const f=P.scrollLeft/W();if(!shifted&&Math.abs(f-cur)>.01)shift();mark(M[Math.min(M.length-1,Math.max(0,Math.round(f)))]);
       if(shifted){const t=Math.min(1,Math.max(0,f-1)),x=t>.001?`translate3d(${(-t*W()).toFixed(1)}px,0,0)`:'';hxEls().forEach(el=>{el.style.transform=x})}
       clearTimeout(stT);stT=setTimeout(settle,120)},{passive:true});
@@ -8902,9 +8907,9 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   const hsCache={};let hsPT=0,hsBuilding=false;
   function hsBuild(m){const real=$('#soundList');if(!real)return null;const gh=document.createElement('div');gh.className=real.className;gh.classList.remove('fadein');
     const pm=mode,pc=chip,pq=query;hsBuilding=true;window.__hsB=true;real.id='soundList_';gh.id='soundList';try{mode=m;if(chip==='fav'||m!=='sound')chip='all';query='';renderSound()}catch(_){}mode=pm;chip=pc;query=pq;gh.id='';real.id='soundList';hsBuilding=false;window.__hsB=false;return gh}
-  function hsPrebuild(){clearTimeout(hsPT);hsPT=setTimeout(()=>{if(hs||curTab!=='sound'||hsBuilding)return;const k=hsM.indexOf(mode);if(k<0)return;
+  function hsPrebuild(){if(window.__hpOn)return;/* 今の横スクロール（#hsPager）では使わない */clearTimeout(hsPT);hsPT=setTimeout(()=>{if(hs||curTab!=='sound'||hsBuilding)return;const k=hsM.indexOf(mode);if(k<0)return;
       [k-1,k+1].filter(n=>n>=0&&n<hsM.length).forEach(n=>{const m=hsM[n];if(!hsCache[m])hsCache[m]=hsBuild(m)})},700)}
-  function hsDrop(){Object.keys(hsCache).forEach(k=>delete hsCache[k]);hsPrebuild()}window.__hsDrop=hsDrop;
+  function hsDrop(){Object.keys(hsCache).forEach(k=>delete hsCache[k]);hsPrebuild()}if(!window.__hpOn)window.__hsDrop=hsDrop;
   function hsStart(dir){const k=hsM.indexOf(mode),n=k+dir,real=$('#soundList'),st=document.querySelector('#v-sound .sticky'),top=st?st.getBoundingClientRect().bottom:0,rc=real.getBoundingClientRect();
     hs={dir,n:(n>=0&&n<hsM.length)?n:-1,real,W:innerWidth,gh:null};
     if(hs.n>=0){const m=hsM[hs.n];const gh=hsCache[m]||hsBuild(m);delete hsCache[m];const box=document.createElement('div');box.className='hsghost';box.style.cssText=`top:${top}px;left:${rc.left}px;width:${rc.width}px;height:${Math.max(200,innerHeight-top)}px`;box.appendChild(gh);real.parentNode.appendChild(box);
