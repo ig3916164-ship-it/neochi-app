@@ -164,3 +164,8 @@
   ・確認ページ：https://claude.ai/artifact/（題名「けしきシーンの直し」。page/、mk_engine.py で作る。前の描き方も ENG_OLD として入っている）。確認は tp.py / tpage.py / tm.py / raincheck.js（雨粒が理由なく消えないか）
   ・アプリにはまだ入れていない（選んでもらってから）。入れるとき：scenes3.js と sc3/ を www へ、patch_engine を index.html に、aqua3d.js・scenes2.js を差しかえ
   ・未確認：iPhone実機での重さ、Gemini画像の商用条件（公開前に要確認）
+- 12/24 21:00 Noiz（contact@noiz.ai）から返信：Pro/Ultra契約中に作った音は商用OK・解約後も使える・クレジット不要・証明書は出さない。ただし【有料アプリに入れてよいのは自分で作った声（My Voice）だけ。既存の声（柔らかい声・落ち着いた女性・クリアな声・癒し手）は、同梱も自分のサーバーからの配信も対象外】
+  ・アプリで公開前に外す必要がある音（6つ）：とろ〜ん v_toron・むにゃ v_munya・ことこと v_kotokoto・てくてく v_tekuteku（柔らかい声）、よしよし v_yoshiyoshi・にゃんにゃん v_nyannyan（癒し手）
+  ・自分の声で問題なし：すやすや（ねおち D）、うとうと・こっくり・ぷか・もち・ぽか・こちょこちょ・ふかふか（夜凪 栞／クリア）
+  ・非表示の v_humming_ayumi・v_humming_yoga も既存の声なので、音のデータごと消すこと
+  ・とろ〜んは夜凪 栞 クリア版（ono16 F_toron、◎済み）がある。ほか5つは自分の声で作り直しが必要。ユーザーの返事待ち
