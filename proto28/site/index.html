@@ -47,6 +47,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mv{position:absolute;left:0;top:0;width:473.6px;height:292.5px;will-change:transform}
 .mv>img{position:absolute;left:0;top:0;width:473.6px;height:292.5px;opacity:0;visibility:hidden;pointer-events:none;-webkit-user-drag:none}
 .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,24,42,0) 84%,#14182a 100%),linear-gradient(90deg,#14182a 0,rgba(20,24,42,0) 5%,rgba(20,24,42,0) 95%,#14182a 100%)}
+.mv>canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.cmp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 20px 0;font-size:12px;color:var(--mu)}.cmp span{display:flex;align-items:center;gap:6px}.cmp button{height:34px;padding:0 11px;border-radius:9px;border:1px solid rgba(255,255,255,.16);font-size:12px;color:var(--mu)}.cmp button[aria-pressed=true]{background:rgba(255,255,255,.14);color:var(--tx);border-color:rgba(236,213,146,.6)}
 .pops{position:absolute;left:0;top:0;width:390px;height:292.5px;z-index:5;pointer-events:none}
 .pc{position:absolute;transform-origin:50% 100%;opacity:0;will-change:transform,opacity}
 .pc>*{display:block;width:100%;-webkit-user-drag:none}
@@ -88,6 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rbar{display:flex;gap:2px;height:4px}.rbar i{border-radius:2px}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;margin:8px 0 6px;text-align:left}
 .rgrid div{display:flex;align-items:center;gap:7px;height:32px;min-width:0}
+.rbar{height:6px!important;gap:3px!important}.rbar i{border-radius:3px!important}
 .rgrid i{flex:none;width:18px;height:18px;border-radius:50%;color:#1c2230;font:700 10.5px/18px ZM,sans-serif;font-style:normal;text-align:center}
 .rgrid b{flex:1;min-width:0;font:500 12.5px/1.2 NS,"Noto Sans JP",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rgrid small{flex:none;font-size:11.5px;color:var(--mu)}
@@ -120,6 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
      <img id="ph_t1" src="ph/t1.jpg" alt="" draggable="false">
      <img id="ph_t2" src="ph/t2.jpg" alt="" draggable="false">
      <img id="ph_t3" src="ph/t3.jpg" alt="" draggable="false">
+     <canvas id="pgc" width="10" height="10"></canvas>
      <div class="pops" id="pops">
       <div class="pshd" id="pshd"></div>
      </div>
@@ -130,6 +134,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <div class="rcnav"><button class="rnb" id="bPrev" aria-label="まえのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="bPos">表紙</span><button class="rnb" id="bNext" aria-label="つぎのレシピ" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="binfo" id="bInfo"><h3 id="bName">公式レシピ帳</h3><p id="bDesc">10のコースが入っています。</p>
    <div class="rchips" id="bChips"></div><span class="rbar" id="bBar"></span><div class="rgrid" id="bSt"></div><div class="rafter" id="bAfter"></div></div>
+  <div class="cmp" role="group" aria-label="前の版とくらべる"><span>めくり<button data-cm="t1" aria-pressed="true">なめらか</button><button data-cm="t0" aria-pressed="false">前の</button></span><span>項目の色<button data-cm="c1" aria-pressed="true">新しい</button><button data-cm="c0" aria-pressed="false">前の</button></span></div>
   <div class="under"><button class="play" id="bPlay" disabled><svg viewBox="0 0 24 24"><path d="M8.5 5.6v12.8L19 12z"/></svg><span id="bPlayT">本をひらいてください</span></button><div class="links"><button class="link" id="bCopy" hidden>自分用にコピーして編集</button><button class="link" id="bClose" hidden>本をとじる</button></div></div>
  </section>
 </div>
@@ -176,6 +181,53 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   const SEQ=["open", "t1", "t2", "t3", "open"];
   function sheet(e){if(e==null||e<=0||e>=1){set({open:[1,1]});return}
     const x=e*(SEQ.length-1),i=Math.min(SEQ.length-2,Math.floor(x)),f=x-i,m={};m[SEQ[i]]=[1,1];const g=io(cl((f-.22)/.56));if(g>.001)m[SEQ[i+1]]=[g,2];set(m)}
+  /* ---- めくる紙（新）：写真のコマをつなぐのではなく、1枚の紙を毎フレーム計算して描く ----
+     紙は背（のど）を軸に、右から左へ。はしが先に持ち上がり、しなりながら倒れて、最後に根もとが追いつく */
+  const TG={"FR":[[583.0,552.0],[597.7,539.8],[612.4,533.7],[627.1,529.9],[641.8,527.8],[656.5,526.3],[671.2,526.0],[686.0,526.3],[700.7,527.1],[715.4,528.5],[730.1,530.0],[744.8,531.7],[759.5,533.9],[774.2,536.1],[788.9,537.9],[803.6,539.4],[818.3,540.8],[833.0,541.7],[847.8,542.4],[862.5,543.1],[877.2,543.9],[891.9,544.6],[906.6,545.0],[921.3,545.1],[936.0,546.0]],"NR":[[583.0,744.0],[602.3,721.1],[621.6,713.8],[640.9,712.0],[660.2,711.5],[679.5,711.0],[698.8,711.0],[718.0,711.0],[737.3,711.9],[756.6,713.7],[775.9,715.6],[795.2,717.5],[814.5,720.2],[833.8,722.4],[853.1,724.3],[872.4,726.2],[891.7,728.2],[911.0,730.1],[930.2,731.8],[949.5,733.2],[968.8,734.7],[988.1,736.1],[1007.4,737.3],[1026.7,738.2],[1046.0,739.0]],"FL":[[583.0,552.0],[567.9,548.9],[552.8,540.4],[537.8,533.4],[522.7,529.7],[507.6,527.8],[492.5,526.6],[477.4,526.1],[462.3,526.9],[447.2,527.6],[432.2,528.8],[417.1,530.4],[402.0,532.7],[386.9,534.3],[371.8,536.2],[356.8,538.3],[341.7,539.8],[326.6,541.3],[311.5,542.4],[296.4,543.2],[281.3,543.9],[266.2,544.7],[251.2,545.4],[236.1,546.4],[221.0,548.0]],"NL":[[583.0,744.0],[563.2,737.3],[543.4,727.7],[523.6,721.1],[503.8,716.0],[484.0,712.6],[464.2,711.2],[444.5,711.0],[424.7,711.8],[404.9,712.8],[385.1,714.5],[365.3,716.5],[345.5,718.5],[325.7,721.1],[305.9,724.1],[286.1,726.4],[266.3,728.4],[246.5,730.3],[226.8,732.0],[207.0,733.5],[187.2,734.9],[167.4,736.2],[147.6,737.5],[127.8,738.8],[108.0,740.0]]},cv=$('#pgc'),cx=cv.getContext('2d'),sh=document.createElement('canvas'),sx=sh.getContext('2d'),KU=TG.FR.length-1,MV=5,UPK=.78,IW=1399,IH=864;
+  const TXR=new Image(),TXL=new Image();TXR.src='ph/pg_r.jpg';TXL.src='ph/pg_l.jpg';
+  const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],pg=(F,N,i,v)=>lerp(F[i],N[i],v);
+  /* 行ごとの材料：右に寝たときの点・左に寝たときの点・その行の横幅 */
+  const ROW=[];for(let j=0;j<=MV;j++){const v=j/MV,Rp=[],Lp=[];for(let i=0;i<=KU;i++){Rp.push(pg(TG.FR,TG.NR,i,v));Lp.push(pg(TG.FL,TG.NL,i,v))}ROW.push({v,Rp,Lp,w:Rp[KU][0]-Rp[0][0]})}
+  function fitCv(){const d=Math.min(3,window.devicePixelRatio||1)*(+getComputedStyle(sc).getPropertyValue('--k')||1),w=Math.round(473.6*d),h=Math.round(292.5*d);if(cv.width!==w||cv.height!==h){cv.width=sh.width=w;cv.height=sh.height=h}}
+  const sm=t=>t*t*(3-2*t);
+  /* q＝0（もとの側に寝ている）〜1（反対側に寝ている）。dir＝1：右→左、-1：左→右（鏡うつし） */
+  function sheetNew(q,dir){fitCv();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+    if(q==null||q<=0||q>=1||!TXR.complete||!TXL.complete){set({open:[1,1]});return false}
+    set({open:[1,1]});const k=cv.width/IW;cx.setTransform(k,0,0,k,0,0);
+    const P=[],PH=[];let zmax=0;
+    for(let j=0;j<=MV;j++){const R=ROW[j],tv=cl(q+.045*(2*R.v-1)*Math.sin(Math.PI*q)),tip=sm(cl(tv/.86)),hin=sm(cl((tv-.11)/.89));
+      let p=R.Rp[0].slice(),z=0;const row=[p.slice()],ph=[];
+      if(dir<0)p=R.Lp[0].slice(),row[0]=p.slice();
+      for(let i=0;i<KU;i++){const u=(i+.5)/KU;let f=Math.PI*(hin+(tip-hin)*Math.pow(u,1.35));if(dir<0)f=Math.PI-f;
+        const c=Math.cos(f),sn=Math.sin(f),a=R.Rp,b=R.Lp,dz=sn*R.w/KU;
+        if(c>=0)p=[p[0]+c*(a[i+1][0]-a[i][0]),p[1]+c*(a[i+1][1]-a[i][1])-dz*UPK];
+        else p=[p[0]-c*(b[i+1][0]-b[i][0]),p[1]-c*(b[i+1][1]-b[i][1])-dz*UPK];
+        z+=dz;row.push(p.slice());ph.push(f)}
+      zmax=Math.max(zmax,z/R.w);P.push(row);PH.push(ph)}
+    /* 下のページに落ちる影：紙の真下あたりを、ぼかして暗く */
+    const lift=cl(zmax/.22);if(lift>.01){cx.save();cx.beginPath();const far=P[0],near=P[MV],x0=Math.min(...far.map(p=>p[0]),...near.map(p=>p[0])),x1=Math.max(...far.map(p=>p[0]),...near.map(p=>p[0]));
+      const fl=(x,F,N,v)=>{const a=x>=583?[TG.FR,TG.NR]:[TG.FL,TG.NL],E=v?a[1]:a[0];let t=Math.abs(x-E[0][0])/Math.abs(E[KU][0]-E[0][0]);t=cl(t)*KU;const i=Math.min(KU-1,Math.floor(t));return lerp(E[i],E[i+1],t-i)};
+      const n=14,pts=[];for(let i=0;i<=n;i++)pts.push(fl(x0+(x1-x0)*i/n,0,0,0));for(let i=n;i>=0;i--)pts.push(fl(x0+(x1-x0)*i/n,0,0,1));
+      const OFF=4000;cx.shadowColor=`rgba(38,20,4,${(.5*lift*(1-.45*cl(zmax))).toFixed(3)})`;cx.shadowBlur=(9+16*cl(zmax))*k;cx.shadowOffsetY=OFF*k;cx.fillStyle='#000';
+      pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]-OFF):cx.moveTo(p[0],p[1]-OFF));cx.closePath();cx.fill();cx.restore()}
+    /* 紙：小さな四角に分けて、表（右ページの絵）か裏（左ページの絵）をはる。向きで明るさを変える */
+    const TW=TXR.naturalWidth,TH=TXR.naturalHeight;sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sh.width,sh.height);sx.setTransform(k,0,0,k,0,0);
+    for(let i=0;i<KU;i++)for(let j=0;j<MV;j++){const A=P[j][i],B=P[j][i+1],C=P[j+1][i],D=P[j+1][i+1];
+      const ux=B[0]-A[0],uy=B[1]-A[1],vx=C[0]-A[0],vy=C[1]-A[1],cr=ux*vy-uy*vx;if(Math.abs(cr)<.02)continue;const front=cr>0,f=PH[j][i];
+      const mx=(A[0]+B[0]+C[0]+D[0])/4,my=(A[1]+B[1]+C[1]+D[1])/4,ex=p=>[p[0]+(p[0]-mx)*.06+(p[0]>mx?.35:-.35),p[1]+(p[1]-my)*.06+(p[1]>my?.35:-.35)],a=ex(A),b=ex(B),c=ex(C),d=ex(D);
+      cx.save();cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(d[0],d[1]);cx.lineTo(c[0],c[1]);cx.closePath();cx.clip();
+      const su=TW/KU,sv=TH/MV;cx.transform(ux/su,uy/su,vx/sv,vy/sv,A[0],A[1]);cx.drawImage(front?TXR:TXL,i*su-.5,j*sv-.5,su+1,sv+1,-.5,-.5,su+1,sv+1);
+      /* 光は左上から。上を向いた面は明るく、光に背を向けた面は暗く */
+      let nx=-Math.sin(f),nz=Math.cos(f);if(!front){nx=-nx;nz=-nz}const lam=cl((nx*-.34+nz*.94)/.94),dk=(1-lam)*.4;
+      cx.restore();
+      /* 明るさは別の紙に不透明でぬって、あとで重ねる（ます目のつなぎ目が出ないように） */
+      sx.fillStyle=`rgb(${Math.round(255*(1-dk*.8))},${Math.round(255*(1-dk*.9))},${Math.round(255*(1-dk))})`;sx.beginPath();sx.moveTo(a[0],a[1]);sx.lineTo(b[0],b[1]);sx.lineTo(d[0],d[1]);sx.lineTo(c[0],c[1]);sx.closePath();sx.fill()}
+    cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='multiply';cx.drawImage(sh,0,0);cx.restore();
+    /* 紙のふち：下のページと見分けがつくよう、うすい線 */
+    cx.beginPath();const E=[...P[0],...P.map(r=>r[KU]).slice(1),...P[MV].slice(0,KU).reverse()];E.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.strokeStyle=`rgba(92,60,28,${(.5*lift).toFixed(3)})`;cx.lineWidth=1.1;cx.lineJoin='round';cx.stroke();
+    return true}
+  let NEWTURN=true;
+  function turnDraw(q,dir){if(NEWTURN){if(!sheetNew(q,dir)&&q>0&&q<1)sheet(dir>0?q:1-q)}else{sheetNew(null);sheet(q==null?null:dir>0?q:1-q)}}
   /* 本のひらきぐあい：t＝0（とじている）〜1（ひらいている）。とじた本はまんなかに見えるよう、少し横へ送る */
   function cover(t){const m={};if(t<=0)m.closed=[1,1];else if(t<.5){m.closed=[1,1];m.half=[io(t/.5),2]}else if(t<1){m.half=[1,1];m.open=[io((t-.5)/.5),2]}else m.open=[1,1];
     set(m);mv.style.transform=`translateX(${(-PADX*(1-io(cl(t)))).toFixed(1)}px)`}
@@ -200,7 +252,13 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
   /* 下の説明 */
   const info=$('#bInfo');let cur=0,open=true,busy=false;
   const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.500z"/></svg>';
-  function show(){const r=R[cur],tone=k=>`color-mix(in srgb,${r.bg} ${[90,72,56][k%3]}%,#fff)`;
+  /* 項目の色（新）：レシピの色を軸に、明るい→深い・色みも少しずつずらして、となりと見分けがつくように。濃すぎる色は使わない */
+  const lin=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)},gam=c=>{c=c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;return Math.round(cl(c)*255)};
+  function lch(h){const r=lin(parseInt(h.slice(1,3),16)),g=lin(parseInt(h.slice(3,5),16)),b=lin(parseInt(h.slice(5,7),16)),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s2=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),L=.2104542553*l+.793617785*m-.0040720468*s2,A=1.9779984951*l-2.428592205*m+.4505937099*s2,B=.0259040371*l+.7827717662*m-.808675766*s2;return[L,Math.hypot(A,B),Math.atan2(B,A)]}
+  function hex(L,C,H){const A=C*Math.cos(H),B=C*Math.sin(H),l=Math.pow(L+.3963377774*A+.2158037573*B,3),m=Math.pow(L-.1055613458*A-.0638541728*B,3),s2=Math.pow(L-.0894841775*A-1.291485548*B,3);return'#'+[4.0767416621*l-3.3077115913*m+.2309699292*s2,-1.2684380046*l+2.6097574011*m-.3413193965*s2,-.0041960863*l-.7034186147*m+1.707614701*s2].map(v=>gam(v).toString(16).padStart(2,'0')).join('')}
+  let NEWCOL=true;
+  function ramp(bg,n){const[,C,H]=lch(bg),c0=Math.max(.045,Math.min(.1,C));return Array.from({length:n},(_,k)=>{const t=n>1?k/(n-1):0;return hex(.915-.275*t,c0*(.5+.95*t),H+(.42-.84*t))})}
+  function show(){const r=R[cur],RP=ramp(r.bg,r.steps.length),tone=k=>NEWCOL?RP[k]:`color-mix(in srgb,${r.bg} ${[90,72,56][k%3]}%,#fff)`;
     $('#bPos').textContent=open?two(cur+1)+' / '+two(N):'表紙';$('#bName').textContent=open?r.name:'公式レシピ帳';$('#bDesc').textContent=open?r.desc:N+'のコースが入っています。';
     $('#bChips').innerHTML=open?[r.steps.length+'つの音','約'+r.mins+'分','朝まで'].concat(TIER[r.tier]?[TIER[r.tier]]:[]).map(t=>`<span>${t}</span>`).join(''):'';
     $('#bBar').innerHTML=open?r.steps.map((z,k)=>`<i style="flex:${z[1]} 1 0;background:${tone(k)}"></i>`).join(''):'';
@@ -209,9 +267,9 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
     $('#bPlay').disabled=!open;$('#bPlayT').textContent=open?'このコースを流す':'本をひらいてください';$('#bClose').hidden=true;$('#bCopy').hidden=!open;$('#bPrev').hidden=$('#bNext').hidden=!open;
     $('#bLead').textContent=open?'左右にスワイプすると、絵がたたまれ、紙がめくれて、次の絵がひとつずつ飛び出します。':'本をタップするとひらいて、絵が立ち上がります。'}
   function swapInfo(){info.classList.add('sw');setTimeout(()=>{show();info.classList.remove('sw')},200)}
-  function prog(dir,p){pop(1-cl(p/.16),false);const e=cl((p-.1)/.9);sheet(dir>0?e:1-e)}
-  function finish(n){cur=n;sheet(null);popSet(cur);swapInfo();tween(1500,t=>pop(t,true),()=>{pop(1,true);busy=false})}
-  function turn(dir){if(!open||busy)return;busy=true;const n=(cur+dir+N)%N;tween(1150,p=>prog(dir,io(p)),()=>finish(n))}
+  function prog(dir,p){pop(1-cl(p/.16),false);const e=cl((p-.1)/.9);turnDraw(e,dir)}
+  function finish(n){cur=n;turnDraw(null,1);popSet(cur);swapInfo();tween(1500,t=>pop(t,true),()=>{pop(1,true);busy=false})}
+  function turn(dir){if(!open||busy)return;busy=true;const n=(cur+dir+N)%N;tween(NEWTURN?1500:1150,p=>prog(dir,NEWTURN?p:io(p)),()=>finish(n))}
   function openBook(){if(open||busy)return;busy=true;popSet(cur);tween(1700,t=>{cover(cl(t/.66));pop(cl((t-.6)/.4),true)},()=>{cover(1);pop(1,true);open=true;swapInfo();busy=false})}
   function closeBook(){if(!open||busy)return;busy=true;open=false;swapInfo();tween(1300,t=>{pop(1-cl(t/.22),false);cover(1-cl((t-.18)/.82))},()=>{cover(0);pop(0,false);busy=false})}
   let dd=0,dn=0,dp=0;
@@ -219,11 +277,14 @@ function dragX(el,{start,move,end,tap}){let on=false,lock=0,x0=0,y0=0,t0=0,lx=0,
     move(dx){if(!open)return;if(!dd){if(busy)return;dd=dx<0?1:-1;busy=true;dn=(cur+dd+N)%N}dp=cl((dd>0?-dx:dx)/230);prog(dd,dp)},
     end(dx,v){if(!dd){if(!open&&Math.abs(dx)>30)openBook();return}const d=dd,n=dn,p0=dp;dd=0;const go=p0>.3||(d>0?v<-.35:v>.35);
       if(go)tween(Math.max(280,(1-p0)*900),t=>prog(d,p0+(1-p0)*t),()=>finish(n));
-      else tween(Math.max(180,p0*560),t=>prog(d,p0*(1-t)),()=>{sheet(null);pop(1,true);busy=false})},
+      else tween(Math.max(180,p0*560),t=>prog(d,p0*(1-t)),()=>{turnDraw(null,1);pop(1,true);busy=false})},
     tap(e){if(!open)openBook()}});
+  document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{if(busy)return;const k=b.dataset.cm;if(k[0]==='t')NEWTURN=k==='t1';else NEWCOL=k==='c1';document.querySelectorAll(`[data-cm^=${k[0]}]`).forEach(z=>z.setAttribute('aria-pressed',String(z===b)));show()});
+  addEventListener('resize',()=>sheetNew(null));
   $('#bNext').onclick=()=>turn(1);$('#bPrev').onclick=()=>turn(-1);$('#bClose').onclick=closeBook;
   $('#bCopy').onclick=()=>toast('マイレシピにコピーします（試作なので動きません）');$('#bPlay').onclick=()=>{const r=R[cur];toast(TIER[r.tier]?'「'+r.name+'」は'+TIER[r.tier]+'（試作なので音は出ません）':'「'+r.name+'」を流します（試作なので音は出ません）')};
   /* ページを開いたときは、もう本がひらいている。絵がひとつずつ飛び出す */
+  window.__tq=(q,d)=>{if(q==null){turnDraw(null,1);pop(1,true)}else{pop(0,false);turnDraw(q,d)}};
   window.__popIn=()=>{if(busy)return;busy=true;pop(0,true);tween(1700,t=>pop(t,true),()=>{pop(1,true);busy=false})};
   cover(1);pop(0,true);show()})();
 /* 見せ方の切りかえ */
