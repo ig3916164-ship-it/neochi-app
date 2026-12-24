@@ -1,0 +1,125 @@
+/* ---------- 準備中だった6シーンの作り直し（2026-12-25） ----------
+   どれも土台は写真（Geminiで作った素材）。動く所だけを計算する
+   ・水は、写真の水面を流れの向きへ送る（2枚を交互に重ねるので継ぎ目が出ない）＋さざ波＋きらめき
+   ・マスク（_m.webp）：赤=水 緑=ゆれる物（草・カーテン） 青=空（星のまたたき・雲）
+   ・炎は、焚き火と同じ光の粒。まわりの明るさも炎に合わせてゆれる */
+const LIVE_FS=`in vec2 v;uniform sampler2D uP,uM;uniform vec4 uC,uFire,uWat,uWg,uSky,uMet,uFog;uniform vec3 uGc,uFc;uniform vec2 uRes,uSw;uniform float uT,uFl,uExp,uMk,uHasM,uEmb,uVg;out vec4 o;
+vec3 P(vec2 u){vec3 c=texture(uP,u).rgb;return c*c;}
+float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;vec3 m=uHasM>.5?texture(uM,u).rgb:vec3(0.);vec2 q=u;
+  /* ゆれる物：下へいくほど大きく、ゆっくり */
+  q.x+=uSw.x*m.g*(sin(uT*uSw.y+u.y*9.+3.*vn(vec2(u.y*3.,uT*.21)))+.45*sin(uT*uSw.y*2.3+u.y*21.+u.x*5.));
+  /* 雲：ゆっくり形を変えながら流れる */
+  q+=m.b*(vec2(sin(uT*uSky.z)*uSky.y,0.)+uSky.w*(vec2(fbm3(u*4.+vec2(uT*.010,0.)),fbm3(u*4.+vec2(7.,-uT*.012)))-.44));
+  vec3 c;float wm=m.r;
+  if(wm>.01&&uWat.z+uWat.w>0.){vec2 w=u*vec2(60.,110.)*uWg.y;
+    vec2 rp=vec2(vn(w*vec2(.5,.34)+vec2(uT*.22,uT*.55))-.5,vn(w*vec2(.42,.4)+vec2(5.-uT*.18,uT*.62))-.5)+.5*vec2(vn(w*1.3+vec2(-uT*.4,uT*1.1))-.5,vn(w*1.1+vec2(uT*.35,uT*1.2))-.5);
+    vec2 r=rp*uWat.w*wm;float ph=uT/uWg.x+vn(u*vec2(5.,7.))*.9,a=fract(ph),b=fract(ph+.5),wa=1.-abs(2.*a-1.);vec2 dr=uWat.xy*uWat.z*wm;
+    vec3 A=P(q+r-dr*(a-.5)),B=P(q+r-dr*(b-.5));c=mix(B,A,ss(0.,1.,wa));
+    /* きらめき：写真で明るい所ほど、よく光る */
+    vec2 gp=u*vec2(420.,900.)*uWg.w;float gl=vn(gp+uWat.xy*uT*2.6)*vn(gp*vec2(.62,1.43)+vec2(9.,0.)+uWat.xy*uT*1.9);gl=ss(uWg.z,uWg.z+.22,gl);
+    float g2=vn(gp*2.2+vec2(4.,uT*4.2));c+=uGc*gl*(.4+.9*g2)*wm*ss(.03,.38,lm(c));}
+  else c=P(q);
+  /* 星のまたたき：明るい点だけが、1つずつ強くなったり弱くなったり */
+  if(uSky.x>0.){float st=ss(.045,.30,lm(c)-lm(textureLod(uP,q,3.).rgb*textureLod(uP,q,3.).rgb));float tw=.50+1.0*vn(u*vec2(210.,373.)+vec2(uT*1.9,-uT*1.4))*(.6+.8*vn(u*vec2(97.,171.)+vec2(-uT*.9,uT*.7)));c*=mix(1.,tw,st*m.b*uSky.x);}
+  /* 流れ星：頭が明るく、尾がすっと消える */
+  if(uMk>0.){vec2 a=uMet.xy,b=uMet.zw,d=b-a;float k=clamp(uMk,0.,1.),hk=min(k*1.25,1.),tk=max(0.,hk-.34);vec2 h=a+d*hk,tl=a+d*tk,e=h-tl;vec2 pa=(u-tl)*vec2(.5625,1.),ea=e*vec2(.5625,1.);float tt=clamp(dot(pa,ea)/max(dot(ea,ea),1e-6),0.,1.);float ds=length(pa-ea*tt);
+    float br=ss(0.,.12,k)*ss(1.,.72,k);c+=vec3(.86,.93,1.)*br*(exp(-ds*ds*900000.)*pow(tt,1.6)*2.2+exp(-ds*ds*90000.)*pow(tt,3.)*.5+exp(-dot(pa-ea,pa-ea)*260000.)*1.6)*m.b;}
+  /* もや */
+  if(uFog.z>0.){float bd=exp(-pow((u.y-uFog.x)/uFog.y,2.));float f=fbm(u*vec2(3.,9.)+vec2(uT*uFog.w,uT*uFog.w*.3));c=mix(c,uFc,uFog.z*bd*ss(.35,.75,f));}
+  /* 炎の明かり：近いほど強くゆれる。おき火は息をするように */
+  if(uFire.w>0.){float d=length((u-uFire.xy)*vec2(.5625,1.))/uFire.z,li=1./(1.+d*d*d);c*=1.+uFire.w*li*(uFl-1.)*1.6;c+=vec3(1.,.42,.10)*li*li*.012*uFire.w*uFl*(1.-uEmb*.5);
+    float hot=ss(.06,.36,c.r-1.35*max(c.g,c.b));vec2 hq=u*vec2(756.,1344.);float br=.70+.75*vn(hq*.016+vec2(uT*.22,-uT*.13))+.28*(vn(hq*.07+vec2(0.,uT*.5))-.5);c=mix(c,c*vec3(1.7,1.5,1.05)*br,hot*uEmb*ss(1.8,.6,d));}
+  c*=uExp;vec2 vg=s-.5;c*=1.-dot(vg,vg)*uVg;o=vec4(sqrt(max(c,0.))+dth(gl_FragCoord.xy)/255.,1.);}`;
+function live(k,Q,x,w,h,dpr,t,dt,U){const p=prog('live',LIVE_FS),im=tex(Q.im+'.webp'),mk=Q.m?tex(Q.im+'_m.webp'):null;if(!p||!im||(Q.m&&!mk))return null;const q=qual(k,dt,PHONE?1.6:min(dpr,2),1),W=w*q|0,H=h*q|0,T=cover(im.w,im.h,w,h,Q.fx,Q.fy);
+  to(null,W,H);blend(null);use(p,Object.assign({uP:im,uM:mk||noiseTex(),uHasM:mk?1:0,uC:T,uRes:[W,H],uT:t,uFl:1,uExp:Q.ex||1,uMk:0,uEmb:0,uVg:Q.vg==null?.4:Q.vg,uFire:[0,0,1,0],uWat:Q.wat||[0,0,0,0],uWg:Q.wg||[6,1,.3,1],uGc:Q.gc||[0,0,0],uSky:Q.sky||[0,0,0,0],uMet:[0,0,0,0],uFog:Q.fog||[0,0,0,0],uFc:Q.fc||[0,0,0],uSw:Q.sw||[0,0]},U||{}));quad();
+  return {W,H,T,X:u=>(u-T[2])/T[0]*w,Y:u=>(u-T[3])/T[1]*h,ih:h/T[1]}}
+/* 光の粒の炎（焚き火と同じ描き方）。cx,by：根もと sc：大きさ */
+function fpart(S,key,cx,by,sc,AA,t,dt,w,h,wd){const Q=S[key]||(S[key]=[]),J=S[key+'j']||(S[key+'j']=new Float32Array(900*8)),F1=[[1.,.784,.431],[1.,.667,.275],[.980,.471,.157],[.863,.275,.078],[.549,.118,.039]];wd=wd||.46;
+  const m=min(30,Math.round(dt*380*AA+R()-.5));for(let i=0;i<m&&Q.length<900;i++){const u=(R()+R()+R())/3-.5;Q.push({x:cx+u*sc*wd,y:by+sc*.02,vx:-u*sc*.17+(R()-.5)*sc*.02,vy:-(sc*(.5+R()*.45))*(.75+.25*AA),l:0,L:(.95+R()*.7)*(.55+.45*AA),s:sc*(.08+R()*.08)})}
+  let c=0;for(let i=Q.length-1;i>=0;i--){const p=Q[i];p.l+=dt;if(p.l>=p.L){Q[i]=Q[Q.length-1];Q.pop();continue}const a=p.l/p.L;p.vx+=(cx-p.x)*dt*.8+sin(t*1.6+p.y*.02)*sc*.004;p.x+=p.vx*dt;p.y+=p.vy*dt*(1-a*.3);const g0=min(4,a*5),i0=floor(g0),i1=min(4,i0+1),fr=g0-i0,sz=p.s*(.75+.5*min(1,a*4))*(1-a*.75),al=min(1,a*4)*(1-a)*.28,C0=F1[i0],C1=F1[i1];J.set([p.x,p.y,0,0,mix(C0[0],C1[0],fr)*al,mix(C0[1],C1[1],fr)*al,mix(C0[2],C1[2],fr)*al,sz/2.6],c*8);c++}
+  const pp=prog('fpt',FPT_FS,SPK_VS,['p','a','b']);if(pp){blend('add');use(pp,{uWH:[w,h]});instDraw(pp,J,c);blend(null)}}
+/* 火の粉 */
+function sparks(S,key,cx,cy,k,AA,t,dt,w,h,rate){const ps=prog('fspk',SPK_FS,SPK_VS,['p','a','b']);if(!ps)return;const E=S[key]||(S[key]=[]),I=S[key+'i']||(S[key+'i']=new Float32Array(60*8));if(R()<dt*rate*AA&&E.length<50){const big=R()<.12;E.push({x:cx+(R()-.5)*60*k,y:cy+(R()-.3)*40*k,vx:(R()-.5)*26*k,vy:-(40+R()*80)*k,l:0,L:1.2+R()*2.6,s:(big?1.2:.6)+R()*.4,p:R()*9})}
+  let n=0;for(let i=E.length-1;i>=0;i--){const e=E[i];e.l+=dt;if(e.l>e.L){E.splice(i,1);continue}const a=e.l/e.L;e.vx+=((sin(t*1.7+e.p)+sin(t*3.1+e.p*2.3+e.y*.02)*.8)*34*k-e.vx*.7)*dt;e.vy+=(-20*k-e.vy*.42)*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;const b=(1-a)*(1-a)*(.55+.45*sin(t*11+e.p*7))*1.5;I.set([e.x,e.y,e.vx,e.vy,1.5*b,mix(.75,.22,a)*b,mix(.24,.02,a)*b,e.s*k],n*8);n++}
+  blend('add');use(ps,{uWH:[w,h]});instDraw(ps,I,n);blend(null)}
+/* ホタル：ゆっくりただよい、息をするように光る */
+function flies(S,L,box,n,t,dt,w,h){const ps=prog('fspk',SPK_FS,SPK_VS,['p','a','b']);if(!ps)return;const F=S.fl||(S.fl=Array.from({length:n},()=>({x:R(),y:R(),p:R()*9,f:.25+R()*.3,a:R()*TAU,s:.9+R()*.6}))),I=S.fli||(S.fli=new Float32Array(n*8)),k=w/390;let c=0;
+  for(const f of F){f.a+=(vn1(t*.11+f.p*3)-.5)*dt*2.2;f.x+=cos(f.a)*dt*.012;f.y+=sin(f.a)*dt*.008+sin(t*.5+f.p)*dt*.004;if(f.x<0||f.x>1)f.a=PI-f.a;if(f.y<0||f.y>1)f.a=-f.a;f.x=clamp(f.x,0,1);f.y=clamp(f.y,0,1);
+    const b=pow(max(0,sin(t*f.f+f.p)),3)*1.25;if(b<.01)continue;I.set([L.X(mix(box[0],box[2],f.x)),L.Y(mix(box[1],box[3],f.y)),0,0,.62*b,.95*b,.30*b,f.s*1.5*k],c*8);c++}
+  blend('add');use(ps,{uWH:[w,h]});instDraw(ps,I,c);blend(null)}
+function vn1(x){const i=floor(x),f=x-i,s=f*f*(3-2*f),q=z=>{const y=sin(z*127.1)*43758.5453;return y-floor(y)};return mix(q(i),q(i+1),s)}
+
+/* ===== 流れ星：天の川の湖 ===== */
+SC.meteor={draw(x,w,h,dpr,t,dt,o){const S=this;if(S.nx==null){S.nx=t+2.5;S.mk=0}
+  if(!S.on&&t>=S.nx){S.on=1;S.t0=t;const big=R()<.22,x0=.12+R()*.76,y0=.04+R()*.34,an=(R()<.5?1:-1)*(.35+R()*.75),ln=(big?.42:.20)+R()*.16;S.me=[x0,y0,x0+sin(an)*ln/.5625*.5625,y0+cos(an)*ln*.55];S.du=(big?1.25:.75)+R()*.3}
+  if(S.on){S.mk=(t-S.t0)/S.du;if(S.mk>=1){S.on=0;S.mk=0;S.nx=t+4+R()*9}}
+  const L=live('meteor',{im:'meteor',m:1,wat:[0,1,.0,.0030],wg:[7,1.4,.50,1.5],gc:[.22,.27,.36],sky:[1,0,0,0],sw:[.0022,.7],vg:.35},x,w,h,dpr,t,dt,{uMet:S.me||[0,0,0,0],uMk:S.on?max(S.mk,.001):0});if(!L)return false;return out(x,L.W,L.H,w,h)}};
+/* ===== 暖炉 ===== */
+SC.hearth={draw(x,w,h,dpr,t,dt,o){const S=this,A=clamp((o.a==null?.55:o.a),0,1),AA=A/.55,fk=flick(t*.8),fl=.92+(fk.f-1)*1.15;
+  const L=live('hearth',{im:'hearth',vg:.55,ex:.92,fy:.62},x,w,h,dpr,t,dt,{uFire:[.497,.655,.34,.62*(.5+.5*AA)],uFl:fl,uEmb:1});if(!L)return false;
+  const cx=L.X(.497),by=L.Y(.628),sc=L.ih*.150*(.6+.4*AA);fpart(S,'q',cx,by,sc,AA,t,dt,w,h,.70);sparks(S,'e',cx,L.Y(.62),w/390*.7,AA,t,dt,w,h,1.6);return out(x,L.W,L.H,w,h)}};
+/* ===== 川辺の焚き火 ===== */
+SC.riverfire={draw(x,w,h,dpr,t,dt,o){const S=this,A=clamp((o.a==null?.55:o.a),0,1),AA=A/.55,fk=flick(t*.8),fl=.92+(fk.f-1)*1.15;
+  const L=live('riverfire',{im:'riverfire',m:1,wat:[-.42,.91,.026,.0040],wg:[3.4,1.6,.42,1.3],gc:[.30,.36,.46],sw:[.0016,.9],fog:[.385,.05,.20,.018],fc:[.05,.075,.10],vg:.45},x,w,h,dpr,t,dt,{uFire:[.708,.735,.20,.55*(.5+.5*AA)],uFl:fl,uEmb:1});if(!L)return false;
+  flies(S,L,[.04,.30,.62,.60],9,t,dt,w,h);const cx=L.X(.704),by=L.Y(.728),sc=L.ih*.115*(.6+.4*AA);fpart(S,'q',cx,by,sc,AA,t,dt,w,h,.5);sparks(S,'e',cx,L.Y(.70),w/390*.75,AA,t,dt,w,h,2.4);return out(x,L.W,L.H,w,h)}};
+/* ===== 海辺の部屋 ===== */
+SC.searoom={draw(x,w,h,dpr,t,dt,o){const p3=prog('cflame',CFLM_FS),fk=flick(t*.9),fl=.90+(fk.f-1)*.9;
+  const L=live('searoom',{im:'searoom',m:1,wat:[0,1,.010,.0022],wg:[5.5,2.2,.40,2.4],gc:[.55,.64,.80],sky:[0,.012,.021,.010],sw:[.0045,.55],vg:.42},x,w,h,dpr,t,dt,{uFire:[.704,.705,.085,.30],uFl:fl,uEmb:0});if(!L||!p3)return false;
+  const W=L.W,H=L.H,ax=(.7045-L.T[2])/L.T[0],ay=(.6935-L.T[3])/L.T[1],fw=.019/L.T[0],fh=.019*.5625/L.T[1]*2.3;rectDraw(p3,W,H,ax-fw*1.3,ay-fh*1.95,ax+fw*1.3,ay+fh*.45,{uT:t,uFl:fk.f},'over');return out(x,W,H,w,h)}};
+/* ===== クジラの海 =====
+   水面のゆらぎ・光のすじ・ただよう粒は計算。クジラは写真を切りぬいたもので、ひれと尾をゆっくり動かし、水の色になじませる */
+const DEEP_FS=`in vec2 v;uniform sampler2D uP,uW;uniform vec4 uC,uWh;uniform vec2 uRes,uWs;uniform float uT,uWa;out vec4 o;
+void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;
+  /* 水面：上ほど大きくゆらぐ */
+  float tp=ss(.42,.0,u.y);vec2 q=u+tp*.014*(vec2(fbm3(u*vec2(7.,11.)+vec2(uT*.16,uT*.10)),fbm3(u*vec2(7.,11.)+vec2(5.-uT*.13,uT*.12)))-.44);vec3 c=texture(uP,q).rgb;c*=c;
+  /* 光のすじ：太陽から放射状に、ゆっくり入れかわる */
+  vec2 d=(u-vec2(.53,-.10))*vec2(.5625,1.);float an=atan(d.x,d.y),rr=length(d);float ry=vn(vec2(an*26.+uT*.035,uT*.10))*.6+vn(vec2(an*61.-uT*.05,3.+uT*.16))*.4;ry=ss(.42,.86,ry);
+  c*=1.+ry*.55*ss(1.25,.15,rr)*ss(.02,.25,rr);c+=vec3(.10,.26,.34)*ry*.10*ss(1.1,.2,rr);
+  /* クジラ */
+  vec2 w=(u-uWh.xy)*vec2(.5625,1.);float cs=cos(uWh.w),sn=sin(uWh.w);w=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y)/uWh.z;
+  if(abs(w.x)<.62&&abs(w.y)<.62){vec2 l=w;float ax=abs(l.x);
+    /* 胸びれ：付け根から先へ、ゆっくり上下（奥行きの動きを、たたむ形で見せる） */
+    float fn=ss(.16,.50,ax)*ss(.30,-.05,l.y)*ss(-.20,.02,l.y);float fp=sin(uT*.55);l.x=sign(l.x)*(ax+fn*(ax-.16)*.10*fp);l.y+=fn*(ax-.16)*.20*fp;
+    /* 尾：左右にゆっくり、S字に */
+    float tl=ss(-.05,-.50,l.y);l.x+=tl*tl*.045*sin(uT*.8+l.y*5.);
+    vec2 tu=l*vec2(uWs.x,1.)+.5;vec4 k=texture(uW,tu);float a=k.a*step(0.,tu.x)*step(tu.x,1.)*step(0.,tu.y)*step(tu.y,1.);
+    if(a>.003){vec3 wc=k.rgb/max(k.a,.001);wc*=wc;/* 上からの光で、背は暗く、ふちが明るい */wc*=vec3(.30,.52,.78)*1.15;wc+=vec3(.02,.09,.14);float cau=fbm3(l*9.+vec2(uT*.2,uT*.13));wc*=.80+.5*cau;
+      vec3 bg=c;c=mix(bg,mix(wc,bg,uWs.y),a*uWa);}}
+  /* ただよう粒 */
+  vec2 p=vec2(s.x*uRes.x/uRes.y,s.y);float pt=0.;for(int L=0;L<3;L++){float l=float(L),sc=22.+l*17.;vec2 g=p*sc+vec2(uT*(.05+.02*l),-uT*(.035+.02*l))+l*17.;vec2 i=floor(g),f=g-i;vec4 r=H4(i+l*31.);pt+=step(.80,r.z)*ss(.085-.02*l,.0,length(f-(.2+.6*r.xy)))*(.25+.75*vn(vec2(uT*.4+r.x*9.,r.y*7.)))*(.5-.12*l);}
+  c+=vec3(.55,.80,.95)*pt*.20*(.35+ss(.9,.1,u.y));
+  vec2 vg=s-.5;c*=1.-dot(vg,vg)*.42;o=vec4(sqrt(max(c,0.))+dth(gl_FragCoord.xy)/255.,1.);}`;
+SC.deep={draw(x,w,h,dpr,t,dt){const S=this,p=prog('deep',DEEP_FS),im=tex('deep.webp'),wh=tex('whale.webp',0,null,1);if(!p||!im||!wh)return false;
+  /* クジラの通り道：70秒ほどかけて画面を横ぎり、しばらく間をおいて、別の向き・大きさでまた来る */
+  if(S.t0==null||t>S.t1){const first=S.t0==null,r=rng((S.n=(S.n||0)+1)*7919+13),L=r()<.5,sc=.30+r()*.26,y0=.52+r()*.30,y1=.16+r()*.34;S.a=[L?-.45:1.45,y0];S.b=[L?1.45:-.45,y1];S.sc=sc;S.t0=first?t-22:t+5+r()*9;S.du=64+r()*22;S.t1=S.t0+S.du}
+  const k=clamp((t-S.t0)/S.du,0,1),px=mix(S.a[0],S.b[0],k),py=mix(S.a[1],S.b[1],k)+.02*sin(t*.21),dx=(S.b[0]-S.a[0])*.5625,dy=S.b[1]-S.a[1],ang=atan2(dx,-dy)+.05*sin(t*.17);
+  const q=qual('deep',dt,PHONE?1.6:min(dpr,2),1),W=w*q|0,H=h*q|0;to(null,W,H);blend(null);use(p,{uP:im,uW:wh,uC:cover(im.w,im.h,w,h),uRes:[W,H],uT:t,uWh:[px,py,S.sc,ang],uWs:[wh.h/wh.w,.30+(.56-S.sc)*.9],uWa:t<S.t0?0:1});quad();return out(x,W,H,w,h)}};
+/* ===== 夜の電車 =====
+   車内は写真。窓の外は、海の写真を「遠くはほとんど動かず、手前ほど速く」流す。ときどき電柱と線路わきの灯りが横ぎる */
+const TRAIN_FS=`in vec2 v;uniform sampler2D uP,uS;uniform vec4 uC,uWn;uniform vec2 uRes;uniform float uT,uX,uPole,uLamp;out vec4 o;
+vec3 S(vec2 u){vec3 c=texture(uS,u).rgb;return c*c;}
+void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;vec4 k=texture(uP,u);vec3 in_=k.rgb/max(k.a,.001);in_*=in_;vec3 c=vec3(0.);
+  if(k.a<.995){vec2 g=(u-uWn.xy)/uWn.zw;/* ゆれ：車体が小さく上下する */g.y+=.004*sin(uT*2.1)+.003*(vn(vec2(uT*3.1,2.))-.5);
+    float near=pow(clamp((g.y-.60)/.40,0.,1.),1.7),sp=mix(.0035,1.9,near);vec2 cu=vec2(g.x*.62+.19+uX*sp,g.y*.94+.03);
+    /* 手前は流れてぶれる */
+    float bl=near*.05;vec3 a=vec3(0.);for(int i=0;i<7;i++){float f=(float(i)-3.)/3.;a+=S(cu+vec2(f*bl,0.));}c=a/7.;
+    /* 町の灯りは、ちらちらまたたく */
+    float tw=.75+.5*vn(vec2(cu.x*300.,uT*2.4));c*=mix(1.,tw,ss(.10,.5,max(c.r-c.b,0.)*6.)*(1.-near));
+    /* 海のきらめき */
+    float sea=ss(.50,.56,g.y)*(1.-near);vec2 gp=cu*vec2(900.,520.);float gl=vn(gp+vec2(uT*.9,uT*2.2))*vn(gp*vec2(.6,1.4)+vec2(7.,uT*1.6));c+=vec3(.75,.84,1.)*ss(.34,.56,gl)*sea*ss(.006,.07,dot(c,vec3(.33)))*.9;
+    c*=1.35;
+    /* 電柱：近いので、ぼけた黒い帯が一瞬で通る */
+    float px=1.25-uPole*1.5;c*=1.-.86*ss(.085,.0,abs(g.x-px))*step(0.,uPole);
+    /* 線路わきの灯り */
+    float lx=1.3-uLamp*1.6;float ld=length((g-vec2(lx,.60))*vec2(1.,1.6));c+=vec3(1.,.72,.40)*(exp(-ld*ld*40.)*.9+exp(-ld*7.)*.10)*step(0.,uLamp);
+    /* ガラス：車内の明かりがうっすら映る・ふちの汚れ */
+    vec2 e=min(g,1.-g);c+=vec3(.060,.052,.030)*(.35+.65*ss(.0,.9,g.y))*(.8+.4*vn(g*vec2(3.,2.)));c*=.90+.10*ss(0.,.06,min(e.x,e.y));}
+  /* 車内：夜の暗さに。灯りが通ると、窓のまわりがかすかに明るむ */
+  float lampI=step(0.,uLamp)*exp(-pow((uLamp-.5)*2.6,2.));vec3 it=in_*vec3(.44,.40,.30)*(1.+.05*sin(uT*.9)+.55*lampI*ss(.9,.2,length((u-vec2(.5,.47))*vec2(1.,.8))));
+  c=mix(c,it,k.a);vec2 vg=s-.5;c*=1.-dot(vg,vg)*.6;o=vec4(sqrt(max(c,0.))+dth(gl_FragCoord.xy)/255.,1.);}`;
+SC.train={draw(x,w,h,dpr,t,dt){const S=this,p=prog('train',TRAIN_FS),im=tex('trainin.webp',0,null,1),sc=tex('coast.webp',2);if(!p||!im||!sc)return false;
+  if(S.x==null){S.x=0;S.pn=t+1.2;S.ln=t+6;S.pp=-1;S.lp=-1}S.x+=dt*.020;
+  if(S.pp<0&&t>=S.pn){S.pp=0}if(S.pp>=0){S.pp+=dt/.34;if(S.pp>1){S.pp=-1;S.pn=t+1.5+R()*.5+(R()<.15?2.5:0)}}
+  if(S.lp<0&&t>=S.ln){S.lp=0}if(S.lp>=0){S.lp+=dt/.9;if(S.lp>1){S.lp=-1;S.ln=t+7+R()*12}}
+  const q=qual('train',dt,PHONE?1.6:min(dpr,2),1),W=w*q|0,H=h*q|0;to(null,W,H);blend(null);use(p,{uP:im,uS:sc,uC:cover(im.w,im.h,w,h,.5,.42),uRes:[W,H],uT:t,uWn:[.168,.308,.662,.321],uX:S.x,uPole:S.pp,uLamp:S.lp});quad();return out(x,W,H,w,h)}};
