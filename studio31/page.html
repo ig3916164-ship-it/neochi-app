@@ -18,11 +18,26 @@ h1{font:700 21px/1.3 var(--ff);margin:0}#sync{font-size:12px;color:var(--mu);whi
 .fl button{flex:none;height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}.fl [aria-pressed=true]{background:var(--bg3);color:var(--tx);border-color:rgba(237,213,143,.6)}
 .fl small{opacity:.7;margin-left:5px}
 .hint{font-size:13px;color:var(--mu);margin:10px 0 0}
-.li{display:grid;grid-template-columns:58px 1fr 44px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
-.li .th{width:58px;height:58px;border-radius:12px;background:var(--bg3) center/cover;display:grid;place-items:center;font:700 20px/1 var(--ff);color:rgba(255,255,255,.75)}
-.li .mid{text-align:left;display:block;width:100%}.li b{font:700 16px/1.4 var(--ff);display:block}
-.li .sn{font-size:12.5px;line-height:1.5;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tg{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;margin-top:2px}.tg .x{color:var(--bad)}.tg .y{color:var(--ok)}.tg .n{color:var(--mu)}.li.ng{opacity:.45}
+#list{display:grid;gap:14px;margin-top:14px}
+.li{background:var(--bg2);border-radius:18px;padding:14px;align-self:start}.li.ng{opacity:.45}
+.hd{display:grid;grid-template-columns:52px 1fr 44px;gap:12px;align-items:center}
+.hd .th{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 19px/1 var(--ff);color:rgba(255,255,255,.8)}
+.hd b{font:700 17px/1.35 var(--ff);display:block}.tg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:12px;margin-top:2px}.tg .x{color:var(--bad)}.tg .y{color:var(--ok)}.tg .n{color:var(--mu)}
+.ds{font-size:13px;line-height:1.55;color:#cfd1de;margin:9px 0 0}
+.al{display:flex;gap:6px;overflow-x:auto;margin:12px -14px 0;padding:0 14px 1px;scrollbar-width:none}.al::-webkit-scrollbar{display:none}
+.al button{flex:none;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}.al [aria-pressed=true]{background:var(--bg3);border-color:rgba(237,213,143,.65);color:var(--tx);font-weight:700}
+.sl{margin:10px 0 0;padding:0;list-style:none}
+.sl li{display:grid;grid-template-columns:34px minmax(0,1fr) 74px 40px;gap:10px;align-items:center;min-height:42px}.sl.ns li{grid-template-columns:34px minmax(0,1fr)}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--k,#8a90a8) 26%,#1c2138);color:color-mix(in srgb,var(--k,#8a90a8) 70%,#fff);position:relative}
+.ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ic svg .f{fill:currentColor;fill-opacity:.25}
+.ic.on{background:var(--ac);color:var(--ink)}.sl .nn{font-size:14.5px;line-height:1.3;font-weight:600}.sl .nn small{display:block;font-weight:500;font-size:11.5px;color:var(--mu)}
+.sl .gn{color:var(--bad);font-weight:500}.sl .gn small{color:var(--bad)}
+.br{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.br i{display:block;height:100%;border-radius:9px;background:var(--k,#8a90a8)}
+.sl .vv{font-size:12.5px;color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}
+.sl .bs{border-bottom:1px dashed var(--ln);margin-bottom:5px;padding-bottom:6px}
+.ft{display:flex;gap:8px;margin-top:12px}.ft .btn{flex:1}
+.ab{padding:12px 0;border-bottom:1px solid var(--ln)}.ab>b{font:700 14.5px/1.4 var(--ff)}.ab p{margin:3px 0 9px;font-size:13.5px;line-height:1.6;color:#cfd1de}
+@media (min-width:700px){.wrap{max-width:1060px}#list{grid-template-columns:1fr 1fr}.fab{right:max(16px,calc(50% - 514px))}}
 .pl{width:44px;height:44px;border-radius:50%;background:var(--bg3);display:grid;place-items:center}.pl svg{width:18px;height:18px;fill:currentColor}.pl.on{background:var(--ac);color:var(--ink)}
 .fab{position:fixed;right:max(16px,calc(50% - 364px));bottom:calc(18px + env(safe-area-inset-bottom));height:50px;padding:0 20px;border-radius:99px;background:var(--ac);color:var(--ink);font:700 15px/1 var(--ff);box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:6}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}.sheet.on{display:block}
@@ -34,7 +49,6 @@ input[type=text],textarea,select{width:100%;background:var(--bg2);border:1px sol
 input.nm{font:700 20px/1.3 var(--ff)}
 .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dec button{height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);font-weight:700}.dec [aria-pressed=true]{background:var(--ac);color:var(--ink);border-color:var(--ac)}
 .memo{background:var(--bg2);border-radius:12px;padding:10px 13px;font-size:13.5px;margin-top:14px;color:#d8d9e4}
-.fix{background:rgba(159,216,180,.1);border:1px solid rgba(159,216,180,.35);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px}.fix b{font:700 14.5px/1.4 var(--ff);display:block}.fix button{margin-top:9px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--bg3);font-weight:700;font-size:14px}.btn.pri{background:var(--ac);color:var(--ink)}.btn.dn{color:var(--bad);background:none;border:1px solid rgba(240,160,140,.4)}
 h2{font:700 16px/1.4 var(--ff);margin:24px 0 4px;display:flex;justify-content:space-between;align-items:baseline}h2 small{font:500 12.5px/1 inherit;color:var(--mu)}
 .st{display:grid;grid-template-columns:40px 1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
@@ -52,15 +66,17 @@ h2{font:700 16px/1.4 var(--ff);margin:24px 0 4px;display:flex;justify-content:sp
 <div class="wrap"><header><h1>中身の編集室</h1><span id="sync">読み込み中…</span></header>
 <div class="top"><div class="seg" id="seg"></div><div class="fl" id="fl"></div></div><p class="hint" id="hint"></p><main id="list"></main></div>
 <button class="fab" id="new">＋ 新しく作る</button>
-<div class="sheet" id="ed" role="dialog" aria-modal="true"></div><div class="sheet" id="pick" role="dialog" aria-modal="true"></div><div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="ed" role="dialog" aria-modal="true"></div><div class="sheet" id="pick" role="dialog" aria-modal="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sy"></svg><div class="toast" id="toast" role="status"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),SN=Object.fromEntries(D.snd.map(([i,n,s])=>[i,{n,s}]));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gone=i=>/^[xh]:/.test(i||''),nm=i=>SN[i]?SN[i].n:(D.gone[i]||String(i||'').slice(2)||'なし'),why=i=>i[0]==='h'?'一覧から外した音（アプリではまだ鳴る）':'消えた音（アプリでは鳴らない）';
 const T={r:'公式レシピ',m:'公式ミックス',l:'けしきシーン'},GR={r:['公開中','準備中','新しい提案','前の案','自分で追加'],m:['公式ミックス','いまの気分','新しい提案','自分で追加'],l:['公開中','準備中','新しい提案','自分で追加']};
-const HINT={r:'音を1つずつ、決めた分数で順番に流します。後ろでずっと流れる音を1つ付けられます。',m:'いくつかの音を同時に重ねて流します。音ごとに音量を決められます。',l:'動く景色と、重ねて流す音です。新しい提案の説明は、画面の動きの案です。'};
+const HINT={r:'上から順番に流れます。アイコンを押すと、その音だけ聞けます。「直し案」などを押すと、ほかの組み合わせに切りかわります。',m:'全部を同時に重ねて流します。右の数字は音量です。アイコンを押すと、その音だけ聞けます。',l:'動く景色と、重ねて流す音です。新しい提案の説明は、画面の動きの案です。'};
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+$('#sy').innerHTML=D.sy.map((v,i)=>`<symbol id="y${i}" viewBox="0 0 24 24">${v}</symbol>`).join('');
+const icon=i=>D.ic[i]?`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#y${D.ic[i][0]}"/></svg>`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',kc=i=>D.ic[i]?`--k:${esc(D.ic[i][1])}`:'';
 const clone=o=>JSON.parse(JSON.stringify(o)),base=Object.fromEntries(D.items.map(x=>[x.id,x]));
 /* 編集したものだけを重ねて持つ。保存先は db、使えないときはこの端末 */
 let ov={},db=null,mode='wait',tab='r',gf={r:'公開中',m:'公式ミックス',l:'公開中'},cur=null,dirty=new Map(),busy=new Set();
@@ -97,7 +113,7 @@ function play(key,x){const same=P&&P.key===key;stop();if(same)return;ctx();const
   const L=x.s.map((a,q)=>[a[0],q]).filter(a=>!gone(a[0]));if(!L.length){stop();toast('鳴らせる音がありません');return}
   if(x.b&&!gone(x.b))voice(x.b,.28,p).catch(()=>{});let k=0,last=null;
   const next=()=>{if(P!==p)return;if(k>=L.length){stop();return}const [i,q]=L[k++];p.step=q;paint();voice(i,.9,p).then(o=>{if(!o)return;if(last)last.end(1.2);last=o;p.t=setTimeout(next,10000)}).catch(err)};next()}
-const paint=()=>{document.querySelectorAll('[data-pl]').forEach(b=>{const on=P&&P.key===b.dataset.pl;b.classList.toggle('on',!!on);if(!b.classList.contains('btn'))b.innerHTML=on?STOP:PLAY;else b.textContent=on?'■ とめる':b.dataset.lb;b.setAttribute('aria-label',on?'とめる':'試し聞き')});document.querySelectorAll('[data-row]').forEach(r=>r.style.background=P&&P.key==='it'&&P.step===+r.dataset.row?'rgba(237,213,143,.09)':'')};
+const paint=()=>{document.querySelectorAll('[data-pl]').forEach(b=>{const on=P&&P.key===b.dataset.pl;b.classList.toggle('on',!!on);if(b.dataset.ic)return;if(!b.classList.contains('btn'))b.innerHTML=on?STOP:PLAY;else b.textContent=on?'■ とめる':b.dataset.lb;b.setAttribute('aria-label',on?'とめる':'試し聞き')});document.querySelectorAll('[data-row]').forEach(r=>r.style.background=P&&P.key==='it'&&P.step===+r.dataset.row?'rgba(237,213,143,.09)':'')};
 /* ---------- 一覧 ---------- */
 const mins=x=>x.s.reduce((a,b)=>a+(+b[1]||0),0),hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const thumb=x=>x.im?`style="background-image:url(t/${esc(x.im)})"`:`style="background:linear-gradient(150deg,hsl(${hue(x.n)} 32% 42%),hsl(${(hue(x.n)+40)%360} 36% 24%))"`;
@@ -105,22 +121,31 @@ function draw(){const A=all().filter(x=>x.t===tab),c=g=>A.filter(x=>x.g===g).len
   $('#seg').innerHTML=Object.entries(T).map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
   $('#fl').innerHTML=GR[tab].map(g=>`<button data-g="${g}" aria-pressed="${g===gf[tab]}">${g}<small>${c(g)}</small></button>`).join('')+`<button data-g="採用" aria-pressed="${gf[tab]==='採用'}">採用した<small>${A.filter(x=>x.dc==='採用').length}</small></button>`;
   $('#hint').textContent=HINT[tab];const L=A.filter(x=>gf[tab]==='採用'?x.dc==='採用':x.g===gf[tab]);
-  $('#list').innerHTML=L.map(x=>{const n=goneN(x);return `<div class="li${x.dc==='やめる'?' ng':''}"><div class="th" ${thumb(x)}>${x.im?'':esc(x.n.slice(0,1))}</div><button class="mid" data-o="${esc(x.id)}"><b>${esc(x.n||'（名前なし）')}</b><span class="sn">${x.s.map(a=>esc(nm(a[0]))).join(tab==='r'?' → ':'・')}</span><span class="tg">${tab==='r'?`<span class="n">約${mins(x)}分</span>`:''}${n?`<span class="x">ない音 ${n}つ</span>`:''}${x.fix&&n?'<span class="y">直し案あり</span>':''}${x.dc?`<span class="y">${esc(x.dc)}</span>`:''}${ov[x.id]?'<span class="n">編集ずみ</span>':''}</span></button><button class="pl" data-pl="c:${esc(x.id)}" data-pid="${esc(x.id)}"></button></div>`}).join('')||`<p class="hint">${gf[tab]==='採用'?'まだ採用したものはありません。':'まだありません。右下の「新しく作る」から追加できます。'}</p>`;paint()}
+  $('#list').innerHTML=L.map(x=>`<article class="li${x.dc==='やめる'?' ng':''}" data-card="${esc(x.id)}">${card(x)}</article>`).join('')||`<p class="hint">${gf[tab]==='採用'?'まだ採用したものはありません。':'まだありません。「新しく作る」から追加できます。'}</p>`;paint()}
+/* カード1枚：中身を全部見せる。「ほかの案」はその場で切りかわる */
+const VW={};const same=(a,b)=>a.b===b.b&&JSON.stringify(a.s)===JSON.stringify(b.s);
+function vars(x){const o=base[x.id],v=[{n:'今の内容',b:x.b||'',s:x.s}];if(o){(o.al||[]).forEach(a=>{if(!same(a,v[0]))v.push(a)});if(!same({b:o.b||'',s:o.s},v[0]))v.push({n:'最初の内容',b:o.b||'',s:o.s})}return v}
+const shown=x=>{const v=vars(x);return v[Math.min(VW[x.id]||0,v.length-1)]};
+function rows(v,t){const r=t==='r',mx=r?Math.max(10,...v.s.map(a=>a[1])):1,one=(i,q,bar,val,sub,c)=>`<li${c?' class="'+c+'"':''} style="${kc(i)}">${gone(i)?`<span class="ic">${icon(i)}</span>`:`<button class="ic" data-pl="s:${esc(i)}" data-snd="${esc(i)}" data-ic="1" aria-label="${esc(nm(i))}を聞く">${icon(i)}</button>`}<span class="nn${gone(i)?' gn':''}">${esc(nm(i))}${gone(i)?`<small>${i[0]==='h'?'一覧から外した音':'鳴らない音'}</small>`:sub?`<small>${sub}</small>`:''}</span>${t==='l'?'':`<span class="br">${bar?`<i style="width:${bar}%"></i>`:''}</span><span class="vv">${val}</span>`}</li>`;
+  return `<ul class="sl${t==='l'?' ns':''}">${r&&v.b?one(v.b,0,0,'ずっと','後ろで流れる音','bs'):''}${v.s.map(([i,n],q)=>one(i,q,Math.round(n/mx*100),r?n+'分':Math.round(n*100))).join('')||'<li><span></span><span class="nn">音はまだありません</span></li>'}</ul>`}
+function card(x){const v=vars(x),k=Math.min(VW[x.id]||0,v.length-1),c=v[k],n=goneN(c);return `<div class="hd"><div class="th" ${thumb(x)}>${x.im?'':esc(x.n.slice(0,1))}</div><div><b>${esc(x.n||'（名前なし）')}</b><span class="tg">${x.t==='r'?`<span class="n">${c.s.length}つ・約${mins(c)}分</span>`:`<span class="n">${c.s.length}つの音</span>`}${n?`<span class="x">ない音 ${n}つ</span>`:''}${x.dc?`<span class="y">${esc(x.dc)}</span>`:''}${ov[x.id]?'<span class="n">編集ずみ</span>':''}</span></div><button class="pl" data-pl="c:${esc(x.id)}" data-pid="${esc(x.id)}"></button></div>
+  ${x.t==='l'||x.g==='自分で追加'?(x.d?`<p class="ds">${esc(x.d)}</p>`:''):''}${v.length>1?`<div class="al">${v.map((a,q)=>`<button data-vw="${q}" data-vi="${esc(x.id)}" aria-pressed="${q===k}">${esc(a.n)}</button>`).join('')}</div>`:''}${rows(c,x.t)}<div class="ft">${k?`<button class="btn pri" data-use="${k}" data-ui="${esc(x.id)}">この案にする</button>`:''}<button class="btn" data-o="${esc(x.id)}">編集する</button></div>`}
+function redraw(id){const e=document.querySelector(`[data-card="${CSS.escape(id)}"]`);if(!e)return;const a=e.querySelector('.al'),l=a?a.scrollLeft:0;e.innerHTML=card(get(id));const z=e.querySelector('.al');if(z)z.scrollLeft=l;paint()}
+function use(id,q){const x=clone(get(id)),v=vars(x)[q];if(!v)return null;x.s=clone(v.s);x.b=v.b||'';x.from=v.n;VW[id]=0;touch(x);toast(`「${v.n}」に入れかえました`);return x}
 /* ---------- 編集 ---------- */
 let X=null;
 function open(id){stop();X=clone(get(id));cur=id;edit();$('#ed').classList.add('on');$('#ed').scrollTop=0;document.body.style.overflow='hidden'}
 function close(){stop();cur=null;X=null;$('#ed').classList.remove('on');document.body.style.overflow='';draw()}
-function steps(){const r=X.t==='r',l=X.t==='l';return X.s.map(([i,v],q)=>`<div class="st${gone(i)?' gn':''}" data-row="${q}"><button class="q" ${gone(i)?'disabled style="opacity:.3"':`data-pl="s:${esc(i)}" data-snd="${esc(i)}"`}>${PLAY}</button><button class="nm2" data-ch="${q}">${r?q+1+'．':''}${esc(nm(i))}<small>${gone(i)?why(i)+'。押すと別の音にかえられます':'押すと別の音にかえられます'}</small></button><span class="op"><button data-up="${q}" ${q?'':'disabled'} aria-label="上へ">↑</button><button data-dn="${q}" ${q<X.s.length-1?'':'disabled'} aria-label="下へ">↓</button><button data-rm="${q}" aria-label="外す">×</button></span><div class="ct">${r?`<button class="mm" data-mi="${q}" aria-label="1分へらす">−</button><span>${v}分</span><button class="mm" data-pp="${q}" aria-label="1分ふやす">＋</button>`:`<input type="range" min="5" max="100" step="5" value="${Math.round(v*100)}" data-vo="${q}" aria-label="${esc(nm(i))}の音量"><span>${Math.round(v*100)}</span>`}</div></div>`).join('')}
-function list(){$('#steps').innerHTML=steps();const r=X.t==='r';$('#cnt').textContent=X.s.length+'つ'+(r?'・約'+mins(X)+'分':'');const f=$('#fixb');if(f)f.hidden=!X.fix;if(r)$('#bs').innerHTML=`<div class="st${gone(X.b)?' gn':''}" style="border:0"><button class="q" ${X.b&&!gone(X.b)?`data-pl="s:${esc(X.b)}" data-snd="${esc(X.b)}"`:'disabled style="opacity:.3"'}>${PLAY}</button><button class="nm2" data-ch="b">${X.b?esc(nm(X.b)):'なし'}<small>${gone(X.b)?why(X.b)+'。':''}押すとかえられます</small></button><span class="op">${X.b?'<button data-rm="b" aria-label="外す">×</button>':''}</span></div>`;paint()}
-function edit(){const r=X.t==='r',l=X.t==='l',fx=X.fix;
+function steps(){const r=X.t==='r',l=X.t==='l';return X.s.map(([i,v],q)=>`<div class="st${gone(i)?' gn':''}" data-row="${q}"><button class="ic" style="width:40px;height:40px;${kc(i)}" ${gone(i)?'disabled':`data-pl="s:${esc(i)}" data-snd="${esc(i)}" data-ic="1" aria-label="${esc(nm(i))}を聞く"`}>${icon(i)}</button><button class="nm2" data-ch="${q}">${r?q+1+'．':''}${esc(nm(i))}<small>${gone(i)?why(i)+'。押すと別の音にかえられます':'押すと別の音にかえられます'}</small></button><span class="op"><button data-up="${q}" ${q?'':'disabled'} aria-label="上へ">↑</button><button data-dn="${q}" ${q<X.s.length-1?'':'disabled'} aria-label="下へ">↓</button><button data-rm="${q}" aria-label="外す">×</button></span><div class="ct">${r?`<button class="mm" data-mi="${q}" aria-label="1分へらす">−</button><span>${v}分</span><button class="mm" data-pp="${q}" aria-label="1分ふやす">＋</button>`:`<input type="range" min="5" max="100" step="5" value="${Math.round(v*100)}" data-vo="${q}" aria-label="${esc(nm(i))}の音量"><span>${Math.round(v*100)}</span>`}</div></div>`).join('')}
+function list(){$('#steps').innerHTML=steps();const r=X.t==='r';$('#cnt').textContent=X.s.length+'つ'+(r?'・約'+mins(X)+'分':'');const w=vars(X).slice(1);$('#abx').innerHTML=w.length?`<h2>ほかの案<small>${w.length}つ</small></h2>`+w.map((a,q)=>`<div class="ab"><b>${esc(a.n)}</b><p>${a.s.map(z=>esc(nm(z[0]))+(r?` ${z[1]}分`:'')).join(r?' → ':'・')}${r&&a.b?`<br>後ろの音：${esc(nm(a.b))}`:''}</p><button class="btn" data-us="${q+1}">この案にする</button></div>`).join(''):'';if(r)$('#bs').innerHTML=`<div class="st${gone(X.b)?' gn':''}" style="border:0"><button class="ic" style="width:40px;height:40px;${kc(X.b)}" ${X.b&&!gone(X.b)?`data-pl="s:${esc(X.b)}" data-snd="${esc(X.b)}" data-ic="1" aria-label="${esc(nm(X.b))}を聞く"`:'disabled'}>${icon(X.b)}</button><button class="nm2" data-ch="b">${X.b?esc(nm(X.b)):'なし'}<small>${gone(X.b)?why(X.b)+'。':''}押すとかえられます</small></button><span class="op">${X.b?'<button data-rm="b" aria-label="外す">×</button>':''}</span></div>`;paint()}
+function edit(){const r=X.t==='r',l=X.t==='l';
   $('#ed').innerHTML=`<div class="in"><div class="bar"><button class="bk" data-x>‹ 一覧へ</button><span style="font-size:12.5px;color:var(--mu)">${T[X.t]}</span></div>
   <input type="text" class="nm" id="fn" value="${esc(X.n)}" placeholder="名前" aria-label="名前"><label class="f" for="fd">${l?'説明・画面の動き':'説明'}</label><textarea id="fd">${esc(X.d)}</textarea>
   <label class="f">どうする？</label><div class="dec">${['採用','保留','やめる'].map(k=>`<button data-dc="${k}" aria-pressed="${X.dc===k}">${k}</button>`).join('')}</div>
   ${X.note?`<div class="memo">${esc(X.note)}</div>`:''}
-  ${fx?`<div class="fix" id="fixb"><b>直し案</b>${fx.s.map(a=>esc(nm(a[0]))+(r?` ${a[1]}分`:'')).join(r?' → ':'・')}${r&&fx.b?`<br>後ろの音：${esc(nm(fx.b))}`:''}<br><button class="btn" data-fix>この直し案に入れかえる</button></div>`:''}
   ${r?'<h2>後ろでずっと流れる音</h2><div id="bs"></div>':''}
   <h2>${r?'順番に流れる音':'重ねる音'}<small id="cnt"></small></h2><div id="steps"></div><button class="btn" style="width:100%;margin-top:12px" data-add>＋ 音を足す</button>
-  <label class="f" for="fg">置き場所</label><select id="fg">${GR[X.t].map(g=>`<option${g===X.g?' selected':''}>${g}</option>`).join('')}</select>
+  <div id="abx"></div><label class="f" for="fg">置き場所</label><select id="fg">${GR[X.t].map(g=>`<option${g===X.g?' selected':''}>${g}</option>`).join('')}</select>
   <label class="f" for="fm">メモ（Claudeへの伝言）</label><textarea id="fm" placeholder="例：もう少し短く、耳かきを多めに">${esc(X.memo||'')}</textarea>
   <div class="acts"><button class="btn" data-dup>コピーを作る</button>${base[X.id]?(ov[X.id]?'<button class="btn dn" data-rs>最初の内容に戻す</button>':''):'<button class="btn dn" data-del>消す</button>'}</div></div>
   <div class="dock"><div><button class="btn pri" data-pl="it" data-it data-lb="${r?'▶ 10秒ずつ試し聞き':'▶ 重ねて試し聞き'}"></button></div></div>`;list()}
@@ -128,22 +153,23 @@ const ch=()=>{touch(X);X=clone(X)};
 /* ---------- 音えらび ---------- */
 let pk=null;const CAT=[...new Set(D.snd.map(s=>s[2]))];
 function pick(cb,t){stop();pk={cb,c:'',q:''};$('#pick').innerHTML=`<div class="in"><div class="bar" style="flex-wrap:wrap"><button class="bk" data-px>‹ もどる</button><span style="font-size:13px;color:var(--mu)">${t}</span><input type="text" id="pq" placeholder="音の名前でさがす" aria-label="音の名前でさがす"><div class="fl" style="margin:0 -16px;width:calc(100% + 32px)" id="pc"></div></div><div id="pl"></div></div>`;plist();$('#pick').classList.add('on');$('#pick').scrollTop=0}
-function plist(){$('#pc').innerHTML=['',...CAT].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===pk.c}">${c||'すべて'}</button>`).join('');const L=D.snd.filter(s=>(!pk.c||s[2]===pk.c)&&(!pk.q||s[1].includes(pk.q)));$('#pl').innerHTML=L.map(([i,n,s])=>`<div class="pk"><button class="pl" data-pl="s:${esc(i)}" data-snd="${esc(i)}"></button><b>${esc(n)}<small>${esc(s)}</small></b><button class="btn" data-pick="${esc(i)}">えらぶ</button></div>`).join('')||'<p class="hint">見つかりませんでした。</p>';paint()}
+function plist(){$('#pc').innerHTML=['',...CAT].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===pk.c}">${c||'すべて'}</button>`).join('');const L=D.snd.filter(s=>(!pk.c||s[2]===pk.c)&&(!pk.q||s[1].includes(pk.q)));$('#pl').innerHTML=L.map(([i,n,s])=>`<div class="pk"><button class="ic" style="width:42px;height:42px;${kc(i)}" data-pl="s:${esc(i)}" data-snd="${esc(i)}" data-ic="1" aria-label="${esc(n)}を聞く">${icon(i)}</button><b>${esc(n)}<small>${esc(s)}</small></b><button class="btn" data-pick="${esc(i)}">えらぶ</button></div>`).join('')||'<p class="hint">見つかりませんでした。</p>';paint()}
 /* ---------- 操作 ---------- */
 let arm=0;const sure=(b,t)=>{if(arm===b){arm=0;return true}arm=b;const o=b.textContent;b.textContent=t;setTimeout(()=>{if(arm===b){arm=0;b.textContent=o}},3000);return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){tab=d.t;stop();draw();scrollTo(0,0)}else if(d.g){gf[tab]=d.g;stop();draw()}else if(d.o)open(d.o);
-  else if(d.pid)play('c:'+d.pid,get(d.pid));else if(d.snd)play('s:'+d.snd,d.snd);else if('it'in d)play('it',X);
+  else if(d.pid){const x=get(d.pid),v=shown(x);play('c:'+d.pid,{t:x.t,s:v.s,b:v.b})}else if(d.snd)play('s:'+d.snd,d.snd);else if('it'in d)play('it',X);
   else if('x'in d)close();else if('px'in d){stop();$('#pick').classList.remove('on')}
   else if(d.c!==undefined){pk.c=d.c;const s=$('#pc').scrollLeft;plist();$('#pc').scrollLeft=s}else if(d.pick){stop();const cb=pk.cb;$('#pick').classList.remove('on');cb(d.pick)}
   else if(d.dc){X.dc=X.dc===d.dc?'':d.dc;ch();b.parentElement.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z.dataset.dc===X.dc))}
-  else if('fix'in d){stop();X.s=clone(X.fix.s);X.b=X.fix.b||'';delete X.fix;ch();list();toast('直し案に入れかえました')}
+  else if(d.us){stop();const v=vars(X)[+d.us];if(v){X.s=clone(v.s);X.b=v.b||'';X.from=v.n;ch();list();toast(`「${v.n}」に入れかえました`);$('#ed').scrollTo({top:0,behavior:'smooth'})}}
+  else if(d.vi){if(P&&P.key==='c:'+d.vi)stop();VW[d.vi]=+d.vw;redraw(d.vi)}else if(d.ui){stop();use(d.ui,+d.use);redraw(d.ui)}
   else if('add'in d)pick(i=>{X.s.push([i,X.t==='r'?5:.4]);ch();list()},'足す音をえらぶ');
   else if(d.ch)pick(i=>{if(d.ch==='b')X.b=i;else X.s[+d.ch][0]=i;ch();list()},'かわりの音をえらぶ');
   else if(d.up||d.dn){stop();const q=+(d.up||d.dn),w=d.up?q-1:q+1;[X.s[q],X.s[w]]=[X.s[w],X.s[q]];ch();list()}
   else if(d.rm){stop();if(d.rm==='b')X.b='';else X.s.splice(+d.rm,1);ch();list()}
   else if(d.mi||d.pp){const q=+(d.mi||d.pp);X.s[q][1]=Math.max(1,Math.min(90,X.s[q][1]+(d.pp?1:-1)));ch();list()}
-  else if('dup'in d){const n=clone(X);n.id='u_'+Date.now().toString(36);n.n=X.n+'（コピー）';n.g='自分で追加';delete n.dc;touch(n);open(n.id);toast('コピーを作りました')}
+  else if('dup'in d){const n=clone(X);n.id='u_'+Date.now().toString(36);n.n=X.n+'（コピー）';n.g='自分で追加';delete n.dc;delete n.al;touch(n);open(n.id);toast('コピーを作りました')}
   else if('del'in d){if(sure(b,'もう一度押すと消えます')){X.del=1;touch(X);close();toast('消しました')}}
   else if('rs'in d){if(sure(b,'もう一度押すと戻ります')){const id=X.id;const n=clone(base[id]);touch(n);open(id);toast('最初の内容に戻しました')}}
   else if(b.id==='new'){const n={id:'u_'+Date.now().toString(36),t:tab,g:'自分で追加',n:'',d:'',b:'',s:[],im:''};gf[tab]='自分で追加';touch(n);open(n.id);setTimeout(()=>$('#fn').focus(),60)}});

@@ -23,5 +23,4 @@ r("${x.im?'':esc(x.n.slice(0,1))}","${D.tx[x.im]?'':esc(x.n.slice(0,1))}")
 # 保存の準備はいちばん最後に始める
 a=h.index("(async()=>{let old={}");b=h.index("/* ---------- 音 ---------- */");init=h[a:b];h=h[:a]+h[b:];r("draw();\n}</script>","draw();\n"+init+"}</script>")
 r("function close(){stop();cur=null;","function close(){stop();if(X&&!base[X.id]&&!X.del&&!X.n&&!X.s.length){X.del=1;touch(X)}cur=null;")
-r("""join(tab==='r'?' → ':'・')}</span><span class="tg">""","""join(tab==='r'?' → ':'・')}</span>${tab==='l'&&x.g==='新しい提案'?`<span class="sn" style="color:#d3d5e2">${esc(x.d)}</span>`:''}<span class="tg">""")
 d=json.dumps(D,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c');open('pub/index.html','w',encoding='utf8').write(h.replace('__DATA__',d));print(packs,sum(packs)//1024,os.path.getsize('pub/thumb.jpg')//1024,len(h)+len(d))
