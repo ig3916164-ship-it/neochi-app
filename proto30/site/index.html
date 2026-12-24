@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>いまの気分は？ 試作（世界観になじむ顔）</title>
-<meta name="claude:search" content="ねおちレシピの「いまの気分は？」の試作。お月さま・あかり・ひつじ・星座の4案で、えらんだ気分によって表情と夜空が変わる。">
+<title>いまの気分は？ 試作（月の顔）</title>
+<meta name="claude:search" content="ねおちレシピの「いまの気分は？」の試作。丘の上の月が、えらんだ気分で表情・満ち欠け・高さを変える。無地とリアルの2案。">
 <style>
 @font-face{font-family:ZM;src:url(fonts/zenmaru-700.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:NS;src:url(fonts/noto-500.woff) format("woff");font-weight:500;font-display:swap}
@@ -26,64 +26,110 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card{margin:18px 20px 0;height:142px;border-radius:18px;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
 .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,22,.05),rgba(8,10,22,.8))}
 .card p{position:absolute;left:16px;bottom:12px;margin:0;z-index:1;font:700 17px/1.4 ZM,sans-serif}.card small{display:block;font:500 12px/1.6 NS,sans-serif;color:color-mix(in srgb,var(--c) 70%,#fff)}
-/* 目：種類ごとに重ねておき、見せるものだけ出す */
-.v{opacity:0;transition:opacity .35s;fill:var(--ey);transform-box:fill-box;transform-origin:center}.v.s{fill:none;stroke:var(--ey);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.look{transition:transform .5s cubic-bezier(.3,.8,.3,1)}.blink .bl{transform:scaleY(.1)}
-.mv{transform-box:fill-box;transform-origin:50% 90%}
-.sleep .mv,.calm .mv,.nap .mv{animation:br 5s ease-in-out infinite}.none .mv,.think .mv,.lonely .mv,.wake .mv{animation:fl 6s ease-in-out infinite}.relax .mv,.stress .mv{animation:sw 4.6s ease-in-out infinite}
-@keyframes br{50%{transform:scale(1.025,1.045)}}@keyframes fl{50%{transform:translateY(-3px)}}@keyframes sw{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
-.rise{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}.shade{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
-.cl{opacity:0;transition:opacity 1.2s}.cl g{animation:dr 16s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-16px)}to{transform:translateX(18px)}}
+
+.sc .scn{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mface{position:absolute;left:calc(78.5% - 20px);top:44px;width:40px;height:40px;padding:0;border:0;background:none;transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.mface .bd{position:absolute;inset:0;transform-origin:50% 62%}
+.mface svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mface .eyes{transition:transform .38s cubic-bezier(.3,.8,.3,1);--ey:#1d2444}.mface .eyes.lt{--ey:#fff3d2}
+.mface .v{opacity:0;fill:var(--ey);transition:opacity .22s ease,transform .1s ease;transform-box:fill-box;transform-origin:center}
+.mface .v.s{fill:none;stroke:var(--ey);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.mface :is(.v-sleep,.v-happy,.v-line,.v-squint,.v-half,.v-narrow){scale:.6}
+.mface[data-eye=open] .v-open{opacity:1}
+.mface[data-eye=big] .v-big{opacity:1}
+.mface[data-eye=sleep] .v-sleep{opacity:1}
+.mface[data-eye=happy] .v-happy{opacity:1}
+.mface[data-eye=half] .v-half{opacity:1}
+.mface[data-eye=line] .v-line{opacity:1}
+.mface[data-eye=narrow] .v-narrow{opacity:1}
+.mface[data-eye=squint] .v-squint{opacity:1}
+.mface[data-eye=wide] .v-wide{opacity:1}
+.mface .eyes.blink :is(.v-open,.v-big,.v-half,.v-narrow,.v-wide){transform:scaleY(.08)}
+.mface[data-b=float] .bd{animation:mf-float 4.2s ease-in-out infinite}
+.mface[data-b=breathe] .bd{animation:mf-breathe 4.8s ease-in-out infinite}
+.mface[data-b=sway] .bd{animation:mf-sway 3.6s ease-in-out infinite}
+.mface[data-b=nod] .bd{animation:mf-nod 2.8s ease-in-out infinite}
+.mface[data-b=tilt] .bd{animation:mf-tilt 5s ease-in-out infinite}
+.mface[data-b=pulse] .bd{animation:mf-pulse 2.4s ease-in-out infinite}
+.mface[data-b=shake] .bd{animation:mf-shake .22s linear infinite}
+.mface[data-b=puff] .bd{animation:mf-puff 2.3s ease-in-out infinite}
+.mface[data-b=droop] .bd{animation:mf-droop 3s ease-in-out infinite}
+@keyframes mf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mf-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes mf-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes mf-nod{0%,100%{transform:translateY(0) rotate(0)}55%{transform:translateY(3px) rotate(7deg)}70%{transform:translateY(2px) rotate(5deg)}}
+@keyframes mf-tilt{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-6deg) translateY(2px)}}
+@keyframes mf-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes mf-shake{0%,100%{transform:translateX(-1.4px)}50%{transform:translateX(1.4px)}}
+@keyframes mf-puff{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes mf-droop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2.5px) rotate(-4deg)}}
+.cl{opacity:0;transition:opacity 1.2s}.cl g{animation:dr 16s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.rf{transition:opacity 1.6s,transform 1.6s cubic-bezier(.4,0,.2,1)}.wv{transform-box:fill-box;transform-origin:center;animation:wv 4.6s ease-in-out infinite}@keyframes wv{0%,100%{transform:translateX(-1.6px) scaleX(.9)}50%{transform:translateX(1.8px) scaleX(1.1)}}.w2{animation-name:w2}@keyframes w2{0%,100%{opacity:.9;transform:scaleX(1)}50%{opacity:.15;transform:scaleX(.6)}}
 .st{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
-.ff{animation:fy 9s ease-in-out infinite}@keyframes fy{25%{transform:translate(7px,-6px)}50%{transform:translate(-3px,-11px);opacity:.35}75%{transform:translate(-8px,-3px)}}
-.z{opacity:0;transition:opacity .8s}.sleep .z,.nap .z{opacity:1}.z text{animation:zz 4.2s ease-in infinite;opacity:0}@keyframes zz{20%{opacity:.75}100%{opacity:0;transform:translate(9px,-20px)}}
 .off *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
-</style></head><body><main class="app"><p class="lead">気分のボタンを押すと、4つの案がいっしょに変わります。もう一度押すと元に戻ります。</p><div id="L"></div></main>
+</style></head><body><main class="app"><p class="lead">気分のボタンを押すと、2つの月がいっしょに変わります。もう一度押すと満月に戻ります。</p><div id="L"></div></main>
 <script>{
 /* 気分ごとの色は、今のアプリのボタンの色に合わせた落ちついたもの */
 const M={none:['','#f1dfae'],sleep:['早く眠る','#7fa8f0','海の底でねむる'],relax:['リラックス','#8fd6b0','森のせせらぎ'],calm:['不安をほどく','#c8b6f2','そよ風の竹林'],stress:['ストレス解消','#f0b27a','夏の夜の田んぼ'],think:['考えごとが止まらない','#9fb4d8','頭を洗い流す雨'],lonely:['さみしい夜','#f2a7b8','となりで眠るネコ'],wake:['夜中に目がさめた','#a9a3e6','もう一度まどろむ'],nap:['ちょっとお昼寝','#a8dca0','木もれ日の昼寝'],focus:['集中','#f2d27a','宇宙ステーション']};
-/* eye=目 / mo=口 / y=月の高さ / sh=欠けぐあい(大きいほど丸い) / cl=雲 / look=目線 */
-const F={none:{eye:'open',mo:'sm',y:0,sh:62,look:[[0,0],[-3,-1],[3,0]]},sleep:{eye:'sleep',mo:'fl',y:20,sh:22,look:[[0,1]]},relax:{eye:'happy',mo:'sm',y:2,sh:70,look:[[0,0]]},calm:{eye:'half',mo:'sm',y:6,sh:44,look:[[0,1],[1,1]]},stress:{eye:'happy',mo:'op',y:-4,sh:80,look:[[0,0]]},think:{eye:'open',mo:'fl',y:-2,sh:34,cl:.9,look:[[-3,-4],[3,-4],[0,-5]]},lonely:{eye:'big',mo:'dn',y:12,sh:28,cl:.35,look:[[-3,3],[-2,2]]},wake:{eye:'half',mo:'o',y:-2,sh:50,look:[[0,0],[3,1],[-2,2]]},nap:{eye:'sleep',mo:'sm',y:14,sh:80,look:[[0,2]]},focus:{eye:'open2',mo:'fl',y:-8,sh:90,look:[[0,0]]}};
-const eye=x=>`<g transform="translate(${x} 0)"><ellipse class="v bl" data-v="open" rx="2.7" ry="3.8"/><circle class="v bl" data-v="big" r="4.1"/><ellipse class="v bl" data-v="open2" rx="3.2" ry="2.3"/><path class="v s" data-v="sleep" d="M-4.6,-1Q0,4 4.6,-1"/><path class="v s" data-v="happy" d="M-4.4,2Q0,-4.6 4.4,2"/><path class="v bl" data-v="half" d="M-3.8,-.4H3.8A3.8,4 0 0 1 -3.8,-.4Z"/></g>`;
-const mouth=`<g transform="translate(0 9)"><path class="v s" data-m="sm" style="stroke-width:2" d="M-3,0Q0,3 3,0"/><path class="v s" data-m="fl" style="stroke-width:2" d="M-1.6,1H1.6"/><path class="v" data-m="op" d="M-3.4,-.5H3.4A3.4,4 0 0 1 -3.4,-.5Z"/><path class="v s" data-m="dn" style="stroke-width:2" d="M-2.6,1.8Q0,-.6 2.6,1.8"/><ellipse class="v" data-m="o" cy="1" rx="1.7" ry="2.1"/></g>`;
-const face=(g,m)=>`<g class="look">${eye(-g)}${eye(g)}${m?mouth:''}</g>`;
+
+/* y=月の沈みぐあい（水平線は88）  / f=光っている割合（1=満月、.3=三日月） / cl=雲 */
+const MOON={none:{y:0,f:1},sleep:{y:14,f:.84},relax:{y:0,f:1},calm:{y:11,f:.28},stress:{y:11,f:.28},think:{y:2,f:.28,cl:.9},lonely:{y:14,f:.26},wake:{y:0,f:.62},nap:{y:12,f:1},focus:{y:-6,f:1}};
+const ACT={none:{eye:'open',b:'float',gaze:5,blink:[1800,4600]},
+ sleep:{eye:'sleep',b:'breathe',fix:[0,2.5]},
+ relax:{eye:'happy',b:'sway',fix:[0,0]},
+ calm:{eye:'half',b:'breathe',gaze:2,blink:[3600,6800]},
+ stress:{seq:[['squint',1150,'shake'],['happy',2300,'puff']],fix:[0,0]},
+ think:{eye:'open',b:'float',path:[[-4,-4],[4,-4],[1,-5],[-3,-3]],blink:[2600,5200]},
+ lonely:{eye:'big',b:'tilt',path:[[-3,3],[2,3.500],[0,2]],blink:[3000,6200]},
+ wake:{seq:[['half',1700,'droop'],['wide',750,'float'],['half',1400,'droop'],['sleep',1200,'droop']],fix:[0,1]},
+ nap:{eye:'sleep',b:'nod',fix:[0,2.5]},
+ focus:{eye:'narrow',b:'pulse',fix:[0,0],blink:[5200,9000]}};
 let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const stars=(n,h)=>Array.from({length:n},()=>`<circle class="st" style="animation-delay:-${(rn()*4).toFixed(1)}s" cx="${(rn()*390).toFixed()}" cy="${(rn()*h).toFixed()}" r="${(.5+rn()*.8).toFixed(1)}" fill="#fff" opacity=".7"/>`).join('');
 const tree=(x,y,r,c)=>`<g fill="${c}"><rect x="${x-.8}" y="${y-r}" width="1.6" height="${r+4}"/><ellipse cx="${x}" cy="${y-r*1.3}" rx="${r*.82}" ry="${r}"/></g>`;
 const hill=()=>{const back='#232a42',fr='#10142400';return `<path fill="#20263d" d="M0,106Q70,86 150,100T300,94T390,98V126H0Z"/>`+[14,36,64,88,196,222,372].map((x,i)=>tree(x,[104,101,97,97,102,100,99][i],[7,9,6,10,7,9,8][i],'#20263d')).join('')+`<path fill="url(#hf)" d="M0,116Q90,104 190,112T390,107V140H0Z"/>`+[24,50,118,138,232,356,380].map((x,i)=>tree(x,[113,111,110,110,112,109,109][i],[6,8,6,7.5,6,8,6][i],'#12172a')).join('')};
-const defs=k=>`<defs><radialGradient id="gl${k}"><stop offset="0" style="stop-color:var(--c);stop-opacity:.5"/><stop offset=".45" style="stop-color:var(--c);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient><linearGradient id="hf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#12172a"/><stop offset=".55" stop-color="#14182a"/></linearGradient>
-<radialGradient id="mo" cx=".4" cy=".34" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f4e8cb"/><stop offset="1" stop-color="#d9c69c"/></radialGradient><clipPath id="mc"><circle r="30"/></clipPath>
-<radialGradient id="li"><stop offset="0" stop-color="#fffdf4"/><stop offset=".34" style="stop-color:color-mix(in srgb,var(--c) 45%,#fffbef)"/><stop offset=".62" style="stop-color:var(--c);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient></defs>`;
-const A=`<svg viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice">${defs('a')}<g class="rise" data-moon><circle cx="306" cy="58" r="104" fill="url(#gla)"/></g>${stars(26,86)}
-<g class="rise" data-moon><g transform="translate(306 58)"><g class="mv" style="--ey:#4a4468"><circle r="30" fill="url(#mo)"/><g fill="#cdb98c" opacity=".33"><circle cx="-17" cy="-12" r="5"/><circle cx="15" cy="-18" r="3.4"/><circle cx="19" cy="13" r="4.4"/><circle cx="-12" cy="20" r="3"/></g><g clip-path="url(#mc)"><path class="shade" fill="#1b2240" opacity=".86" d="M-90,-90H90V90H-90ZM0,-36A36,36 0 1 0 .01,-36Z" fill-rule="evenodd"/></g><g transform="translate(-3 1)">${face(9.5,1)}</g></g></g></g>
-<g class="cl" transform="translate(-14 9)"><g fill="#39415e" opacity=".92"><path d="M262,82a9,9 0 0 1 9,-9a13,13 0 0 1 25,-2a10,10 0 0 1 16,6a7,7 0 0 1 -1,13h-42a8,8 0 0 1 -7,-8z"/><path opacity=".7" d="M318,34a6,6 0 0 1 7,-6a9,9 0 0 1 17,0a7,7 0 0 1 9,11h-28a5,5 0 0 1 -5,-5z"/></g></g>${hill()}</svg>`;
-const Bv=`<svg viewBox="0 0 390 76" preserveAspectRatio="xMidYMid slice">${defs('b')}<circle cx="196" cy="41" r="84" fill="url(#glb)" opacity=".75"/>${[[232,24],[252,50],[284,30],[164,16],[322,52],[348,26]].map(([x,y],i)=>`<g class="ff" style="animation-delay:-${i*1.7}s"><circle cx="${x}" cy="${y}" r="7" fill="url(#glb)"/><circle cx="${x}" cy="${y}" r="1.3" style="fill:color-mix(in srgb,var(--c) 40%,#fff)"/></g>`).join('')}<g transform="translate(196 41)"><g class="mv" style="--ey:#3b3a5c"><circle r="30" fill="url(#li)"/>${face(6.6,0)}</g></g></svg>`;
-const wool=[[-22,2,13],[-15,-10,13],[0,-15,14],[15,-10,13],[22,2,13],[14,11,13],[-14,11,13],[0,12,14],[0,-2,20]];
-const C=`<svg viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice">${defs('c')}<circle cx="300" cy="84" r="92" fill="url(#glc)" opacity=".8"/>${stars(26,80)}${hill()}
-<g transform="translate(300 85)"><g fill="#2c3352"><rect x="-13" y="16" width="5" height="11" rx="2.4"/><rect x="8" y="16" width="5" height="11" rx="2.4"/></g><g class="mv" style="--ey:#f6efdc"><g style="fill:color-mix(in srgb,var(--c) 13%,#f6f2ea);transition:fill 1.2s">${wool.map(w=>`<circle cx="${w[0]}" cy="${w[1]}" r="${w[2]}"/>`).join('')}</g><g transform="translate(0 1)"><path fill="#2c3352" d="M-13,-7q-13,-3 -14,4q4,6 14,3zM13,-7q13,-3 14,4q-4,6 -14,3z"/><path fill="#2c3352" d="M-14,-6a14,12 0 0 1 28,0q0,20 -14,20t-14,-20z"/><g style="fill:color-mix(in srgb,var(--c) 13%,#f6f2ea);transition:fill 1.2s"><circle cx="-7" cy="-14" r="6"/><circle cx="1" cy="-16" r="7"/><circle cx="8" cy="-13.500" r="5.500"/></g><g transform="translate(0 -1) scale(.82)">${face(8.2,0)}</g><path d="M-1.800,8.500Q0,10 1.800,8.500" fill="none" stroke="#8d93b4" stroke-width="1.500" stroke-linecap="round"/></g></g><g class="z" fill="#e9e4d4" font-family="ZM" font-size="11"><text x="24" y="-18">z</text><text x="30" y="-24" style="animation-delay:-2.1s" font-size="8">z</text></g></g></svg>`;
-const D=`<svg viewBox="0 0 390 112" preserveAspectRatio="xMidYMid slice">${defs('d')}<circle cx="292" cy="54" r="98" fill="url(#gld)" opacity=".7"/>${stars(38,104)}<g transform="translate(292 50)"><g class="mv"><path data-ln fill="none" style="stroke:color-mix(in srgb,var(--c) 55%,#fff)" stroke-width="1" stroke-opacity=".6"/><g data-pt></g></g></g></svg>`;
-/* 星座：左目3・右目3・口3 の9つの星を、気分ごとにならべ替える */
-const K={open:[[-26,-8],[-20,-15],[-14,-8]],happy:[[-28,-5],[-20,-15],[-12,-5]],sleep:[[-28,-12],[-20,-5],[-12,-12]],half:[[-28,-9],[-20,-8],[-12,-9]],big:[[-28,-4],[-20,-9],[-13,-14]],open2:[[-28,-9],[-20,-10],[-12,-9]]},KM={sm:[[-13,14],[0,21],[13,14]],fl:[[-9,18],[0,18],[9,18]],op:[[-16,10],[0,25],[16,10]],dn:[[-10,21],[0,15],[10,21]],o:[[-5,18],[0,21],[5,18]]};
-const N=[['a','A　丘の上のお月さま','気分で、月の表情・高さ・満ち欠けが変わります',A],['b','B　ほたるのあかり','輪かくをなくした光。画面を飛ぶ光の仲間に',Bv],['c','C　丘のひつじ','羊を数えるアプリの、いつもいる子',C],['d','D　星座の顔','星がならび替わって表情になります',D]];
+
+const EYES=`<g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><circle class="v v-big" r="6.2"/><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"/><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"/></g><g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><circle class="v v-big" r="6.2"/><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"/><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"/></g>`;
+const scene=k=>`<svg class="scn" viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="gl${k}"><stop offset="0" style="stop-color:var(--c);stop-opacity:.5"/><stop offset=".45" style="stop-color:var(--c);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient></defs><circle data-gl cx="306" cy="66" r="88" fill="url(#gl${k})"/>${stars(26,86)}</svg>`;
+const HZ=88,SR=(()=>{let q=41;return()=>(q=(q*16807)%2147483647)/2147483647})();
+/* 水面の光：横長の波を何本も重ねる。上ほど幅広く、下ほど細く、ところどころ切れる */
+const wave=(x,y,w,h)=>{const n=x-w/2,m=x+w/2,a=(SR()-.5)*h*.9;return `M${n.toFixed(1)},${(y+a*.4).toFixed(1)}Q${(n+w*.22).toFixed(1)},${(y-h*.75).toFixed(1)} ${(x+w*.04).toFixed(1)},${(y-h*.42+a*.3).toFixed(1)}T${m.toFixed(1)},${(y-a*.3).toFixed(1)}Q${(m-w*.24).toFixed(1)},${(y+h*.7).toFixed(1)} ${(x-w*.06).toFixed(1)},${(y+h*.4).toFixed(1)}T${n.toFixed(1)},${(y+a*.4).toFixed(1)}Z`};
+const ROW=[[0,46,2.6],[2.7,54,2.2],[5.3,43,2.5],[8.1,60,2.2],[11,38,2.6],[14,48,2.2],[17.2,30,2.6],[20.4,36,2.1],[23.8,20,2.4],[27.4,25,2],[31.4,12,2]];
+const refl=()=>ROW.map(([y,w,h],i)=>`<g class="wv" style="animation-delay:-${(i*1.37).toFixed(2)}s;animation-duration:${(4.2+i%4*.9).toFixed(1)}s"><path d="${wave(306+(SR()-.5)*5,HZ+1.6+y,w,h)}"/></g>`+(i%2?`<g class="wv w2" style="animation-delay:-${(i*2.1).toFixed(1)}s"><path d="${wave(306+(i%4>1?1:-1)*(w/2+9+SR()*7),HZ+2.6+y,7+SR()*8,1.6)}"/></g>`:'')).join('');
+const front=k=>`<svg class="scn" viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice" style="pointer-events:none"><defs><linearGradient id="hf${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#12172a"/><stop offset=".55" stop-color="#14182a"/></linearGradient><linearGradient id="se${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${HZ}" y2="126"><stop offset="0" style="stop-color:color-mix(in srgb,var(--c) 13%,#1b2442)"/><stop offset="1" stop-color="#14182a"/></linearGradient><clipPath id="sc${k}"><rect x="0" y="${HZ}" width="390" height="38"/></clipPath></defs>
+<g class="cl"><path fill="#414a69" opacity=".95" d="M268,80a6,6 0 0 1 6,-6a8.500,8.500 0 0 1 16,-1.500a6.500,6.500 0 0 1 10.500,4a4.600,4.600 0 0 1 -.6,8.500h-27a5.200,5.200 0 0 1 -4.900,-5z"/></g>
+<rect x="186" y="${HZ}" width="204" height="37" fill="url(#se${k})"/><path d="M186,${HZ}H390" style="stroke:color-mix(in srgb,var(--c) 45%,#2a3354)" stroke-width=".7" stroke-opacity=".6"/>
+<g clip-path="url(#sc${k})"><g class="rf" data-rf fill="#f7ebcb">${refl()}</g></g>
+<path fill="#20263d" d="M0,99Q62,80 130,83T250,102Q214,112 150,126H0Z"/>${[14,36,64,88,196].map((x,i)=>tree(x,[97,92,87,85,92][i],[7,9,6,10,6][i],'#20263d')).join('')}
+<path fill="#20263d" d="M390,84Q374,88 366,94T350,99Q370,102 390,102Z"/>${tree(382,88,7,'#20263d')}
+<path fill="url(#hf${k})" d="M0,113Q70,103 140,108T236,121Q240,126 214,128H0Z"/>${[24,50,118,138].map((x,i)=>tree(x,[110,108,107,108][i],[6,8,6,7.5][i],'#12172a')).join('')}</svg>`;
+/* 月の本体：r=36の円（ボタン40pxの中の72目盛り） */
+const moon=(k,real)=>`<button type="button" class="mface" aria-label="気分の月" data-eye="open" data-b="float"><span class="bd"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><radialGradient id="mo${k}" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".62" stop-color="#f6ebd0"/><stop offset="1" stop-color="#dfcda4"/></radialGradient><clipPath id="lit${k}"><path data-lit/></clipPath><clipPath id="dk${k}"><path data-dk/></clipPath><filter id="sf${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter><clipPath id="cc${k}"><circle cx="36" cy="36" r="36"/></clipPath></defs>
+${real?'<image href="moon.webp" width="72" height="72"/>':`<circle cx="36" cy="36" r="36" fill="url(#mo${k})"/>`}<g clip-path="url(#cc${k})"><path data-sh fill="#1b2446" opacity=".87" filter="url(#sf${k})"/></g>
+<g clip-path="url(#lit${k})"><g class="eyes">${EYES}</g></g><g clip-path="url(#dk${k})"><g class="eyes lt">${EYES}</g></g></svg></span></button>`;
+const N=[['p','1　無地の月','表面の模様なし',0],['q','2　リアルな月','写真のような表面（計算で描いたもの）',1]];
 const L=document.getElementById('L');
-L.innerHTML=N.map(([k,t,d,s])=>`<section class="opt ${k} none"><div class="lab"><b>${t}</b><span>${d}</span></div><div class="sc"><h2>いまの気分は？</h2>${s}</div><div class="chips">${Object.entries(M).slice(1).map(([m,v])=>`<button data-k="${m}" aria-pressed="false">${v[0]}</button>`).join('')}</div><div class="rail"><div class="card"><p><small></small><span></span></p></div></div></section>`).join('');
-const O=[...L.querySelectorAll('.opt')],ln=L.querySelector('[data-ln]'),pt=L.querySelector('[data-pt]');
-pt.innerHTML=Array.from({length:9},(_,i)=>`<g><circle r="6" fill="url(#gld)"/><circle class="st" style="animation-delay:-${i*.7}s;fill:color-mix(in srgb,var(--c) 22%,#fff)" r="${i%3===1?2.4:1.8}"/></g>`).join('');
-const pts=k=>{const f=F[k],e=K[f.eye];return [...e,...e.map(([x,y])=>[-x,y]).reverse(),...KM[f.mo]]};
-const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let P=pts('none'),col=hex(M.none[1]),id=0,cur='none',ts=[];
-const draw=()=>{[...pt.children].forEach((g,i)=>g.setAttribute('transform',`translate(${P[i][0].toFixed(2)} ${P[i][1].toFixed(2)})`));ln.setAttribute('d',[0,3,6].map(i=>'M'+P.slice(i,i+3).map(p=>p.map(v=>v.toFixed(2)).join()).join('L')).join(''));document.documentElement.style.setProperty('--c',`rgb(${col.map(Math.round)})`)};
-function set(k){cur=k;const f=F[k],P0=P.map(p=>p.slice()),c0=col.slice(),P1=pts(k),c1=hex(M[k][1]),t0=performance.now(),me=++id;
-  const st=n=>{if(me!==id)return;const t=Math.min(1,Math.max(0,(n-t0)/1400)),e=t<.5?2*t*t:1-(2-2*t)**2/2;P=P0.map((p,i)=>p.map((v,j)=>v+(P1[i][j]-v)*e));col=c0.map((v,i)=>v+(c1[i]-v)*e);draw();if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st);
-  ts.forEach(clearTimeout);ts=[];const later=(g,m)=>ts.push(setTimeout(g,m));
-  O.forEach(o=>{o.className=o.className.replace(/ (none|sleep|relax|calm|stress|think|lonely|wake|nap|focus|on)\b/g,'')+' '+k+(k==='none'?'':' on');
-    o.querySelectorAll('[data-v]').forEach(e=>e.style.opacity=e.dataset.v===f.eye?1:0);o.querySelectorAll('[data-m]').forEach(e=>e.style.opacity=e.dataset.m===f.mo?1:0);
-    o.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
-    if(k!=='none'){o.querySelector('.card').style.backgroundImage=`url(img/${k}0.jpg)`;o.querySelector('.card small').textContent=M[k][0]+'のミックス';o.querySelector('.card span').textContent=M[k][2]}});
-  L.querySelectorAll('[data-moon]').forEach(m=>m.style.transform=`translateY(${f.y}px)`);L.querySelector('.shade').style.transform=`translate(${-(f.sh>=60?0:(62-f.sh)*.42)}px,${f.sh>=60?0:-3}px)`;L.querySelector('.cl').style.opacity=f.cl||0;
-  let i=0;const g=()=>{const p=f.look[i++%f.look.length];L.querySelectorAll('.look').forEach(e=>e.style.transform=`translate(${p[0]}px,${p[1]}px)`);later(g,1400+Math.random()*1600)};g();
-  const b=()=>{O.forEach(o=>o.classList.add('blink'));later(()=>O.forEach(o=>o.classList.remove('blink')),130);later(b,2600+Math.random()*3600)};O.forEach(o=>o.classList.remove('blink'));later(b,1500)}
-L.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)set(b.dataset.k===cur?'none':b.dataset.k)});
+L.innerHTML=N.map(([k,t,d,re])=>`<section class="opt ${k}"><div class="lab"><b>${t}</b><span>${d}</span></div><div class="sc">${scene(k)}${moon(k,re)}${front(k)}<h2>いまの気分は？</h2></div><div class="chips">${Object.entries(M).slice(1).map(([m,v])=>`<button data-k="${m}" aria-pressed="false">${v[0]}</button>`).join('')}</div><div class="rail"><div class="card"><p><small></small><span></span></p></div></div></section>`).join('');
+const O=[...L.querySelectorAll('.opt')],FS=[...L.querySelectorAll('.mface')],E=[...L.querySelectorAll('.eyes')];
+/* 欠けぐあい：右がわが光る三日月。left=影の形、right=光っている形 */
+const phase=f=>{const R=36,t=1-2*f,rx=Math.abs(t)*R,a=`M36,0A${R},${R} 0 0 0 36,72A${rx},${R} 0 0 ${t>0?0:1} 36,0Z`,b=`M36,0A${R},${R} 0 0 1 36,72A${rx},${R} 0 0 ${t>0?0:1} 36,0Z`;L.querySelectorAll('[data-dk]').forEach(p=>p.setAttribute('d',f>.995?'M0,0':a));L.querySelectorAll('[data-sh]').forEach(p=>p.setAttribute('d',f>.995?'M0,0':`M36,-9H-9V81H36V72A${rx},${R} 0 0 ${t>0?0:1} 36,0Z`));L.querySelectorAll('[data-lit]').forEach(p=>p.setAttribute('d',f>.995?'M-9,-9H81V81H-9Z':b))};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let col=hex(M.none[1]),ph=1,id=0,cur=null,T=[];
+const later=(g,ms)=>{T.push(setTimeout(g,ms))},rnd=(a,b)=>a+Math.random()*(b-a),stop=()=>{T.forEach(clearTimeout);T=[]};
+const look=(x,y)=>E.forEach(e=>e.style.transform=`translate(${x}px,${y}px)`),blink=()=>{E.forEach(e=>e.classList.add('blink'));setTimeout(()=>E.forEach(e=>e.classList.remove('blink')),120)};
+const face=(e,b)=>FS.forEach(f=>{f.dataset.eye=e;f.dataset.b=b});
+function run(k){stop();const a=ACT[k]||ACT.none;
+  if(a.seq){let i=0;const st=()=>{const q=a.seq[i%a.seq.length];face(q[0],q[2]);i++;later(st,q[1])};st()}else face(a.eye,a.b);
+  if(a.fix)look(a.fix[0],a.fix[1]);
+  if(a.gaze){const g=()=>{if(Math.random()<.25)look(0,0);else look(rnd(-a.gaze,a.gaze).toFixed(1),rnd(-a.gaze*.6,a.gaze*.6).toFixed(1));later(g,rnd(900,2600))};later(g,500)}
+  if(a.path){let i=0;const g=()=>{const p=a.path[i++%a.path.length];look(p[0],p[1]);later(g,rnd(1300,2300))};later(g,400)}
+  if(a.blink){const b=()=>{blink();if(Math.random()<.22)later(blink,260);later(b,rnd(a.blink[0],a.blink[1]))};later(b,rnd(700,a.blink[0]))}}
+function set(k){const first=cur===null;cur=k;const m=MOON[k],c0=col.slice(),c1=hex(M[k][1]),p0=ph,t0=performance.now(),me=++id;
+  const st=n=>{if(me!==id)return;const t=Math.min(1,Math.max(0,(n-t0)/1600)),e=t<.5?2*t*t:1-(2-2*t)**2/2;col=c0.map((v,i)=>v+(c1[i]-v)*e);ph=p0+(m.f-p0)*e;phase(ph);document.documentElement.style.setProperty('--c',`rgb(${col.map(Math.round)})`);if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st);
+  FS.forEach(f=>f.style.transform=`translateY(${m.y}px)`);L.querySelectorAll('.cl').forEach(c=>c.style.opacity=m.cl||0);L.querySelectorAll('[data-rf]').forEach(r=>{const z=Math.min(1,Math.max(0,m.y)/14);r.style.opacity=(.3+.5*z+.12*m.f).toFixed(2);r.style.transform=`translate(${(306*(1-(.62+.38*z))).toFixed(1)}px,0) scaleX(${(.62+.38*z).toFixed(2)})`});
+  O.forEach(o=>{o.classList.toggle('on',k!=='none');o.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));if(k!=='none'){o.querySelector('.card').style.backgroundImage=`url(img/${k}0.jpg)`;o.querySelector('.card small').textContent=M[k][0]+'のミックス';o.querySelector('.card span').textContent=M[k][2]}});
+  if(first)run(k);else{stop();look(-4,5);later(()=>run(k),200)}}
+L.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const s=b.closest('.chips').scrollLeft;L.querySelectorAll('.chips').forEach(c=>c.scrollLeft=s);set(b.dataset.k===cur?'none':b.dataset.k)}else if(e.target.closest('.mface'))blink()});
 if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));O.forEach(o=>io.observe(o))}
-draw();set('none');window.__set=set;
+set('none');window.__set=set;
 }</script></body></html>

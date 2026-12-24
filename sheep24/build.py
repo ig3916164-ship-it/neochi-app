@@ -9,7 +9,8 @@ units=[]
 for c in range(100):
     x=load48(f'{W}/sheep500/raw/e{c:03d}.wav');S=[u for u in segs(x,SR,-45,.15,.08)];S=[u for u in S if (u[1]-u[0])/SR>=.12 or rmsdb(x[u[0]:u[1]])>-35]
     g=[(S[j+1][0]-S[j][1])/SR for j in range(len(S)-1)];cut=sorted(sorted(range(len(g)),key=lambda j:-g[j])[:4]);b=[0]+[j+1 for j in cut]+[len(S)]
-    s=[cutw(x,SR,S[b[j]][0],S[b[j+1]-1][1],tail=False) for j in range(5)];units.append((s,rmsdb(np.concatenate(s))))
+    # 476匹：小さな「ぴき」が雑音あつかいで落ちていたので、終わりを0.24秒のばす
+    s=[cutw(x,SR,S[b[j]][0],S[b[j+1]-1][1]+(int(.24*SR) if c*5+j+1==476 else 0),tail=False) for j in range(5)];units.append((s,rmsdb(np.concatenate(s))))
 tl=np.median([l for _,l in units]);allu=[u*10**((tl-l)/20) for s,l in units for u in s];assert len(allu)==500
 asm=lambda us:np.concatenate([np.zeros(int(SR*.6))]+[z for i,u in enumerate(us) for z in ([np.zeros(SR*4)] if i else [])+[u]]+[np.zeros(int(SR*1.5))])
 g=10**((-26-pyln.Meter(SR).integrated_loudness(asm(allu[:100])))/20);g*=min(1,.89/(max(abs(u).max() for u in allu)*g));allu=[u*g for u in allu]
