@@ -122,3 +122,4 @@
     - 確認：/tmp/t30/t.py（仮のR2サーバーでミュージック・羊L・朗読が鳴る）、t2.py（カード・NEW・雲の印）。本物のR2からの取得は、この環境から届かないので未確認
   ・Codemagic ビルド #55 開始：https://codemagic.io/app/6b17b80109e7be3f210c0528/build/6b2c8c9b2ec2fb6a1d440af0
   ・Geminiの絵（カード4枚の背景と線画）は商用条件が未確認のままTestFlightに入れた（公開前に要確認）
+  ・Codemagic ビルド #55 成功（commit 8c30cb2、publishing まで完了、Apple側の処理待ち）
