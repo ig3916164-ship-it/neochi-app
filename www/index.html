@@ -4093,10 +4093,15 @@ function go(tab,opt){opt=opt||{};if(tab==='sound')setTimeout(()=>{try{window.__h
   if(prev!==next){next.style.opacity='';if(prev)next.style.animation='none';next.classList.add('on')}
   document.querySelectorAll('.tonight.swap').forEach(e=>e.classList.remove('swap'));if(curTab==='scene'&&tab!=='scene')leaveScenes();curTab=tab;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab}renderTab(tab);setTimeout(()=>{try{if(curTab===tab)guideFor(tab)}catch(_){}},500);
   if(prev&&prev!==next){next.querySelectorAll('.fadein').forEach(e=>e.classList.remove('fadein'));void next.offsetWidth;next.style.animation='viewFade .22s ease-out both'}try{window.fabSync&&fabSync()}catch(_){}}
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(!curTab||t===curTab){go(t);return}
+  /* 先に光だけ切りかえて1コマ描かせ、そのあとで画面を切りかえる */
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-current',x===b?'page':'false'));requestAnimationFrame(()=>requestAnimationFrame(()=>go(t)))});
 /* 下のメニュー：選んだタブへ光がすべる */
 (function(){const inn=$('#navIn');if(!inn)return;const g=document.createElement('span');g.className='navglow';inn.prepend(g);
-  const mv=()=>{const b=inn.querySelector('button[aria-current="page"]');if(!b){g.style.opacity='0';return}g.style.opacity='';g.classList.toggle('oncenter',b.classList.contains('center'));g.style.width=(b.offsetWidth-8)+'px';g.style.transform=`translateX(${b.offsetLeft+4}px)`};
+  let last=null;const mv=()=>{const b=inn.querySelector('button[aria-current="page"]');if(!b){g.style.opacity='0';return}const ch=b!==last;last=b;
+    if(ch){g.style.transition='none';g.style.opacity='0'}/* 前の場所の光は、すぐ消す */
+    g.classList.toggle('oncenter',b.classList.contains('center'));g.style.width=(b.offsetWidth-8)+'px';g.style.transform=`translateX(${b.offsetLeft+4}px)`;
+    if(ch){void g.offsetWidth;g.style.transition='opacity .26s ease';g.style.opacity=''}else g.style.opacity=''};
   new MutationObserver(mv).observe(inn,{subtree:true,attributes:true,attributeFilter:['aria-current']});addEventListener('resize',mv);requestAnimationFrame(mv);setTimeout(mv,400)})();
 
 function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,scene:renderMixTab,me:renderMe})[t]()}
@@ -10139,5 +10144,13 @@ const _rc=renderCond;renderCond=function(){const r=_rc.apply(this,arguments),b=d
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v===vis)return;vis=v;w.classList.toggle('off',!v);if(v&&cur!==null)run(cur);else stop()}).observe(f);
 try{renderCond()}catch(_){}})();
 </script>
+<style>
+/* ===== 12/24夜：下のメニュー。前に選んでいた項目の光は、ほかをタップした瞬間に消す（つくほうだけ、ふわっと） ===== */
+nav.tabs button,nav.tabs svg{transition:none!important}
+nav.tabs button[aria-current="page"]{transition:color .26s ease!important}
+nav.tabs button[aria-current="page"] svg{transition:fill .26s ease,stroke .26s ease!important}
+nav.tabs button.center .ic{transition:transform .55s cubic-bezier(.22,.61,.36,1)!important}
+nav.tabs button.center[aria-current="page"] .ic{transition:transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .26s ease,background-color .26s ease!important}
+</style>
 </body>
 </html>
