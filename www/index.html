@@ -10047,22 +10047,19 @@ nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,
 .npfbar .npfmore svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
-/* ===== いまの気分は？：見出しの隣のまるい顔 ＋ 下の色の帯 ===== */
-#condBox{--c1:#d2f5e6;--c2:#62dfd4;--c3:#a6ea7c;--c4:#2f8f93}
-#condBox .mfrow{display:flex!important;align-items:center;justify-content:flex-start;gap:14px;min-height:44px}
-.mface{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* ===== いまの気分は？：丘の上の月（12/24採用の6番） ===== */
+#condBox{--mc:#f1dfae}
+#condBox .mmrow{position:relative;display:block!important;height:124px;margin:0 -16px!important;padding:0!important;overflow:visible}
+#condBox .mmrow .mmt{position:absolute;left:16px;bottom:36px;z-index:2;text-shadow:0 1px 8px rgba(20,24,42,.8)}
+.mmsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#condBox .condchips{position:relative;z-index:3}
+.mface{position:absolute;left:calc(78.5% - 25px);top:33px;width:50px;height:50px;padding:0;border:0;background:none;cursor:pointer;transition:transform 1.6s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}
 .mface .bd{position:absolute;inset:0;transform-origin:50% 62%}
-.mface .orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--c2);filter:saturate(1.3) contrast(1.1);-webkit-mask-image:radial-gradient(#000 0 100%);mask-image:radial-gradient(#000 0 100%)}
-.mface .orb i{position:absolute;border-radius:50%;filter:blur(5px);background:var(--c3)}
-.mface .g1{left:52%;top:-16%;width:58%;height:58%;animation:mf-g1 13s ease-in-out infinite}
-.mface .g2{left:-18%;top:30%;width:50%;height:50%;opacity:.95;animation:mf-g2 17s ease-in-out infinite}
-.mface .g3{left:24%;top:66%;width:60%;height:54%;opacity:.95;animation:mf-g3 15s ease-in-out infinite}
-.mface .g4{left:70%;top:44%;width:40%;height:40%;opacity:.85;animation:mf-g2 19s ease-in-out infinite reverse}
-.mface .orb .g5{left:58%;top:60%;width:46%;height:46%;background:var(--c4);opacity:.55;animation:mf-g1 21s ease-in-out infinite reverse}
 .mface svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mface .eyes{transition:transform .38s cubic-bezier(.3,.8,.3,1)}
-.mface .v{opacity:0;fill:#1d2444;transition:opacity .22s ease,transform .1s ease;transform-box:fill-box;transform-origin:center}
-.mface .v.s{fill:none;stroke:#1d2444;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.mmrow [data-gl]{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.mface .eyes{transition:transform .38s cubic-bezier(.3,.8,.3,1);--ey:#1d2444}.mface .eyes.lt{--ey:#fff3d2}
+.mface .v{opacity:0;fill:var(--ey);transition:opacity .22s ease,transform .1s ease;transform-box:fill-box;transform-origin:center}
+.mface .v.s{fill:none;stroke:var(--ey);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .mface :is(.v-sleep,.v-happy,.v-line,.v-squint,.v-half,.v-narrow){scale:.6}
 .mface[data-eye=open] .v-open{opacity:1}
 .mface[data-eye=big] .v-big{opacity:1}
@@ -10074,7 +10071,6 @@ nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,
 .mface[data-eye=squint] .v-squint{opacity:1}
 .mface[data-eye=wide] .v-wide{opacity:1}
 .mface .eyes.blink :is(.v-open,.v-big,.v-half,.v-narrow,.v-wide){transform:scaleY(.08)}
-.mface .hb{fill:none;stroke:#f4f0e6;stroke-width:4.6;stroke-linecap:round}.mface .hc{fill:#f4f0e6}.mface .hi{fill:#cfc8b8}
 .mface[data-b=float] .bd{animation:mf-float 4.2s ease-in-out infinite}
 .mface[data-b=breathe] .bd{animation:mf-breathe 4.8s ease-in-out infinite}
 .mface[data-b=sway] .bd{animation:mf-sway 3.6s ease-in-out infinite}
@@ -10084,9 +10080,6 @@ nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,
 .mface[data-b=shake] .bd{animation:mf-shake .22s linear infinite}
 .mface[data-b=puff] .bd{animation:mf-puff 2.3s ease-in-out infinite}
 .mface[data-b=droop] .bd{animation:mf-droop 3s ease-in-out infinite}
-@keyframes mf-g1{0%,100%{transform:translate(0,0)}50%{transform:translate(-26%,16%)}}
-@keyframes mf-g2{0%,100%{transform:translate(0,0)}50%{transform:translate(20%,-22%)}}
-@keyframes mf-g3{0%,100%{transform:translate(0,0)}50%{transform:translate(-22%,-14%)}}
 @keyframes mf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes mf-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes mf-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
@@ -10096,16 +10089,20 @@ nav.tabs button.center[aria-current="page"] .ic{box-shadow:0 0 0 4px rgba(14,18,
 @keyframes mf-shake{0%,100%{transform:translateX(-1.4px)}50%{transform:translateX(1.4px)}}
 @keyframes mf-puff{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes mf-droop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2.5px) rotate(-4deg)}}
-.mface.off *,html.tabsw .mface *{animation-play-state:paused!important}
-#condBox .condchips button[aria-pressed=true]{background:var(--c2);border-color:var(--c2);color:#1c2230}
-#condBox .condrail{margin-top:10px!important;padding-top:20px!important;padding-bottom:22px!important;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c2) 24%,transparent) 16%,color-mix(in srgb,var(--c4) 22%,transparent) 84%,transparent)}
-@media (prefers-reduced-motion:reduce){.mface *{animation:none!important}}
+.mmcl{opacity:0;transition:opacity 1.2s}
+.mmst{animation:mm-tw 4s ease-in-out infinite}@keyframes mm-tw{50%{opacity:.25}}
+.mmsc.off *,html.tabsw .mmsc *{animation-play-state:paused!important}
+#condBox .condchips button{transition:background .9s,border-color .9s,color .5s}
+#condBox .condchips button[aria-pressed=true]{background:color-mix(in srgb,var(--mc) 30%,#1c2136);border-color:color-mix(in srgb,var(--mc) 75%,transparent);color:#fff}
+#condBox .condrail{margin-top:10px!important;padding-top:20px!important;padding-bottom:22px!important;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--mc) 20%,transparent) 16%,color-mix(in srgb,var(--mc) 13%,transparent) 84%,transparent)}
+html.light #condBox .mmrow{background:#14182a;color:#f2f1f4;border-radius:0 0 18px 18px;overflow:hidden;margin-bottom:12px!important}
+@media (prefers-reduced-motion:reduce){.mmsc *{animation:none!important}}
 </style>
 <script>
-/* いまの気分は？の顔：1つの顔を使い回し、欄が描き直されても動きがとぎれないようにする */
-(()=>{const COL={'none':['#d2f5e6','#62dfd4','#a6ea7c','#2f8f93'],'sleep':['#d6e6ff','#86aef5','#8fdcec','#4a66d0'],'relax':['#ffe2ee','#f5a3c2','#ffc79c','#de6f9c'],'calm':['#eee6ff','#c3b2f5','#9fc6ff','#8f79dc'],
-     'stress':['#ffe8cc','#f3b27a','#f79090','#e07f4a'],'think':['#e6eefa','#a3b8dc','#bcaae8','#6f88c0'],'lonely':['#fdf0e0','#e9c39c','#f4aca2','#cc9468'],'wake':['#e6e3fe','#a9a3ea','#80b6f2','#6f68cc'],
-     'nap':['#e9f9e1','#a9dfa0','#f1e28c','#6dbb7a'],'focus':['#fff6d2','#f3d67c','#f8b56a','#dba63f']};
+/* いまの気分は？の月：1つの景色を使い回し、欄が描き直されても動きがとぎれないようにする */
+(()=>{const COL={"none": "#f1dfae", "sleep": "#7fa8f0", "relax": "#8fd6b0", "calm": "#c8b6f2", "stress": "#f0b27a", "think": "#9fb4d8", "lonely": "#f2a7b8", "wake": "#a9a3e6", "nap": "#a8dca0", "focus": "#f2d27a"};
+/* y=沈みぐあい / f=光っている割合（1=満月） / cl=雲 */
+const MOON={none:{y:0,f:1},sleep:{y:23,f:.8},relax:{y:2,f:1},calm:{y:8,f:.86},stress:{y:4,f:.84},think:{y:-2,f:.84,cl:.9},lonely:{y:17,f:.78},wake:{y:-2,f:.88},nap:{y:17,f:1},focus:{y:-8,f:1}};
 const ACT={none:{eye:'open',b:'float',gaze:5,blink:[1800,4600]},
  sleep:{eye:'sleep',b:'breathe',fix:[0,2.5]},
  relax:{eye:'happy',b:'sway',fix:[0,0]},
@@ -10116,25 +10113,30 @@ const ACT={none:{eye:'open',b:'float',gaze:5,blink:[1800,4600]},
  wake:{seq:[['half',1700,'droop'],['wide',750,'float'],['half',1400,'droop'],['sleep',1200,'droop']],fix:[0,1]},
  nap:{eye:'sleep',b:'nod',fix:[0,2.5]},
  focus:{eye:'narrow',b:'pulse',fix:[0,0],blink:[5200,9000]}};
-const f=document.createElement('button');f.type='button';f.className='mface';f.setAttribute('aria-label','気分の顔');
-f.innerHTML=`<span class="bd"><span class="orb"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><i class="g5"></i></span><svg viewBox="0 0 72 72" aria-hidden="true"><g class="eyes"><g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><circle class="v v-big" r="6.2"/><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"/><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"/></g><g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"/><ellipse class="v v-wide" rx="4.8" ry="6.8"/><circle class="v v-big" r="6.2"/><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"/><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"/><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"/><path class="v s v-line" d="M-5,0 H5"/><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"/><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"/></g></g><g><path class="hb" d="M-1,33 A37,38 0 0 1 73,33"/><rect class="hc" x="-7.5" y="24" width="12" height="25" rx="6"/><rect class="hc" x="67.5" y="24" width="12" height="25" rx="6"/><rect class="hi" x="1.500" y="27" width="3.500" height="19" rx="1.700"/><rect class="hi" x="67" y="27" width="3.500" height="19" rx="1.700"/></g></svg></span>`;
-const eyes=f.querySelector('.eyes');let cur=null,want='none',T=[],vis=true;const later=(fn,ms)=>{T.push(setTimeout(fn,ms))},rnd=(a,b)=>a+Math.random()*(b-a),stop=()=>{T.forEach(clearTimeout);T=[]};
-const look=(x,y)=>{eyes.style.transform=`translate(${x}px,${y}px)`},blink=()=>{eyes.classList.add('blink');setTimeout(()=>eyes.classList.remove('blink'),120)};
-const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let now=COL.none.map(hex),id=0;
-const paint=()=>{const b=document.getElementById('condBox');if(b)now.forEach((c,i)=>b.style.setProperty('--c'+(i+1),`rgb(${c.map(Math.round).join(',')})`))};
-/* 色はパッと変えず、1.4秒かけてじんわり変える */
-function fade(to){const from=now.map(c=>c.slice()),tg=to.map(hex),t0=performance.now(),me=++id;const step=n=>{if(me!==id)return;const t=Math.max(0,Math.min(1,(n-t0)/1400)),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;now=from.map((c,i)=>c.map((v,j)=>v+(tg[i][j]-v)*e));paint();if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const w=document.createElement('span');w.className='mmsc';w.innerHTML=`<svg class="mmsv" viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="mm-glw"><stop offset="0" style="stop-color:var(--mc);stop-opacity:.5"></stop><stop offset=".45" style="stop-color:var(--mc);stop-opacity:.16"></stop><stop offset="1" style="stop-color:var(--mc);stop-opacity:0"></stop></radialGradient></defs><circle data-gl="" cx="306" cy="66" r="88" fill="url(#mm-glw)" style=""></circle><circle class="mmst" style="animation-delay:-0.3s" cx="1" cy="53" r="0.7" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.0s" cx="191" cy="59" r="0.7" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.5s" cx="92" cy="32" r="1.2" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.5s" cx="191" cy="0" r="1.2" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.5s" cx="360" cy="2" r="1.2" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.8s" cx="378" cy="49" r="1.0" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-1.1s" cx="87" cy="18" r="1.0" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.2s" cx="300" cy="60" r="1.1" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.0s" cx="13" cy="9" r="1.2" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.5s" cx="268" cy="77" r="0.5" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.5s" cx="336" cy="85" r="1.3" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.1s" cx="164" cy="21" r="1.1" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.5s" cx="155" cy="20" r="0.8" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.5s" cx="218" cy="30" r="1.0" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.9s" cx="131" cy="62" r="0.8" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.8s" cx="122" cy="85" r="1.3" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.5s" cx="340" cy="79" r="0.7" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.6s" cx="53" cy="43" r="0.9" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.1s" cx="369" cy="41" r="0.6" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-1.8s" cx="65" cy="57" r="0.9" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.2s" cx="198" cy="65" r="0.8" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.0s" cx="10" cy="26" r="0.9" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-0.8s" cx="282" cy="25" r="0.7" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-2.6s" cx="167" cy="6" r="1.1" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.3s" cx="357" cy="78" r="1.0" fill="#fff" opacity=".7"></circle><circle class="mmst" style="animation-delay:-3.8s" cx="10" cy="66" r="1.0" fill="#fff" opacity=".7"></circle></svg><button type="button" class="mface" aria-label="気分の月" data-eye="open" data-b="float" style=""><span class="bd"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><radialGradient id="mm-mow" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffaf0"></stop><stop offset=".62" stop-color="#f6ebd0"></stop><stop offset="1" stop-color="#dfcda4"></stop></radialGradient><clipPath id="mm-litw"><path data-lit="" d="M-9,-9H81V81H-9Z"></path></clipPath><clipPath id="mm-dkw"><path data-dk="" d="M0,0"></path></clipPath><filter id="mm-sfw" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"></feGaussianBlur></filter><clipPath id="mm-ccw"><circle cx="36" cy="36" r="36"></circle></clipPath></defs><image href="img/moon.webp" width="72" height="72"></image><g clip-path="url(#mm-ccw)"><path data-sh="" fill="#1b2446" opacity=".87" filter="url(#mm-sfw)" d="M0,0"></path></g><g clip-path="url(#mm-litw)"><g class="eyes" style=""><g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"></ellipse><ellipse class="v v-wide" rx="4.8" ry="6.8"></ellipse><circle class="v v-big" r="6.2"></circle><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"></path><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"></path><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"></path><path class="v s v-line" d="M-5,0 H5"></path><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"></ellipse><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"></path></g><g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"></ellipse><ellipse class="v v-wide" rx="4.8" ry="6.8"></ellipse><circle class="v v-big" r="6.2"></circle><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"></path><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"></path><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"></path><path class="v s v-line" d="M-5,0 H5"></path><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"></ellipse><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"></path></g></g></g><g clip-path="url(#mm-dkw)"><g class="eyes lt" style=""><g transform="translate(24.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"></ellipse><ellipse class="v v-wide" rx="4.8" ry="6.8"></ellipse><circle class="v v-big" r="6.2"></circle><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"></path><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"></path><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"></path><path class="v s v-line" d="M-5,0 H5"></path><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(12)"></ellipse><path class="v s v-squint" d="M-4,-4 L3.5,0 L-4,4"></path></g><g transform="translate(47.5 37)"><ellipse class="v v-open" rx="4.3" ry="6"></ellipse><ellipse class="v v-wide" rx="4.8" ry="6.8"></ellipse><circle class="v v-big" r="6.2"></circle><path class="v s v-sleep" d="M-5.6,-1.6 Q0,6 5.6,-1.6"></path><path class="v s v-happy" d="M-5.6,3 Q0,-6 5.6,3"></path><path class="v v-half" d="M-4.8,-0.5 H4.8 A4.8,5.2 0 0 1 -4.8,-0.5Z"></path><path class="v s v-line" d="M-5,0 H5"></path><ellipse class="v v-narrow" rx="4.8" ry="2.7" transform="rotate(-12)"></ellipse><path class="v s v-squint" d="M4,-4 L-3.5,0 L4,4"></path></g></g></g></svg></span></button><svg class="mmsv" viewBox="0 0 390 124" preserveAspectRatio="xMidYMax slice" style="pointer-events:none"><defs><linearGradient id="mm-hfw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#12172a"></stop><stop offset=".55" stop-color="#14182a"></stop></linearGradient></defs><g class="mmcl"><path fill="#414a69" opacity=".95" d="M254,86a8,8 0 0 1 8,-8a11,11 0 0 1 21,-2a8.5,8.5 0 0 1 13.5,5a6,6 0 0 1 -.8,11h-35a7,7 0 0 1 -6.7,-6z"></path></g><path fill="#20263d" d="M0,106Q70,86 150,100T300,94T390,98V126H0Z"></path><g fill="#20263d"><rect x="13.2" y="97" width="1.6" height="11"></rect><ellipse cx="14" cy="94.9" rx="5.739999999999999" ry="7"></ellipse></g><g fill="#20263d"><rect x="35.2" y="92" width="1.6" height="13"></rect><ellipse cx="36" cy="89.3" rx="7.38" ry="9"></ellipse></g><g fill="#20263d"><rect x="63.2" y="91" width="1.6" height="10"></rect><ellipse cx="64" cy="89.2" rx="4.92" ry="6"></ellipse></g><g fill="#20263d"><rect x="87.2" y="87" width="1.6" height="14"></rect><ellipse cx="88" cy="84" rx="8.2" ry="10"></ellipse></g><g fill="#20263d"><rect x="195.2" y="95" width="1.6" height="11"></rect><ellipse cx="196" cy="92.9" rx="5.739999999999999" ry="7"></ellipse></g><g fill="#20263d"><rect x="221.2" y="91" width="1.6" height="13"></rect><ellipse cx="222" cy="88.3" rx="7.38" ry="9"></ellipse></g><g fill="#20263d"><rect x="371.2" y="91" width="1.6" height="12"></rect><ellipse cx="372" cy="88.6" rx="6.56" ry="8"></ellipse></g><path fill="url(#mm-hfw)" d="M0,116Q90,104 190,112T390,107V140H0Z"></path><g fill="#12172a"><rect x="23.2" y="107" width="1.6" height="10"></rect><ellipse cx="24" cy="105.2" rx="4.92" ry="6"></ellipse></g><g fill="#12172a"><rect x="49.2" y="103" width="1.6" height="12"></rect><ellipse cx="50" cy="100.6" rx="6.56" ry="8"></ellipse></g><g fill="#12172a"><rect x="117.2" y="104" width="1.6" height="10"></rect><ellipse cx="118" cy="102.2" rx="4.92" ry="6"></ellipse></g><g fill="#12172a"><rect x="137.2" y="102.5" width="1.6" height="11.5"></rect><ellipse cx="138" cy="100.25" rx="6.1499999999999995" ry="7.5"></ellipse></g><g fill="#12172a"><rect x="231.2" y="106" width="1.6" height="10"></rect><ellipse cx="232" cy="104.2" rx="4.92" ry="6"></ellipse></g><g fill="#12172a"><rect x="355.2" y="101" width="1.6" height="12"></rect><ellipse cx="356" cy="98.6" rx="6.56" ry="8"></ellipse></g><g fill="#12172a"><rect x="379.2" y="103" width="1.6" height="10"></rect><ellipse cx="380" cy="101.2" rx="4.92" ry="6"></ellipse></g></svg>`;
+const $q=q=>w.querySelector(q),f=$q('.mface'),E=[...w.querySelectorAll('.eyes')];
+let cur=null,T=[],vis=true;const later=(fn,ms)=>{T.push(setTimeout(fn,ms))},rnd=(a,b)=>a+Math.random()*(b-a),stop=()=>{T.forEach(clearTimeout);T=[]};
+const look=(x,y)=>E.forEach(e=>e.style.transform=`translate(${x}px,${y}px)`),blink=()=>{E.forEach(e=>e.classList.add('blink'));setTimeout(()=>E.forEach(e=>e.classList.remove('blink')),120)};
+/* 影は右がわ。影の中の目は明るい色で描く */
+const sh=$q('[data-sh]'),dk=$q('[data-dk]'),lit=$q('[data-lit]');
+const phase=v=>{const R=36,rx=Math.abs(1-2*v)*R,s=v<.5?1:0,full=v>.995;dk.setAttribute('d',full?'M0,0':`M36,0A36,36 0 0 1 36,72A${rx},36 0 0 ${s} 36,0Z`);sh.setAttribute('d',full?'M0,0':`M36,-9H81V81H36V72A${rx},36 0 0 ${s} 36,0Z`);lit.setAttribute('d',full?'M-9,-9H81V81H-9Z':`M36,0A36,36 0 0 0 36,72A${rx},36 0 0 ${s} 36,0Z`)};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let now=hex(COL.none),ph=1,id=0;
+const paint=()=>{const b=document.getElementById('condBox');if(b)b.style.setProperty('--mc',`rgb(${now.map(Math.round).join(',')})`)};
+/* 色と欠けぐあいは、1.6秒かけてじんわり変える */
+function fade(k){const c0=now.slice(),c1=hex(COL[k]||COL.none),m=MOON[k]||MOON.none,p0=ph,t0=performance.now(),me=++id;
+  f.style.transform=`translateY(${m.y}px)`;$q('[data-gl]').style.transform=`translateY(${m.y-8}px)`;$q('.mmcl').style.opacity=m.cl||0;
+  const step=n=>{if(me!==id)return;const t=Math.max(0,Math.min(1,(n-t0)/1600)),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;now=c0.map((v,i)=>v+(c1[i]-v)*e);const p=p0+(m.f-p0)*e;if(p!==ph){ph=p;phase(ph)}paint();if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function run(k){stop();const a=ACT[k]||ACT.none;
   if(a.seq){let i=0;const st=()=>{const q=a.seq[i%a.seq.length];f.dataset.eye=q[0];f.dataset.b=q[2];i++;later(st,q[1])};st()}else{f.dataset.eye=a.eye;f.dataset.b=a.b}
   if(a.fix)look(a.fix[0],a.fix[1]);
   if(a.gaze){const g=()=>{if(Math.random()<.25)look(0,0);else look(rnd(-a.gaze,a.gaze).toFixed(1),rnd(-a.gaze*.6,a.gaze*.6).toFixed(1));later(g,rnd(900,2600))};later(g,500)}
   if(a.path){let i=0;const g=()=>{const p=a.path[i++%a.path.length];look(p[0],p[1]);later(g,rnd(1300,2300))};later(g,400)}
   if(a.blink){const b=()=>{blink();if(Math.random()<.22)later(blink,260);later(b,rnd(a.blink[0],a.blink[1]))};later(b,rnd(700,a.blink[0]))}}
-function set(k){if(k===cur)return;const first=cur===null;cur=k;fade(COL[k]||COL.none);if(first)run(k);else{stop();look(3,5);/* えらんだほうをちらっと見てから、表情を変える */later(()=>run(k),200)}}
-f.onclick=()=>blink();
-const _rc=renderCond;renderCond=function(){const r=_rc.apply(this,arguments),b=document.getElementById('condBox'),h=b&&b.querySelector('.row-h');if(h){h.classList.add('mfrow');h.append(f);paint();set(condSel||'none')}return r};
+function set(k){if(k===cur)return;const first=cur===null;cur=k;fade(k);if(first)run(k);else{stop();look(-4,5);/* えらんだほうをちらっと見てから、表情を変える */later(()=>run(k),200)}}
+f.onclick=()=>blink();phase(1);
+const _rc=renderCond;renderCond=function(){const r=_rc.apply(this,arguments),b=document.getElementById('condBox'),h=b&&b.querySelector('.row-h');if(h){const t=document.createElement('span');t.className='mmt';t.textContent=h.textContent;h.textContent='';h.classList.add('mmrow');h.append(w,t);paint();set(condSel||'none')}return r};
 /* 見えていない間（ほかのタブ・スクロールの外）は止める */
-if('IntersectionObserver'in window)new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v===vis)return;vis=v;f.classList.toggle('off',!v);if(v&&cur!==null)run(cur);else stop()}).observe(f);
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v===vis)return;vis=v;w.classList.toggle('off',!v);if(v&&cur!==null)run(cur);else stop()}).observe(f);
 try{renderCond()}catch(_){}})();
 </script>
 </body>
