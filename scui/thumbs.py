@@ -2,7 +2,7 @@
 import subprocess,time,sys,re,json
 from playwright.sync_api import sync_playwright
 from PIL import Image
-PICK={'fire':'R1','moon':'A','plane':'T','drive':'K','aurora':'N','tide':'C','deep':'U','train':'B','hearth':'D','riverfire':'C','sunrise':'A'}
+PICK={'fire':'R1','moon':'A','plane':'X1','drive':'K','aurora':'N','tide':'C','deep':'W','train':'B','hearth':'D','riverfire':'C','sunrise':'A'}
 s=subprocess.Popen(['python3','/home/claude/work/tools/swipe_perf/srv.py','8779','/home/claude/work/scn33/page']);time.sleep(.8)
 try:
   with sync_playwright() as pw:

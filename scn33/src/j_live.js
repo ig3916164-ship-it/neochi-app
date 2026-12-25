@@ -113,7 +113,63 @@ const DEEPU_FS=DEEP_FS.replace('float tp=ss(.42,.0,u.y);','float rc=length((u-ve
  .replace('vec2 d=(u-vec2(.53,-.10))*vec2(.5625,1.);float an=atan(d.x,d.y),rr=length(d);float ry=vn(vec2(an*26.+uT*.035,uT*.10))*.6+vn(vec2(an*61.-uT*.05,3.+uT*.16))*.4;','vec2 d=(u-vec2(.5,.5))*vec2(.5625,1.);float rr=length(d);vec2 dq=d/max(rr,.001);float ry=vn(dq*10.+vec2(uT*.05,uT*.09))*.6+vn(dq*23.+vec2(7.-uT*.08,uT*.13))*.4;')
  .replace('ss(1.25,.15,rr)*ss(.02,.25,rr)','ss(.62,.12,rr)*ss(.05,.20,rr)').replace('ss(1.1,.2,rr)','ss(.55,.14,rr)*ss(.03,.16,rr)').replace('(.35+ss(.9,.1,u.y))','(.3+ss(.55,.1,rc))')
  .replace('wc=dp*(.10+.55*lw)+vec3(.0,.006,.012);','wc=dp*(.035+.30*lw)+vec3(.0,.004,.008);/* 逆光なので、ほぼ黒い影 */').replace('void main(){vec2 s=','void main(){float wk=0.;vec2 s=').replace('ed*uWa);}}','ed*uWa);wk=ed*uWa;}}').replace('ry=ss(.42,.86,ry);','ry=ss(.42,.86,ry)*(1.-.6*wk);');
-SC.deep={draw(x,w,h,dpr,t,dt){const S=this,UP=opt.deep!=='A',p=UP?prog('deepU',DEEPU_FS):prog('deep',DEEP_FS),im=tex(UP?'deepU.webp':'deep.webp'),wh=tex('whale.webp',0,null,1);if(!p||!im||!wh)return false;
+/* W（12/25夜）：アニメふうの海。下から見上げて、大きなクジラの影が ななめに横ぎる。エイの影、小さな魚の群れ、光のすじ。（オリジナルの絵。人は入れない） */
+const DEEPW_FS=`in vec2 v;uniform sampler2D uP,uW,uM;uniform vec4 uC,uWh,uMt;uniform vec2 uRes,uWs;uniform float uT,uWa,uMa;out vec4 o;
+void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;
+  /* 水面（上のほう）：ゆらゆら。下へいくほど静か */
+  float tp=ss(.58,.0,u.y);vec2 q=u+tp*.013*(vec2(fbm3(u*vec2(6.,10.)+vec2(uT*.15,uT*.09)),fbm3(u*vec2(6.,10.)+vec2(5.-uT*.12,uT*.11)))-.44);vec3 c=texture(uP,q).rgb;c*=c;
+  /* 水面のきらめき：明るい所が、ちらちら */
+  float lum=dot(c,vec3(.3,.59,.11)),sh=fbm3(u*vec2(9.,16.)+vec2(uT*.35,-uT*.22));c*=1.+tp*ss(.22,.65,lum)*(sh-.45)*1.2;
+  /* 深いほうは、もっと暗い紺へ */
+  float dp=ss(.28,1.,u.y);c*=mix(vec3(1.),vec3(.34,.46,.70),dp);c=mix(c,vec3(.002,.014,.040),dp*dp*.5);
+  vec3 bg=c;float occ=0.;
+  /* エイ（影絵）：ひれを、ゆっくり羽ばたく */
+  if(uMa>0.){vec2 m=(u-uMt.xy)*vec2(.5625,1.);float cs=cos(uMt.w),sn=sin(uMt.w);m=vec2(cs*m.x+sn*m.y,-sn*m.x+cs*m.y)/uMt.z;
+    if(abs(m.x)<.62&&abs(m.y)<.62){float ax=abs(m.x),wg=ss(.06,.42,ax),fp=sin(uT*1.05);m.x=sign(m.x)*ax*(1.+.20*fp*wg);m.y+=wg*ax*.16*fp;
+      vec2 tm=m*vec2(1.25,1.)+.5;vec4 k=texture(uM,tm);float a=k.a*step(0.,tm.x)*step(tm.x,1.)*step(0.,tm.y)*step(tm.y,1.);
+      if(a>.003){float bl=k.r/max(k.a,.001);vec3 mc=mix(vec3(.004,.020,.042),bg*.30,.25+.25*bl);float e=ss(0.,.8,a)*uMa;c=mix(c,mix(mc,bg,.18),e);occ=max(occ,e);}}}
+  /* クジラ（大きな影）：胸びれと尾を、ゆっくり動かす */
+  vec2 w=(u-uWh.xy)*vec2(.5625,1.);float cs=cos(uWh.w),sn=sin(uWh.w);w=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y)/uWh.z;
+  if(uWa>0.&&abs(w.x)<.62&&abs(w.y)<.62){vec2 l=w;float ax=abs(l.x);
+    float fn=ss(.16,.50,ax)*ss(.30,-.05,l.y)*ss(-.20,.02,l.y),fp=sin(uT*.42);l.x=sign(l.x)*(ax+fn*(ax-.16)*.10*fp);l.y+=fn*(ax-.16)*.20*fp;
+    float tl=ss(-.05,-.50,l.y);l.x+=tl*tl*.040*sin(uT*.6+l.y*5.);
+    vec2 tu=l*vec2(uWs.x,1.)+.5;vec4 k=texture(uW,tu);float a=k.a*step(0.,tu.x)*step(tu.x,1.)*step(0.,tu.y)*step(tu.y,1.);
+    if(a>.003){vec3 wc=k.rgb/max(k.a,.001);wc*=wc;float lw=dot(wc,vec3(.3,.59,.11));
+      /* ほぼ影。腹のすじが、水の色でかすかに見える。ふちは、まわりの光がまわりこんで少し明るい */
+      vec3 sil=vec3(.002,.012,.030)+bg*(.025+.17*lw);float rim=1.-ss(.0,.9,textureLod(uW,tu,3.5).a);sil+=bg*rim*.20;
+      float cau=fbm3(l*8.+vec2(uT*.18,uT*.11));sil*=.85+.3*cau;
+      float e=ss(.0,.7,a)*uWa;c=mix(c,mix(sil,bg,uWs.y),e);occ=max(occ,e);}}
+  /* 光のすじ：水面から、ななめ下へ。ゆっくり入れかわる。生きものの影のところは弱く */
+  vec2 d=(u-vec2(.66,-.30))*vec2(.5625,1.);float an=atan(d.x,d.y),rr=length(d);
+  float ry=vn(vec2(an*24.+uT*.030,uT*.08))*.6+vn(vec2(an*58.-uT*.045,3.+uT*.13))*.4;ry=ss(.45,.86,ry);
+  c+=vec3(.20,.50,.56)*ry*ss(1.55,.30,rr)*ss(.18,.42,rr)*.20*(1.-.75*occ);
+  /* ただよう粒 */
+  vec2 p=vec2(s.x*uRes.x/uRes.y,s.y);float pt=0.;for(int L=0;L<3;L++){float l=float(L),sc=20.+l*16.;vec2 g=p*sc+vec2(uT*(.05+.02*l),-uT*(.035+.02*l))+l*17.;vec2 i=floor(g),f=g-i;vec4 r=H4(i+l*31.);pt+=step(.80,r.z)*ss(.085-.02*l,.0,length(f-(.2+.6*r.xy)))*(.25+.75*vn(vec2(uT*.4+r.x*9.,r.y*7.)))*(.5-.12*l);}
+  c+=vec3(.55,.85,.95)*pt*.16*(.4+ss(.9,.1,u.y));
+  vec2 vg=s-.5;c*=1.-dot(vg,vg)*.40;o=vec4(sqrt(max(c,0.))+dth(gl_FragCoord.xy)/255.,1.);}`;
+/* 小さな魚（影絵）：1ぴきずつ小さな四角に描く。頭は右（進む向きに回す）。尾を左右にふる */
+const FSH_VS=`#version 300 es
+layout(location=0) in vec2 p;layout(location=1) in vec4 a;layout(location=2) in vec4 b;uniform vec2 uWH;out vec2 q;flat out vec4 c;void main(){q=p;c=b;float cs=cos(a.w),sn=sin(a.w);vec2 d=vec2(p.x,p.y*.5)*a.z;vec2 s=(a.xy+vec2(cs*d.x-sn*d.y,sn*d.x+cs*d.y))/uWH;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}`;
+const FSH_FS=`in vec2 q;flat in vec4 c;uniform vec3 uCol,uCol2;out vec4 o;void main(){vec2 f=vec2(q.x,q.y*.5);f.y+=sin(c.x+f.x*2.4)*.085*(.95-f.x)*.5;
+  float body=1.-length((f-vec2(.20,0.))/vec2(.64,.20)),tl=f.x<-.36?min((-.36-f.x)*.60+.03-abs(f.y),(f.x+.97)*3.):-1.;
+  float a=max(ss(0.,.16,body),ss(0.,.06,tl))*c.y;o=vec4(mix(uCol,uCol2,c.z)*a,a);}`;
+function fishSchool(I,n0,t,seed,N,sz,T,spread,alpha,w,h){const cyc=floor(t/T),k=(t-cyc*T)/T,r=rng(seed+cyc*131),L=r()<.5,x0=L?-.45:1.45,x1=L?1.45:-.45,y0=.22+r()*.5,y1=.15+r()*.6,cx=.5+(r()-.5)*.3,cy=(y0+y1)/2+(r()-.5)*.45;
+  const B=(a,b,c)=>(1-k)*(1-k)*a+2*(1-k)*k*b+k*k*c,D=(a,b,c)=>2*(1-k)*(b-a)+2*k*(c-b),px=B(x0,cx,x1)*w,py=B(y0,cy,y1)*h,ang=atan2(D(y0,cy,y1)*h,D(x0,cx,x1)*w),ca=cos(ang),sa=sin(ang),fr=rng(seed*7+3),sp=spread*h;
+  for(let i=0;i<N;i++){const u1=fr(),u2=fr(),u3=fr(),u4=fr(),g=(u1+fr()+fr())/3-.5,lx=g*sp*3.4+sin(t*.55+u3*TAU)*sp*.10,ly=((u2+fr())/2-.5)*sp*1.15+sin(t*.8+u4*TAU)*sp*.09,j=(n0+i)*8;
+    I[j]=px+ca*lx-sa*ly;I[j+1]=py+sa*lx+ca*ly;I[j+2]=sz*(.75+.5*u4)*h/844;I[j+3]=ang+sin(t*1.2+u3*9)*.10+(u2-.5)*.10;I[j+4]=t*(7+u4*4)+u3*TAU;I[j+5]=alpha*(.75+.25*u1);I[j+6]=u3*.5;I[j+7]=0}return n0+N}
+function deepW(S,x,w,h,dpr,t,dt){const p=prog('deepW',DEEPW_FS),pf=prog('fsh',FSH_FS,FSH_VS,['p','a','b']),im=tex('deepW.webp'),wh=tex('whale.webp',0,null,1),mn=tex('manta.webp',0,null,1);if(!p||!pf||!im||!wh||!mn)return false;
+  /* クジラ：画面より大きいくらいの影が、90秒ほどかけて ななめに横ぎる。しばらく間をおいて、別の向きでまた来る */
+  if(S.w0==null||t>S.w1){const first=S.w0==null,r=rng((S.wn=(S.wn||0)+1)*7919+29),L=r()<.5,up=r()<.75,sc=.92+r()*.26,yA=up?.95+r()*.25:.05-r()*.25,yB=up?.05-r()*.25:.95+r()*.25,R=.75+sc*.5;
+    S.wa=[L?.5-R/.5625*.62:.5+R/.5625*.62,yA+(up?.35:-.35)*sc];S.wb=[L?.5+R/.5625*.62:.5-R/.5625*.62,yB-(up?.35:-.35)*sc];S.wsc=sc;S.w0=first?t-26:t+14+r()*22;S.wd=86+r()*24;S.w1=S.w0+S.wd}
+  const k=clamp((t-S.w0)/S.wd,0,1),px=mix(S.wa[0],S.wb[0],k),py=mix(S.wa[1],S.wb[1],k)+.008*sin(t*.19),dx=(S.wb[0]-S.wa[0])*.5625,dy=S.wb[1]-S.wa[1],ang=atan2(dx,-dy)+.04*sin(t*.15);
+  /* エイ：上のほうを、50秒ほどで すべるように通る */
+  const MT=74,mc=floor((t+31)/MT),mk=((t+31)-mc*MT)/MT,mr=rng(mc*977+5),mL=mr()<.5,my0=.16+mr()*.30,my1=.12+mr()*.38,msc=.17+mr()*.08,mkk=clamp(mk/.72,0,1),mx=mix(mL?-.35:1.35,mL?1.35:-.35,mkk),my=mix(my0,my1,mkk)+.012*sin(t*.5),mang=atan2((mL?1:-1)*1.7*.5625,-(my1-my0))+.06*sin(t*.31);
+  const q=qual('deepW',dt,PHONE?1.6:min(dpr,2),1),W=w*q|0,H=h*q|0;to(null,W,H);blend(null);
+  use(p,{uP:im,uW:wh,uM:mn,uC:cover(im.w,im.h,w,h),uRes:[W,H],uT:t,uWh:[px,py,S.wsc,ang],uWs:[wh.h/wh.w,.04],uWa:t<S.w0?0:1,uMt:[mx,my,msc,mang],uMa:mk<.72?1:0});quad();
+  /* 魚の群れ：近くの群れ（大きめ）と、遠くの群れ（小さく、うすい） */
+  const I=S.fi||(S.fi=new Float32Array(8*200));let n=0;n=fishSchool(I,n,t+9,11,70,7.5,52,.10,.92,w,h);n=fishSchool(I,n,t+31,23,90,3.6,67,.085,.55,w,h);
+  blend('over');use(pf,{uWH:[w,h],uCol:[.004,.020,.040],uCol2:[.012,.070,.105]});instDraw(pf,I,n);blend(null);return out(x,W,H,w,h)}
+SC.deep={draw(x,w,h,dpr,t,dt){if(opt.deep==='W')return deepW(this,x,w,h,dpr,t,dt);const S=this,UP=opt.deep!=='A',p=UP?prog('deepU',DEEPU_FS):prog('deep',DEEP_FS),im=tex(UP?'deepU.webp':'deep.webp'),wh=tex('whale.webp',0,null,1);if(!p||!im||!wh)return false;
   /* クジラの通り道：70秒ほどかけて画面を横ぎり、しばらく間をおいて、別の向き・大きさでまた来る */
   if(S.t0==null||t>S.t1){const first=S.t0==null,r=rng((S.n=(S.n||0)+1)*7919+13),L=r()<.5,sc=.30+r()*.26,y0=.52+r()*.30,y1=.16+r()*.34;S.a=[L?-.45:1.45,y0];S.b=[L?1.45:-.45,y1];S.sc=sc;if(UP){/* どの向きからでも来て、まん中の光の近くを通る */const an=(L?0:PI)+(r()-.5)*1.7,cx=.5+(r()-.5)*.22,cy=.5+(r()-.5)*.14,R=.80;S.sc=.30+r()*.20;S.a=[cx-cos(an)*R/.5625,cy-sin(an)*R];S.b=[cx+cos(an)*R/.5625,cy+sin(an)*R]}S.t0=first?t-22:t+5+r()*9;S.du=64+r()*22;S.t1=S.t0+S.du}
   const k=clamp((t-S.t0)/S.du,0,1),px=mix(S.a[0],S.b[0],k),py=mix(S.a[1],S.b[1],k)+(UP?.008:.02)*sin(t*.21),dx=(S.b[0]-S.a[0])*.5625,dy=S.b[1]-S.a[1],ang=atan2(dx,-dy)+.05*sin(t*.17);
