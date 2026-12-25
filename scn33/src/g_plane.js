@@ -180,14 +180,31 @@ function plane4(Z,x,w,h,dpr,t,dt){const Q=Object.assign({},PL3[Z.b],Z),F=Q.fr,p=
   to(null,W,H);blend(null);use(p,{uB:bg,uA:fg,uW:w1,uW2:w2,uF:fr,uFr:F?F.r:[-.0075,-.0075,1.015,1.015],uFt:F?F.t[Q.city]:[0,0,0],uC:c,uT:t,uCity:Q.city,uG:[Q.yh,Q.K,Q.tA,0],uV:[(d*.95)%P,(d*.32)%P],uSh:sh,uGn:Q.gn,uWs:[Q.ws[0],Q.ws[1],Q.ws[2],0],uWc:Q.wc,
     uFx:(sin(t*.83)*.0016+sin(t*2.1+1.3)*.0007),uBc:bc,uFl:[Q.tip[0],Q.tip[1],fl,Q.cl*(.9+.1*sin(t*3.))],uRd:Q.rd});quad();return out(x,W,H,w,h)}
 /* ── 夜間飛行⑤（12/25夜・その4）：機体を「夜の明るさ」に直した写真／窓わくは写真／雲は「かさのある雲」を40回たどって描く（ふちが、ふわっと透ける） ── */
-const PL5_FS=`in vec2 v;uniform sampler2D uB,uA,uW,uW2,uF,uH;uniform vec4 uC,uFl,uG,uWs,uFr,uCs,uCp;uniform vec2 uV,uSh,uRd;uniform vec3 uWc,uGn,uFt,uCh,uCa,uCg,uAc,uGd,uFx3;uniform vec2 uNs;uniform vec4 uNg;uniform float uT,uCity,uFx,uBc,uMir;out vec4 o;
+const PL5_FS=`in vec2 v;uniform sampler2D uB,uA,uW,uW2,uF,uH,uM;uniform vec4 uC,uFl,uG,uWs,uFr,uCs,uCp,uCy,uCz;uniform vec2 uV,uSh,uRd;uniform vec3 uWc,uGn,uFt,uCh,uCa,uCg,uAc,uGd,uFx3;uniform vec2 uNs;uniform vec4 uNg;uniform float uT,uCity,uFx,uBc,uMir;out vec4 o;
 vec3 NG(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.59,.11))),uNg.w)*uNg.rgb;}
 vec3 B(vec2 u){vec3 c=texture(uB,u).rgb;return NG(c*c);}
 vec3 A1(vec2 t){vec3 c=texture(uW,t*vec2(1.,.53125),-.5).rgb;return c*c;}
 vec3 rowc(float y){vec3 a=textureLod(uB,vec2(.14,y),5.).rgb,b=textureLod(uB,vec2(.42,y),5.).rgb,c=textureLod(uB,vec2(.68,y),5.).rgb,d=textureLod(uB,vec2(.90,y),5.).rgb;a=(a*a+b*b+c*c+d*d)*.25;return NG(a);}
 void main(){vec2 s=vec2(v.x,1.-v.y),fu=s*uC.xy+uC.zw,u=(fu-uFr.xy)/uFr.zw+uSh,um=vec2(mix(u.x,1.-u.x,uMir),u.y);vec3 c=B(um);float dy=u.y-uG.x,dq=dth(gl_FragCoord.xy),fw=fwidth(u.y);vec3 hz=rowc(uG.x+.012);
-  if(dy>.0008){float K=uG.y,gz=1./(dy*K);vec3 gw,il=rowc(max(u.y,uG.x+.004));
-    if(uCity>.5){vec2 ta=(vec2((u.x-.5)*.5625/dy,gz)+uV)/uG.z,tb=ta*.25;
+  if(dy>.0008){float K=uG.y,gz=1./(dy*K);vec3 gw,cu=vec3(1.),gb=vec3(-1.),il=rowc(max(u.y,uG.x+.004));
+    if(uCity>.5&&uCy.x>.5){/* 夜景⑥（12/25 23:30「もっとリアルに。規則的すぎる」）：ふぞろいな街なみの絵（cityC・cityD）を使い、さらに
+        (1)道をゆるく曲げる (2)町ごとに道の向きを変える（3通り。切りかわる所は、川や緑地の暗い帯にする） (3)暗い地区は弱い灯りが消えて、まばらに。明るい中心部との差を大きく
+        ※ 向きを変える角度と、むらの絵（uH）の大きさは、どれも「128枚でちょうど元にもどる」値だけを使う（長く流しても、とぎれない） */
+      vec2 ta=(vec2((u.x-.5)*.5625/dy,gz)+uV)/uG.z,tb=ta*.25;
+      vec2 wp=ta+(vec2(textureLod(uM,ta*.03125+vec2(.57,.29),4.).g,textureLod(uM,ta*.03125+vec2(.11,.83),4.).g)-.5)*uCy.y;
+      float f1=textureLod(uM,wp*.046875+vec2(.13,.71),3.5).g,f2=textureLod(uM,ta*.03125+vec2(.31,.07),3.).b,f3=textureLod(uM,ta*.015625+vec2(.2,.9),4.).r;
+      vec3 a1=A1(wp),a2=A1(vec2(.75*wp.x-.5*wp.y,.5*wp.x+.75*wp.y)+vec2(.31,.67)),a3=A1(vec2(wp.x+.25*wp.y,wp.y-.25*wp.x)+vec2(.63,.19));
+      vec3 nr=mix(mix(a1,a2,ss(.496,.504,f1)),a3,ss(.30,.36,f2));
+      float rv=max((1.-ss(.004,.017,abs(f1-.5)))*ss(.50,.62,f3),1.-ss(.02,.06,abs(f2-.33)));
+      vec3 bl=textureLod(uW2,tb*vec2(1.,.53125),3.5).rgb;bl*=bl;float M=clamp(dot(bl,vec3(.5,.35,.15))*uCz.x,uCy.z,1.6);
+      nr=max(nr-uCz.w*(1.-ss(.25,.9,M)),0.)*M*(1.-.92*rv)*(1.+.5*ss(3.,9.,gz))*uCz.y;
+      vec3 fa=texture(uW2,tb*vec2(1.,.53125),-1.).rgb,fb=texture(uW2,vec2(tb.x+tb.y,(tb.y-tb.x)*.53125)+vec2(.27,.61),-1.).rgb;
+      vec3 fr=mix(fa*fa,fb*fb*1.25,ss(.30,.36,textureLod(uM,ta*.0078125+vec2(.7,.4),2.).b))*(1.5+1.3*ss(6.,22.,gz))*mix(.30,1.5,ss(.42,.64,f3))*uCz.z;
+      gw=mix(nr,fr,ss(5.,12.,gz))*uGn.x;
+      gw*=.70+.60*vn(ta*128.+vec2(uT*2.3,-uT*1.6));
+      vec3 bc=textureLod(uW2,tb*vec2(1.,.53125),5.5).rgb;bc*=bc*1.3;cu=bc*uCy.w;gb=bc*uGn.x*2.3;
+      float hf=ss(8.,55.,gz);gw=mix(gw,hz*(.5+dot(gw,vec3(2.2))),hf*.8);gb=mix(gb,hz*(.5+dot(gb,vec3(2.2))),hf*.8);
+    }else if(uCity>.5){vec2 ta=(vec2((u.x-.5)*.5625/dy,gz)+uV)/uG.z,tb=ta*.25;
       vec3 a1=A1(ta),a2=A1(vec2(ta.y,-ta.x)+.37);float mk=ss(.40,.60,textureLod(uW2,tb*vec2(.5,.53125)+.21,4.5).g*uGn.z);
       vec3 bl=textureLod(uW2,tb*vec2(1.,.53125),3.5).rgb;float M=clamp(dot(bl*bl,vec3(.5,.35,.15))*uGn.y,.35,1.5);
       vec3 nr=mix(a1,a2,mk)*M*(1.+.5*ss(3.,9.,gz));
@@ -208,14 +225,14 @@ void main(){vec2 s=vec2(v.x,1.-v.y),fu=s*uC.xy+uC.zw,u=(fu-uFr.xy)/uFr.zw+uSh,um
       float c0=uCs.x,A=uCs.y,tC=uCs.z;vec3 rd=vec3((u.x-.5)*.5625*K,-dy*K,1.);
       float ta=(1.-c0-A)/(dy*K),tb=(1.-c0)/(dy*K),dt=(tb-ta)/40.,lod=max(max(log2(dt*length(rd.xz)*2290./tC)+uCs.w,log2(tb/dy*fw*2290./tC)-1.5),0.);
       float t=ta+dt*(.5+dq),T=1.,hp=-1.;vec3 col=vec3(0.);
-      vec3 amb=uCity>.5?uCa:il*uCa,glw=(uCity>.5?vec3(1.):rowc(uG.x-.006))*uCg,hzc=uCity>.5?hz*.55:il;
+      vec3 amb=uCity>.5?uCa:il*uCa,glw=(uCity>.5?cu:rowc(uG.x-.006))*uCg,hzc=uCity>.5?hz*.55:il;
       for(int i=0;i<40;i++){vec2 q=(rd.xz*t+uV)/tC;q=vec2(2.*q.x-q.y,q.x+2.*q.y);float yy=1.-(t-ta)/(tb-ta),h=dot(textureLod(uH,q,lod).rgb,uCh);if(uCh.z>.5)h*=.25+.9*ss(.30,.62,textureLod(uH,q*.125+vec2(.31,.57),max(lod-3.,6.)).r);h+=uCp.z;float d=h-yy;
         if(d>0.){float a=1.-exp(-min(d/uCp.y,1.)*uCp.x),hs=hp<-.5?0.:clamp((hp-h)*uCp.w,-1.,1.);
-          vec3 ci=amb*mix(uGn.z,1.,ss(0.,.85,yy))*(1.+.25*hs)+glw*exp(-d*7.)*ss(.2,.9,yy);
+          vec3 ci=amb*mix(uGn.z,1.,ss(0.,.85,yy))*(1.+.25*hs)+glw*(uCy.x>.5?exp(-max(h,0.)*9.):exp(-d*7.)*ss(.2,.9,yy));
           ci=mix(ci,hzc,(1.-exp(-t*uGn.y)));
           col+=T*a*ci;T*=1.-a;if(T<.02)break;}
         hp=h;t+=dt;}
-      cw=col+T*gw;}
+      cw=col+T*(gb.x<0.?gw:mix(gb,gw,ss(.35,.95,T)));}
     c=mix(c,cw,ss(.0008,.010,dy));}
   /* 星のまたたき（写真の星） */
   float st=ss(.02,.14,dot(c,vec3(.33))-dot(textureLod(uB,um,3.).rgb*textureLod(uB,um,3.).rgb,vec3(.33)));c*=mix(1.,.45+1.1*vn(u*vec2(210.,373.)+vec2(uT*1.9,-uT*1.4)),st*(1.-ss(-.06,-.01,dy)));
@@ -270,12 +287,20 @@ const NS6=Object.assign({},PD6,{fg:'planeR2',ac:[.50,.56,.72],ng:[.070,.098,.170
 Object.assign(PL5,{M1:Object.assign({fr:FRM5.C2,cd:CLD5.sea},NS6),M2:Object.assign({fr:FRM5.D,cd:CLD5.sea},NS6)});
 const NC6=Object.assign({},NS6,{city:1,w:'cityA.webp',w2:'cityB.webp',tA:1.25,P:160,sp:.062,gn:[1.5,9.,2.2],ws:[.6,.30,1.6]});
 Object.assign(PL5,{M3:Object.assign({fr:FRM5.C2},NC6),M4:Object.assign({fr:FRM5.D},NC6)});
-function plane5(Z,x,w,h,dpr,t,dt){const Q=Object.assign({},PL3[Z.b],Z),F=Q.fr,L=Q.cd,p=prog('pl5',PL5_FS),bg=tex(Q.n+'_bg.webp'),fg=tex(Q.fg+'_fg.webp',0,null,1),w1=tex(Q.city?Q.w:'cityB.webp',1),w2=tex(Q.city?Q.w2:'cityB.webp',1),ch=tex('cloudH.webp',1),fr=tex(F.im,0,null,1);if(!p||!bg||!fg||!w1||!w2||!fr||!ch)return false;aniso(w1);aniso(w2);
+/* ⑥（12/25 23:30「夜⑤夜景に雲を足して。夜景をもっとリアルに、規則的すぎる」）：街の絵を、ふぞろいな街なみ（cityC＝近く・cityD＝遠く）に入れかえ、描き方も変えた（上の「夜景⑥」）。
+   cy＝[⑥の描き方を使う, 道の曲げぐあい, 暗い地区の明るさの下限, 雲の下あかりの強さ]  cz＝[地区の明るさの目もり, 近くの明るさ, 遠くの明るさ, 暗い地区で消える灯りの量]
+   雲は街と飛行機のあいだ（c0＝雲の底の高さ。飛行機＝1）。街の上を流れ、ふちは下の街のあかりでほんのり光る。雲の多い時と、晴れて街がよく見える時が、ゆっくり入れかわる。
+   t0＝はじまりの位置（開いてすぐ雲が見える所から始める）。J1＝雲あり  J3＝雲なし。M3（夜⑤ 夜景）は比べる用にそのまま残す */
+const NC7=Object.assign({},NC6,{w:'cityC.webp',w2:'cityD.webp',ht:'cloudS.webp',t0:60,cy:[1,.5,.10,9.],cz:[12.,1.7,.85,.022],ca:[.014,.017,.027],cg:[.17,.115,.07]});
+/* 雲の絵は夜用（cloudS：ふちがちぎれた形）。tC は「160÷(8の倍数×√5)」だけを使う（雲の多い所・少ない所の むら が、長く流してもとぎれないように）：48→1.4907 32→2.2361 24→2.9814 */
+const CLD7={broken:{ch:[0,.20,1],off:-.07,c0:.38,A:.13,tC:1.4907,lb:-.2,kd:.55,soft:.50,sl:4,sp:0,hz:.05,lo:.50}};
+Object.assign(PL5,{J1:Object.assign({fr:FRM5.C2,cd:CLD7.broken},NC7),J3:Object.assign({fr:FRM5.C2},NC7)});
+function plane5(Z,x,w,h,dpr,t,dt){const Q=Object.assign({},PL3[Z.b],Z),F=Q.fr,L=Q.cd,p=prog('pl5',PL5_FS),bg=tex(Q.n+'_bg.webp'),fg=tex(Q.fg+'_fg.webp',0,null,1),w1=tex(Q.city?Q.w:'cityB.webp',1),w2=tex(Q.city?Q.w2:'cityB.webp',1),cm=tex('cloudH.webp',1),ch=Q.ht?tex(Q.ht,1):cm,fr=tex(F.im,0,null,1);if(!p||!bg||!fg||!w1||!w2||!fr||!ch||!cm)return false;aniso(w1);aniso(w2);
   const q=qual('plane5'+Q.city+(L?1:0),dt,PHONE?1.5:min(dpr,2),.9),W=w*q|0,H=h*q|0,f=(t%2.9),fl=((f<.4?exp(-f*18):0)+(f>.2&&f<.7?exp(-(f-.2)*18)*.8:0))*Q.sf,fb=t%1.3,bc=Q.bc*(fb<.5?exp(-fb*7)*min(1,fb*30):0);
-  const c=cover(fr.w,fr.h,w,h,F.fx,.5);if(F.z){c[0]/=F.z;c[1]/=F.z;c[2]=clamp(F.ct[0]-c[0]*.5,0,1-c[0]);c[3]=clamp(F.ct[1]-c[1]*.5,0,1-c[1])}const P=Q.P||128*Q.tA,d=t*((L&&L.sp)||Q.sp),sh=[(sin(t*.31)*.9+sin(t*1.27+1)*.35)/756,(sin(t*.23+2)*1.1+sin(t*1.63)*.4)/1344];
-  to(null,W,H);blend(null);use(p,{uB:bg,uA:fg,uW:w1,uW2:w2,uH:ch,uF:fr,uFr:F.r,uFt:F.t[Q.ft!=null?Q.ft:Q.city],uFx3:[Q.fx3[0],F.rv[Q.ft!=null?Q.ft:Q.city]*Q.fx3[1],Q.fx3[2]],uC:c,uT:t,uCity:Q.city,uG:[Q.yh,Q.K,Q.tA,0],uV:Q.mir?[(d*.91)%P,-((d*.42)%P)]:[(d*.95)%P,(d*.32)%P],uSh:sh,
+  const c=cover(fr.w,fr.h,w,h,F.fx,.5);if(F.z){c[0]/=F.z;c[1]/=F.z;c[2]=clamp(F.ct[0]-c[0]*.5,0,1-c[0]);c[3]=clamp(F.ct[1]-c[1]*.5,0,1-c[1])}const P=Q.P||128*Q.tA,d=(t+(Q.t0||0))*((L&&L.sp)||Q.sp),sh=[(sin(t*.31)*.9+sin(t*1.27+1)*.35)/756,(sin(t*.23+2)*1.1+sin(t*1.63)*.4)/1344];
+  to(null,W,H);blend(null);use(p,{uB:bg,uA:fg,uW:w1,uW2:w2,uH:ch,uM:cm,uF:fr,uFr:F.r,uFt:F.t[Q.ft!=null?Q.ft:Q.city],uFx3:[Q.fx3[0],F.rv[Q.ft!=null?Q.ft:Q.city]*Q.fx3[1],Q.fx3[2]],uC:c,uT:t,uCity:Q.city,uG:[Q.yh,Q.K,Q.tA,0],uV:Q.mir?[(d*.91)%P,-((d*.42)%P)]:[(d*.95)%P,(d*.32)%P],uSh:sh,
     uGn:[Q.gn[0],L?L.hz:0,L?L.lo:.4],uCs:L?[L.c0,L.A,P/max(1,Math.round(P/(L.tC*2.2360680))),L.lb]:[0,0,1,0],uCp:L?[L.kd,L.soft,L.off,L.sl]:[1,1,0,0],uCh:L?L.ch:[1,0,0],uCa:Q.ca||[1,1,1],uCg:Q.cg||[0,0,0],uGd:L&&L.gd?L.gd:[0,0,0],uAc:Q.ac,uMir:Q.mir?1:0,uNs:Q.ns||[0,0],uNg:Q.ng||[1,1,1,0],
-    uWs:[Q.mir?-Q.ws[0]:Q.ws[0],Q.ws[1],Q.ws[2],0],uWc:Q.wc,uFx:(sin(t*.83)*.0016+sin(t*2.1+1.3)*.0007),uBc:bc,uFl:[Q.tip[0],Q.tip[1],fl,Q.cl*(.9+.1*sin(t*3.))],uRd:Q.rd});quad();return out(x,W,H,w,h)}
+    uCy:Q.cy||[0,0,0,0],uCz:Q.cz||[0,0,0,0],uWs:[Q.mir?-Q.ws[0]:Q.ws[0],Q.ws[1],Q.ws[2],0],uWc:Q.wc,uFx:(sin(t*.83)*.0016+sin(t*2.1+1.3)*.0007),uBc:bc,uFl:[Q.tip[0],Q.tip[1],fl,Q.cl*(.9+.1*sin(t*3.))],uRd:Q.rd});quad();return out(x,W,H,w,h)}
 SC.plane={draw(x,w,h,dpr,t,dt){if(PL5[opt.plane])return plane5(PL5[opt.plane],x,w,h,dpr,t,dt);if(PL4[opt.plane])return plane4(PL4[opt.plane],x,w,h,dpr,t,dt);if(PL3[opt.plane])return plane3(PL3[opt.plane],x,w,h,dpr,t,dt);if(PL2[opt.plane])return plane2(PL2[opt.plane],x,w,h,dpr,t,dt);const Q=WING[opt.plane]||WING.A,p=prog('plane',PLANE_FS),im=tex(Q.im,0,null,1);if(!p||!im)return false;const q=qual('plane',dt,PHONE?2:min(dpr,2),1.2),W=w*q|0,H=h*q|0,m=min(w,h)*.05,wx=m,wy=m*1.4,ww=w-m*2,wh=h-m*2.8,rad=min(ww,wh)*.42;
   /* 窓の中に収まるように写真を置く */const A=cover(im.w,im.h,ww,wh),z=Q.z[0],sx=A[0]/z*w/ww,sy=A[1]/z*h/wh,ox=1-A[0]/z-sx*wx/w,oy=1-A[1]/z+Q.z[1]-sy*wy/h;
   const f=(t%2.6),fl=(f<.5?exp(-f*16):0)+(f>.22&&f<.8?exp(-(f-.22)*16)*.8:0);

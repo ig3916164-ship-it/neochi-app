@@ -31,7 +31,7 @@ if miss:print('まだない部品',miss)
 a=s.index("D=json.load(open(");b=s.index("HTML=r'''");s=s[:a]+"R=__R__\n"+s[b:]
 s=s.replace("R=__R__",'R='+repr(R),1)
 r('<title>公式レシピの見せ方 試作</title>','<title>公式レシピの飛び出す絵本</title>')
-r('<small>見せ方の試作</small>','<small>飛び出す絵本（28レシピ）</small>')
+r('<small>見せ方の試作</small>','<small>飛び出す絵本（30レシピ）</small>')
 r("src=\"img/oc${i}.jpg\"","src=\"img/oc${i%10}.jpg\"")
 r("open('site/index.html','w')","open('site8/index.html','w')")
 CSS='''.seg{display:none}

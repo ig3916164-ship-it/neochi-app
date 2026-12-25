@@ -68,9 +68,22 @@ S={
   "left: a pair of big fluffy earmuffs, cream fur with a navy band; right: a vintage brass diving helmet with round windows",
   "left: a large spiral conch seashell; right: a soft translucent jellyfish in cream and dusty rose with trailing tentacles",
   "left: a computer keyboard half wrapped in a soft quilted blanket; right: an old iron anchor with a short length of chain"),
+ # ── 12/25 23:34 に採用された2個（嵐がすぎるまで・ペットとうたたね）。pets だけは動物が主役なので、決まりの文を別にしている
+ 'storm':(['storm_cloud','storm_town','storm_tree','storm_vane','storm_puddle','storm_barrel','storm_moon'],
+  "a wide bank of heavy storm clouds in layered navy and slate-blue paper, with one cream zig-zag lightning bolt coming down from the middle",
+  "left: two narrow townhouses standing side by side, with warm glowing windows and wet shiny tiled roofs; right: a tree bending in the strong wind, its leaves painted in navy and slate blue, with a few leaves blowing off",
+  "left: a brass weather vane with an arrow and compass arms on a short pole; right: a round rain puddle on a patch of cobblestone pavement, with ripple rings and a soft warm reflection",
+  "left: a wooden rain barrel under a short bent downpipe, with water pouring in and a small splash; right: a small cream cloud drifting apart to show a crescent moon and two tiny stars"),
+ 'pets':(['pets_sofa','pets_cat','pets_dog','pets_hamster','pets_bowl','pets_yarn','pets_heart'],
+  "a wide low sofa seen from the front, cream with a navy knitted blanket draped over one arm and two round cushions on it (nobody sitting on it)",
+  "left: a cat curled up asleep in a round wicker basket bed, cream and tan fur; right: a dog asleep lying flat with its chin on its front paws, tan and cream fur with floppy ears",
+  "left: a small wooden hamster hut beside an exercise wheel, with a tiny round cream-and-tan hamster sleeping in the doorway; right: a navy ceramic cat-food bowl full of kibble with a cream fish shape painted on its side and a few pieces of kibble beside it",
+  "left: a ball of dusty-rose yarn with a loose thread and a small felt toy mouse; right: a heart-shaped cushion in dusty rose with a small paw print stitched on it",
+  " Rules: no people, no hands, no human faces, no text or letters, no logos, no shadows on the background. The animals are asleep with simple gently closed eyes. Never use green, teal or yellow-green inside any object."),
 }
 def prompt(k,first=False):
-    n,top,r1,r2,r3=S[k];return (HEAD if first else NEXT)+f"TOP: {top}. ROW 1: {r1}. ROW 2: {r2}. ROW 3: {r3}."+TAIL
+    n,top,r1,r2,r3=S[k][:5];tail=S[k][5] if len(S[k])>5 else TAIL
+    return (HEAD if first else NEXT)+f"TOP: {top}. ROW 1: {r1}. ROW 2: {r2}. ROW 3: {r3}."+tail
 if __name__=='__main__':
     import sys
     for k in sys.argv[1:]:
