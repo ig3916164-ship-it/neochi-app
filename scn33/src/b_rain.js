@@ -8,7 +8,7 @@
 class Rain{
   constructor(o){o=Object.assign({w:390,h:844,max:2600,k:1,rate:60,gx:0,gy:1,slide:.55,seed:7},o);Object.assign(this,o);const N=this.max;this.n=0;this.r=rng(o.seed);
     for(const k of['X','Y','S','VX','VY','RC','SD','MV','OX','OY','TG','TD','WN'])this[k]=new Float32Array(N);this.FL=new Uint8Array(N);
-    this.cs=14;this.gw=Math.ceil(this.w/this.cs)+2;this.gh=Math.ceil(this.h/this.cs)+2;this.hd=new Int32Array(this.gw*this.gh);this.nx=new Int32Array(N);this.film=[];this.acc=0;this.sl=0;this.t=0;this.inst=new Float32Array(N*8);this.fin=new Float32Array(256*8)}
+    this.cs=max(6,14*min(1,this.k/.9));this.gw=Math.ceil(this.w/this.cs)+2;this.gh=Math.ceil(this.h/this.cs)+2;this.hd=new Int32Array(this.gw*this.gh);this.nx=new Int32Array(N);this.film=[];this.acc=0;this.sl=0;this.t=0;this.inst=new Float32Array(N*8);this.fin=new Float32Array(256*8)}
   size(){/* 降ってくる粒の大きさ：ほとんどが小さい */const u=this.r();return this.k*(u<.72?.55+this.r()*.75:u<.95?1.2+this.r()*1.1:2.2+this.r()*1.3)}
   put(x,y,s){if(this.n>=this.max)return -1;const i=this.n++;this.X[i]=x;this.Y[i]=y;this.S[i]=s;this.VX[i]=this.VY[i]=0;this.RC[i]=this.k*(3.3+this.r()*1.9);this.SD[i]=this.r();this.MV[i]=0;this.OX[i]=this.OY[i]=0;this.TG[i]=0;this.TD[i]=0;this.WN[i]=0;this.FL[i]=0;return i}
   del(i){this.FL[i]=2}

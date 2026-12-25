@@ -30,7 +30,8 @@ void main(){vec2 s=vec2(v.x,1.-v.y);vec2 px=s*uRes;vec2 wc=(uWin.xy+uWin.zw)*.5,
   vec3 rim=pn;rim=mix(vec3(.0010),rim,ss(0.,2.4,bv));rim+=vec3(.020,.023,.029)*exp(-pow((bv-4.2)/1.9,2.))*(.35+.65*ss(.25,.85,s.y));rim*=1.-.62*exp(-pow((bv-10.5)/3.4,2.));rim+=vec3(.011,.0125,.0155)*exp(-pow((bv-17.)/4.5,2.))*(.3+.7*ss(.8,.2,s.y));rim+=vec3(.8,.9,1.)*uFlash*.0045*exp(-bv*.10);
   c=mix(rim,c,in_);c=aces(c*1.55);o=vec4(pow(max(c,0.),vec3(1./2.2))+dth(gl_FragCoord.xy)/255.*1.2,1.);}`;
 /* tip:翼端の灯り root:付け根 z:写真の置き方 [大きさ, 上へのずらし]（右下を窓の右下に合わせる） br:明るさ dir:星の流れる向き g:右の翼なら緑 */
-const WING={A:{im:'wingA.webp',tip:[.163,.349],root:[1,.80],z:[.90,0],br:.62,dir:1,g:0},B:{im:'wingB.webp',tip:[.228,.3335],root:[1,.52],z:[.88,.035],br:.66,dir:-1,g:1},C:{im:'wingC.webp',tip:[.0735,.2575],root:[1,.80],z:[.82,0],br:.36,dir:1,g:0},D:{im:'wingD.webp',tip:[.0875,.3715],root:[1,.75],z:[.83,.03],br:.60,dir:-1,g:1}};
+const WING={A:{im:'wingA.webp',tip:[.163,.349],root:[1,.80],z:[.90,0],br:.62,dir:1,g:0},B:{im:'wingB.webp',tip:[.228,.3335],root:[1,.52],z:[.88,.035],br:.66,dir:-1,g:1},C:{im:'wingC.webp',tip:[.0735,.2575],root:[1,.80],z:[.82,0],br:.36,dir:1,g:0},D:{im:'wingD.webp',tip:[.0875,.3715],root:[1,.75],z:[.83,.03],br:.60,dir:-1,g:1},
+ /* E（12/25）：Bと同じ形のエンジンを、本物の比率で小さく */E:{im:'wingE.webp',tip:[.069,.326],root:[1,.52],z:[.76,.10],br:.66,dir:-1,g:1}};
 SC.plane={draw(x,w,h,dpr,t,dt){const Q=WING[opt.plane]||WING.A,p=prog('plane',PLANE_FS),im=tex(Q.im,0,null,1);if(!p||!im)return false;const q=qual('plane',dt,PHONE?2:min(dpr,2),1.2),W=w*q|0,H=h*q|0,m=min(w,h)*.05,wx=m,wy=m*1.4,ww=w-m*2,wh=h-m*2.8,rad=min(ww,wh)*.42;
   /* 窓の中に収まるように写真を置く */const A=cover(im.w,im.h,ww,wh),z=Q.z[0],sx=A[0]/z*w/ww,sy=A[1]/z*h/wh,ox=1-A[0]/z-sx*wx/w,oy=1-A[1]/z+Q.z[1]-sy*wy/h;
   const f=(t%2.6),fl=(f<.5?exp(-f*16):0)+(f>.22&&f<.8?exp(-(f-.22)*16)*.8:0);

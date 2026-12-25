@@ -16,7 +16,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c=textureLod(uB,u,1.6).rgb*.6+textureLo
   /* ガラスのうすいくもり */
   float f=fbm3(u*vec2(3.,5.));vec3 a=textureLod(uB,u,5.5).rgb;c=mix(c,a,.10+.10*f);c+=dth(gl_FragCoord.xy)/255.;o=vec4(c,1.);}`;
 SC.glass={draw(x,w,h,dpr,t,dt,o){const p1=prog('city',CITY_FS),p2=prog('glass',GLASS_FS),bg=tex('city.webp',2)||null;if(!p1||!p2||!bg)return false;
-  const am=clamp(o.rain==null?.35:o.rain,.1,1);if(!this.S||this.w!==w||this.h!==h){this.w=w;this.h=h;const k=clamp(w/390,.45,2);this.S=new Rain({w,h,k,max:3000,rate:60,slide:.5,gy:1,seed:11});this.S.warm(26);this.a=am}
+  const am=clamp(o.rain==null?.35:o.rain,.1,1);if(!this.S||this.w!==w||this.h!==h){this.w=w;this.h=h;const k=clamp(w/390,.45,2)*.44;/* 粒は小さく（前の半分以下）。そのぶん数を増やす */this.S=new Rain({w,h,k,max:8000,rate:330,slide:1.1,gy:1,seed:11});this.S.warm(26);this.a=am}
   this.a+=(am-this.a)*min(1,dt*.5);const S=this.S;S.rate=26+240*this.a*this.a;S.slide=.16+1.5*this.a;S.step(min(dt,.05));
   const q=qual('glass',dt,PHONE?1.7:min(dpr,2),1.1),W=w*q|0,H=h*q|0,T=cover(bg.w,bg.h,w,h),B=fbo('city',W/2,H/2,{mip:1,wrap:2});
   to(B);blend(null);use(p1,{uP:bg,uT:t,uAsp:w/h,uC:T});quad();mips(B);

@@ -469,38 +469,44 @@ function make(kind){const r=getR();if(!r)return null;const KOI=kind==='koi';cons
   function initFish(){for(let i=0;i<NF;i++){let ty;if(KOI)ty=[0,1,6,0,3,2,4,5,1,7,0,2][i%12];else{const k=rnd();ty=k<.40?0:k<.62?2:k<.80?4:k<.90?1:k<.95?5:3}/* 鯉：0紅白 1三色 2山吹 3丹頂 4昭和 5浅黄 6オレンジ 7白写り ／ 金魚：0朱 1更紗 2濃い赤 3黒 4橙 5白に赤 */
       const L=rr(C.len[0],C.len[1])*(ty===3&&!KOI?.9:1);const a=rr(0,TAU);
       fish.push({x:rr(bounds.x0,bounds.x1),z:rr(bounds.z0,bounds.z1),y:rr(C.y[0],C.y[1]),vx:cos(a)*3,vz:sin(a)*3,dx:cos(a),dz:sin(a),ph:rnd()*TAU,bend:0,L,ty,seed:rnd(),ty_:rr(C.y[0],C.y[1]),dart:0,wa:a,sp:0,
-        h:a,w:0,v:KOI?L*rr(.3,.45):rr(3,6),vb:KOI?L*rr(.38,.6):rr(C.speed[0],C.speed[1]),E:.1,mode:0,mt:0,pause:0,pad:.2,fold:0,lean:(rnd()<.5?-1:1)*rr(.15,.32)});}}
-  /* 鯉の泳ぎ（動画に合わせた）：ふだんは体長の0.3〜0.5倍/秒くらいで進み、ときどき尾を強くふって加速して、すーっとすべる。
-     尾をふる速さは進む速さとつり合わせる（その場で尾だけふる、にならないように）。前の鯉のうしろについて列になって泳ぐことも多い */
-  function stepKoi(dt,t){const b=bounds;
+        h:a,w:0,v:KOI?L*rr(.08,.15):rr(3,6),vb:KOI?L*rr(.12,.24):rr(C.speed[0],C.speed[1]),E:.1,mode:0,mt:0,pause:0,pad:.2,fold:0,lean:(rnd()<.5?-1:1)*rr(.15,.32)});}}
+  /* 鯉の泳ぎ（12/25 作り直し）：本物の池の鯉は、あまり動かない。
+     ・ふだんは体長の0.1〜0.25倍/秒でゆっくり進み、長くゆるい弧をえがく（曲がり方は10秒くらいかけて少しずつ変わる）
+     ・よく止まる。止まっている間は、胸びれだけで浮かび、惰性でわずかに流れる
+     ・それぞれ「居場所」があり、そのまわりをうろうろする。居場所は1分ほどかけてゆっくり移る
+     ・画面の外へ出ていくのは、たまに（1匹ずつ、数分に1回くらい）。しばらくすると戻ってくる */
+  function stepKoi(dt,t){const b=bounds,BW=b.x1-b.x0,BH=b.z1-b.z0,RR=min(BW,BH)*.15;
     for(let i=0;i<NF;i++){const f=fish[i];
-      f.wa+=(sin(t*.11+f.seed*40)*.6+sin(t*.047+f.seed*17)*.4)*dt*.05;let lead=null;let gx=cos(f.wa),gz=sin(f.wa);
-      /* 画面の端：先を見て早めに、ゆるい弧で戻る（少しはみ出すのは自然なまま） */
-      /* 画面の少し外までは泳いで行ってよい（池の一部を見ている感じ）。そこで大きな弧で戻る */
-      const bx0=b.x0-f.L*1.0,bx1=b.x1+f.L*1.0,bz0=b.z0-f.L*.7,bz1=b.z1+f.L*.7;
-      const la=f.L*.5+f.v*3,px=f.x+f.dx*la,pz=f.z+f.dz*la,m=f.L*.35,k=3.5/f.L;let out=0;
-      if(px<bx0+m){gx+=(bx0+m-px)*k;out=1}if(px>bx1-m){gx-=(px-bx1+m)*k;out=1}if(pz<bz0+m){gz+=(bz0+m-pz)*k;out=1}if(pz>bz1-m){gz-=(pz-bz1+m)*k;out=1}
-      if(out){f.wa=atan2(sin(f.wa)*.97+((b.z0+b.z1)/2-f.z)*.0004*f.L,cos(f.wa)*.97+((b.x0+b.x1)/2-f.x)*.0004*f.L)}
-      for(let j=0;j<NF;j++){if(j===i)continue;const g=fish[j],dx=g.x-f.x,dz=g.z-f.z,d=hypot(dx,dz)+1e-3,dy=abs(g.y-f.y),md=(f.L+g.L)*.42;
-        if(d<md&&dy<14){const w=(1-d/md)*2.2;gx-=dx/d*w;gz-=dz/d*w;if(f.y<g.y)f.ty_=min(f.ty_,g.y-12)}
-        else if(d<f.L*2.6&&(dx*f.dx+dz*f.dz)/d>.55&&(g.dx*f.dx+g.dz*f.dz)>.15){/* 前を行く鯉のうしろへつく */const tx=g.x-g.dx*g.L*.95-f.x,tz=g.z-g.dz*g.L*.95-f.z,tl=hypot(tx,tz)+1e-3;gx+=tx/tl*.55+g.dx*.35;gz+=tz/tl*.55+g.dz*.35;if(!lead||d<lead.d)lead={g,d}}}
-      /* 曲がる速さは泳ぐ速さに合わせる（体長の1.2倍より小さな円では回らない）。遅い時は胸びれでゆっくり向きを変える */
-      const hd=atan2(gz,gx),dh=atan2(sin(hd-f.h),cos(hd-f.h)),wm=clamp(.85*f.v/f.L,.05,.45),wt=clamp(dh*.45,-wm,wm);
-      f.w+=clamp(wt-f.w,-.6*dt,.6*dt);f.h+=f.w*dt;f.dx=cos(f.h);f.dz=sin(f.h);
-      /* 速さ：ときどき止まって漂う。尾をふる→すべる、をくり返す */
-      if(f.pause>0)f.pause-=dt;else if(rnd()<dt*.012)f.pause=rr(2.5,6);
-      let vt=(f.pause>0?f.L*.07:f.vb*(.8+.3*sin(t*.05+f.seed*9)))*(out?.8:1);if(lead&&f.pause<=0)vt=vt*.5+lead.g.v*(lead.d>f.L*1.4?.62:.48);
-      if(!f.mode&&f.v<vt*.76){f.mode=1;f.mt=rr(1.2,2.8)}
-      if(f.mode){f.mt-=dt;if(f.mt<=0||f.v>vt*1.35)f.mode=0}
-      f.E+=((f.mode?.7:.06)-f.E)*min(1,dt*(f.mode?1.6:1.));
-      const drag=.24;f.v+=(drag*vt*2.1*f.E-drag*f.v)*dt;f.v=max(0,f.v-abs(f.w)*f.v*.3*dt);
+      if(f.hx==null){f.hx=rr(b.x0+BW*.26,b.x1-BW*.26);f.hz=rr(b.z0+BH*.14,b.z1-BH*.14);f.ht=rr(20,70);f.kt=0;f.kap=0;f.ex=0;f.exn=rr(70,320)}
+      f.ht-=dt;if(f.ht<=0){f.ht=rr(45,110);f.hx=clamp(f.hx+rr(-.30,.30)*BW,b.x0+BW*.26,b.x1-BW*.26);f.hz=clamp(f.hz+rr(-.30,.30)*BH,b.z0+BH*.14,b.z1-BH*.14)}
+      f.kt-=dt;if(f.kt<=0){f.kt=rr(7,18);f.kap=rnd()<.3?0:(rnd()<.5?-1:1)*rr(.012,.075)}
+      /* たまの遠出：ほかの鯉が出ていない時だけ */
+      if(f.ex>0){f.ex-=dt;if(f.ex<=0)f.exn=rr(150,420)}else{f.exn-=dt;if(f.exn<=0){let busy=0;for(let j=0;j<NF;j++)if(fish[j].ex>0)busy++;if(busy<1){f.ex=rr(22,36);const a=rr(0,TAU);f.ox=(b.x0+b.x1)/2+cos(a)*(BW*.5+f.L*1.6);f.oz=(b.z0+b.z1)/2+sin(a)*(BH*.5+f.L*1.6)}else f.exn=rr(20,60)}}
+      /* 行き先：居場所のまわりの1点へ、ゆっくり向かう。着いたら、次の行き先を思いつくまで、そこで漂う */
+      const away=f.ex>8;f.tt=(f.tt||0)-dt;if(f.tx==null||f.tt<=0){f.tt=rr(10,28);const a=rr(0,TAU),q=Math.sqrt(rnd());f.tx=clamp(f.hx+cos(a)*q*BW*.30,b.x0+f.L*.55,b.x1-f.L*.55);f.tz=clamp(f.hz+sin(a)*q*BH*.24,b.z0+f.L*.6,b.z1-f.L*.6)}
+      const tx=(away?f.ox:f.tx)-f.x,tz=(away?f.oz:f.tz)-f.z,td=hypot(tx,tz)+1e-3;let gx=tx/td,gz=tz/td;const near=clamp(td/(f.L*1.3),0,1);
+      /* 画面のふち：遠出の時のほかは、鼻先が出る前に内へ向きを変える */
+      let out=0;if(!(f.ex>0)){const la=f.L*.6+f.v*4,px=f.x+f.dx*la,pz=f.z+f.dz*la,m=f.L*.2,k=6/f.L;
+        if(px<b.x0+m){gx+=(b.x0+m-px)*k;out=1}if(px>b.x1-m){gx-=(px-b.x1+m)*k;out=1}if(pz<b.z0+m){gz+=(b.z0+m-pz)*k;out=1}if(pz>b.z1-m){gz-=(pz-b.z1+m)*k;out=1}}
+      /* ほかの鯉：ぶつかる前にそっとよける。重なる時は深さを変える */
+      for(let j=0;j<NF;j++){if(j===i)continue;const g=fish[j],dx=g.x-f.x,dz=g.z-f.z,d=hypot(dx,dz)+1e-3,dy=abs(g.y-f.y),md=(f.L+g.L)*.40;
+        if(d<md&&dy<14){const w=(1-d/md)*.55;gx-=dx/d*w;gz-=dz/d*w;if(f.y<g.y)f.ty_=min(f.ty_,g.y-12)}}
+      /* 曲がる速さ：ゆるい弧（kap）＋行きたい向きへの小さな修正。小回りはしない */
+      const hd=atan2(gz,gx),dh=atan2(sin(hd-f.h),cos(hd-f.h)),wm=clamp(1.3*f.v/f.L,.17,.30),wt=clamp((f.kap*(out?0:.8)+dh*.45)*(.25+.75*near),-wm,wm);/* 着いたあとは、向きもほとんど変えない */
+      f.w+=clamp(wt-f.w,-.40*dt,.40*dt);f.h+=f.w*dt;f.dx=cos(f.h);f.dz=sin(f.h);
+      /* 速さ：よく止まって漂う。動く時は、尾をゆっくりふって→すべる */
+      if(f.pause>0)f.pause-=dt;else if(!away&&!out&&rnd()<dt*.012)f.pause=rr(4,9);
+      const vt=(f.pause>0?f.L*.02:f.L*.02+f.vb*(.78+.3*sin(t*.05+f.seed*9))*near*(abs(dh)>1.3?.3:1))*(away?1.25:1);
+      if(!f.mode&&f.v<vt*.72){f.mode=1;f.mt=rr(1.4,3.2)}
+      if(f.mode){f.mt-=dt;if(f.mt<=0||f.v>vt*1.3)f.mode=0}
+      f.E+=((f.mode?.5:.05)-f.E)*min(1,dt*(f.mode?1.2:.8));
+      const drag=.20;f.v+=(drag*vt*2.9*f.E-drag*f.v)*dt;f.v=max(0,f.v-abs(f.w)*f.v*.3*dt);
       f.x+=f.dx*f.v*dt;f.z+=f.dz*f.v*dt;
-      f.ph+=TAU*(.12+1.1*f.v/f.L+.35*f.E)*pow(55/f.L,.2)*dt;
-      f.bend+=(clamp(.7*f.w/max(f.v,f.L*.12)*f.L,-.6,.6)-f.bend)*min(1,dt*2.5);
-      if(rnd()<dt*.05)f.ty_=rr(C.y[0],C.y[1]);f.y+=(f.ty_-f.y)*min(1,dt*.12);
+      f.ph+=TAU*(.10+1.1*f.v/f.L+.30*f.E)*pow(55/f.L,.2)*dt;
+      f.bend+=(clamp(.7*f.w/max(f.v,f.L*.12)*f.L,-.6,.6)-f.bend)*min(1,dt*2.0);
+      if(rnd()<dt*.03)f.ty_=rr(C.y[0],C.y[1]);f.y+=(f.ty_-f.y)*min(1,dt*.10);
       /* 胸びれ：ゆっくりの時に漕ぐ。速い時はたたむ */
       f.pad+=(clamp(1-f.v/f.L/.22,0,1)*(1-f.E*.7)*.32+abs(f.w)*.25-f.pad)*min(1,dt*1.5);f.fold+=(clamp((f.v/f.L-.3)/.35,0,1)*f.E*.9-f.fold)*min(1,dt*2);
-      
       if(C.WD-f.y<8&&rnd()<dt*.3*(.3+f.E))drops.push([f.x+f.dx*f.L*.42,f.z+f.dz*f.L*.42,.016,.0018])}
     upload()}
   function stepFish(dt,t){const m=KOI?.9:.7;const bx0=bounds.x0,bx1=bounds.x1,bz0=bounds.z0,bz1=bounds.z1;

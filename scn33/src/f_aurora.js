@@ -30,7 +30,7 @@ const AUC_FS=`in vec2 v;uniform sampler2D uP,uM,uA;uniform vec4 uC;uniform vec2 
 vec3 star(vec2 p,float t){vec3 c=vec3(0.);for(int k=0;k<2;k++){float sc=k==0?66.:135.;vec2 g=p*sc,i=floor(g),f=g-i;vec4 r=H4(i+float(k)*91.);float th=k==0?.90:.90;float m=ss(k==0?.060+.055*r.w*r.w:.10,0.,length(f-(.2+.6*r.xy)))*step(th,r.z);float tw=.55+.45*vn(vec2(t*(.7+1.6*r.x),r.y*99.));c+=mix(vec3(.75,.86,1.),vec3(1.,.90,.76),r.x)*m*tw*(k==0?.35+1.1*r.w*r.w:.28);}return c;}
 void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;vec3 ph=texture(uP,u).rgb;ph*=ph;vec4 m=texture(uM,u);float land=m.r,lake=m.g;float asp=uRes.x/uRes.y;
   float e=clamp((uHz-s.y)/uHz,0.,1.);vec3 sky=mix(vec3(.0050,.0120,.0200),vec3(.0016,.0030,.0090),ss(0.,.75,e));sky+=vec3(.004,.012,.012)*exp(-e*9.);
-  vec3 A=texture(uA,s).rgb*uI;float lum=dot(A,vec3(.3,.6,.1));vec3 st=star(vec2(s.x*asp,s.y),uT)*ss(.02,.16,e)*exp(-lum*2.2);
+  vec3 A=texture(uA,s).rgb*uI;float lum=dot(A,vec3(.3,.6,.1));vec3 st=star(vec2(s.x*asp,s.y),uT)*ss(.004,.05,e)*exp(-lum*2.2);
   /* 光のまわりのにじみ */
   vec3 gl=(textureLod(uA,s,3.).rgb*.5+textureLod(uA,s,5.).rgb*.5)*uI;vec3 c=sky+st+A+gl*.13;
   /* 雪山：オーロラの色にうっすら染まる */
@@ -40,7 +40,7 @@ void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;vec3 ph=texture(uP,u).rgb;ph
     float yr=uHz-d*.96+of.y;vec2 rs=vec2(s.x+of.x,clamp(yr,0.,uHz));float lv=1.2+d*9.;vec3 R=textureLod(uA,rs,lv).rgb*uI*.92+sky*.8;vec2 ru=rs*uC.xy+uC.zw;float rl=texture(uM,ru).r;vec3 rp=texture(uP,ru).rgb;rp*=rp;R=mix(R,rp*(vec3(.75)+am*7.),rl);
     float fr=mix(.86,.34,ss(0.,.26,d));vec3 L=ph*(vec3(.55)+am*5.)*.8+R*fr*(1.+n2*.5);c=mix(c,L,lake);}
   c=aces(c*1.18);vec2 vg=s-.5;c*=1.-dot(vg,vg)*.42;o=vec4(pow(max(c,0.),vec3(1./2.15))+dth(gl_FragCoord.xy+3.)/255.,1.);}`;
-SC.aurora={draw(x,w,h,dpr,t,dt,o){const p1=prog('auf',AUF_FS),p2=prog('aur',AUR_FS),p3=prog('auc',AUC_FS),im=tex('aur.webp'),mk=tex('aur_m.webp');if(!p1||!p2||!p3||!im||!mk)return false;
+SC.aurora={draw(x,w,h,dpr,t,dt,o){const p1=prog('auf',AUF_FS),p2=prog('aur',AUR_FS),p3=prog('auc',AUC_FS),nm=opt.aurora==='M'?'aur':'aurN',im=tex(nm+'.webp'),mk=tex(nm+'_m.webp');/* N：山なし（12/25〜の標準） M：雪山あり */if(!p1||!p2||!p3||!im||!mk)return false;
   const q=qual('aurora',dt,PHONE?1.7:min(dpr,2),1),W=w*q|0,H=h*q|0,T=cover(im.w,im.h,w,h),hz=(.6705-T[3])/T[1],aw=w*.62|0,ah=h*.62|0,F=fbo('auf',512,512,{hf:1}),a=fbo('aur0',aw,ah,{hf:1,mip:1}),b=fbo('aur1',aw,ah,{hf:1,mip:1});this.k=(this.k|0)^1;const D=this.k?a:b,E=this.k?b:a,fresh=E.fresh;E.fresh=D.fresh=false;
   blend(null);to(F);use(p1,{uT:t});quad();to(D);use(p2,{uF:F,uH:E,uT:t,uHz:hz,uAsp:w/h,uMix:fresh?0:.80,uFr:(this.n=((this.n|0)+1)%32)});quad();mips(D);
   const I=.50+1.35*(o.a==null?.55:o.a);to(null,W,H);use(p3,{uP:im,uM:mk,uA:D,uC:T,uRes:[W,H],uT:t,uHz:hz,uI:I});quad();return out(x,W,H,w,h)}};
