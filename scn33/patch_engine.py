@@ -25,9 +25,9 @@ def patch(s,strict=True):
     s=s[:i]+"""    /* 流れ星：画面の端から端まで、尾を引いて渡る。通ったあとに、うすい光の筋がしばらく残る */
     if(!S.m&&(S.mw=(S.mw==null?2.5:S.mw)-dt)<=0){const rt=R()<.7,y0=.02+R()*.24;S.m={x0:rt?1.05:-.05,x1:rt?-.05:1.05,y0,y1:Math.min(.56,y0+.05+R()*.24),l:0,L:1.5+R()*1.2,b:.72+R()*.28}}
     if(S.m){const m=S.m;m.l+=dt;const k=m.l/m.L,hd=Math.min(1,k),X=q=>(m.x0+(m.x1-m.x0)*q)*w,Y=q=>(m.y0+(m.y1-m.y0)*q)*h,N=30,fo=Math.max(0,1-(k-1)/.9);x.lineCap='butt';
-      /* 残る筋 */for(let i=0;i<N;i++){const a=i/N*hd,b=(i+1)/N*hd,ag=(k-b)*m.L,al=m.b*.20*Math.exp(-ag*1.5);if(al<.004)continue;x.strokeStyle=`rgba(170,200,255,${al})`;x.lineWidth=.7+ag*.35;x.beginPath();x.moveTo(X(a),Y(a));x.lineTo(X(b),Y(b));x.stroke()}
-      if(k<1.32){const TL=.34;for(let i=0;i<N;i++){const q=i/N,a=k-TL*(1-q),b=k-TL*(1-q-1/N);if(b<0||a>1)continue;const g=q*q*q;x.strokeStyle=`rgba(${190+65*q|0},${212+43*q|0},255,${m.b*g*.95})`;x.lineWidth=.25+.95*q;x.beginPath();x.moveTo(X(Math.max(0,a)),Y(Math.max(0,a)));x.lineTo(X(Math.min(1.02,b)),Y(Math.min(1.02,b)));x.stroke()}
-        if(k<=1.03){const hx=X(k),hy=Y(k);x.globalAlpha=m.b;x.drawImage(sprite(),hx-2.6,hy-2.6,5.2,5.2);x.globalAlpha=m.b*.30;x.drawImage(tint('rgb(170,205,255)'),hx-7,hy-7,14,14);x.globalAlpha=1}}
+      /* 残る筋 */for(let i=0;i<N;i++){const a=i/N*hd,b=(i+1)/N*hd,ag=(k-b)*m.L,al=m.b*.20*Math.exp(-ag*1.5);if(al<.004)continue;x.strokeStyle=`rgba(170,200,255,${al})`;x.lineWidth=.35+ag*.2;x.beginPath();x.moveTo(X(a),Y(a));x.lineTo(X(b),Y(b));x.stroke()}
+      if(k<1.32){const TL=.34;for(let i=0;i<N;i++){const q=i/N,a=k-TL*(1-q),b=k-TL*(1-q-1/N);if(b<0||a>1)continue;const g=q*q*q;x.strokeStyle=`rgba(${190+65*q|0},${212+43*q|0},255,${m.b*g*.95})`;x.lineWidth=.14+.5*q;x.beginPath();x.moveTo(X(Math.max(0,a)),Y(Math.max(0,a)));x.lineTo(X(Math.min(1.02,b)),Y(Math.min(1.02,b)));x.stroke()}
+        if(k<=1.03){const hx=X(k),hy=Y(k);x.globalAlpha=m.b;x.drawImage(sprite(),hx-1.4,hy-1.4,2.8,2.8);x.globalAlpha=m.b*.30;x.drawImage(tint('rgb(170,205,255)'),hx-3.5,hy-3.5,7,7);x.globalAlpha=1}}
       if(k>2.1){S.m=null;S.mw=4+R()*9}}}
 """+s[j:]
     # 5) 雷の夜：街あかりの丸を小さく

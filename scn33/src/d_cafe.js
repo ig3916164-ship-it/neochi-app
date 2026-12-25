@@ -44,7 +44,7 @@ function flick(t){/* 炎の明るさ */const n=(a,b)=>{const i=floor(a),f=a-i,s=
 function rectDraw(p,W,H,x0,y0,x1,y1,U,m){/* 画面(0〜1、上が0)の四角の中だけに描く */const a=floor(x0*W),b=floor((1-y1)*H),c=max(1,floor((x1-x0)*W)),d=max(1,floor((y1-y0)*H));g.viewport(a,b,c,d);blend(m);use(p,U);quad();blend(null);g.viewport(0,0,W,H)}
 SC.cafe={draw(x,w,h,dpr,t,dt,o){const p1=prog('cafewin',CAFE_WIN),p2=prog('cafe',CAFE_FS),p3=prog('cflame',CFLM_FS),p4=prog('steam',STEAM_FS),im=tex('cafe.webp'),mk=tex('cafe_m.webp');if(!p1||!p2||!p3||!p4||!im||!mk)return false;
   /* 雨粒は写真の座標で計算する（幅390ぶん）。窓の範囲だけ */
-  const RW=352,RH=500;if(!this.S){this.S=new Rain({w:RW,h:RH,k:.42,max:6000,rate:300,slide:1.0,seed:23});this.S.warm(26);this.a=.4}
+  const RW=352,RH=500;if(!this.S){this.S=new Rain({w:RW,h:RH,k:.25,max:9000,rate:650,slide:1.6,seed:23});this.S.warm(26);this.a=.4}
   const am=clamp(o.rain==null?.42:max(.25,o.rain),.1,1);this.a+=(am-this.a)*min(1,dt*.5);const S=this.S;S.rate=30+230*this.a*this.a;S.slide=.12+.95*this.a;S.step(min(dt,.05));
   const q=qual('cafe',dt,PHONE?1.8:min(dpr,2),1.1),W=w*q|0,H=h*q|0,T=cover(im.w,im.h,w,h),B=fbo('cafewin',384,688,{mip:1,wrap:2});
   to(B);blend(null);use(p1,{uP:im,uT:t});quad();mips(B);const fk=flick(t);

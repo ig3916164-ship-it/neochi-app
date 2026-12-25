@@ -27,12 +27,19 @@ wat=region*np.clip(blur(blue,3)*.9+bright*.6,0,1);wat=blur(wat,4)
 fern=poly([(430,430),(756,400),(756,760),(560,790),(430,640)],30)*np.clip((a[...,1]-a[...,0])/.04,0,1)
 mask(wat,blur(fern,5),None,'riverfire')
 # --- 海辺の部屋
-im=load('searoom');a=np.asarray(im).astype(np.float32)/255;save(im,'searoom',86)
+im=load('searoom');a=np.asarray(im).astype(np.float32)/255
+import cv2   # 12/25：月のまわりの空に残っていた、圧縮のむら（黒っぽい点々）をならす。月と雲と窓わくは、そのまま
+o=a.copy();md=np.hypot(xx-416,yy-337);lo=cv2.GaussianBlur(a,(0,0),2.2);df=np.abs(lo-cv2.GaussianBlur(a,(0,0),9)).max(-1)
+clean=(((df<.022)|((md>25)&(md<48)))&(md>25)&(yy>262-(xx-300)*.12)&(yy<480)&(xx>268)&(xx<580)&(a[...,2]>a[...,0]+.03)).astype(np.float32);wc=cv2.erode(clean,np.ones((3,3)))
+def fill(sg):return cv2.GaussianBlur(a*wc[...,None],(0,0),sg)/(cv2.GaussianBlur(wc,(0,0),sg)[...,None]+1e-4)
+kr=np.clip((md-30)/35,0,1)[...,None];n=fill(2.6)*(1-kr)+fill(7)*kr;k=cv2.GaussianBlur(cv2.erode(wc,np.ones((3,3))),(0,0),1.5)[...,None];a=a*(1-k)+n*k
+im=Image.fromarray((np.clip(a+(np.random.default_rng(1).random(a.shape)-.5)/255,0,1)*255+.5).astype(np.uint8));save(im,'searoom',95);a=o
 blue=np.clip((a[...,2]-a[...,0]-.02)/.06,0,1)
 sea=rect(168,655,668,850,2)*blur(blue,2);sea=np.where(xx<262,sea*.55,sea);sea=blur(sea,2)
 cur=np.maximum(np.clip((182-xx)/40,0,1)*np.clip((yy-170)/80,0,1)*np.clip((1180-yy)/60,0,1),np.clip((xx-585)/40,0,1)*np.clip((yy-60)/80,0,1)*np.clip((1290-yy)/60,0,1))
 cur=cur*np.clip((lum(a)-.28)/.2,0,1);cur=blur(cur,6)
 sk=rect(186,232,602,650,2)*blur(blue,2);sk=np.where((xx<262)|(xx>598),0,sk)
+sk=sk*np.clip((np.hypot(xx-416,yy-337)-70)/50,0,1)   # 月はゆがませない
 mask(sea,cur,blur(sk,2),'searoom')
 # --- クジラの海
 save(load('deep'),'deep',84)
@@ -41,6 +48,7 @@ g=a[...,1]-np.maximum(a[...,0],a[...,2]);al=1-np.clip((g-.10)/.25,0,1);al=blur(a
 rgb=a.copy();sp=np.clip(g,0,1);rgb[...,1]=np.minimum(rgb[...,1],np.maximum(rgb[...,0],rgb[...,2])*1.02)   # 緑かぶりを取る
 ys,xs=np.where(al>.5);x0,x1,y0,y1=xs.min()-8,xs.max()+8,ys.min()-8,ys.max()+8
 o=np.dstack([rgb,al])[y0:y1,x0:x1];Image.fromarray((o.clip(0,1)*255).astype(np.uint8),'RGBA').save('sc3/whale.webp',quality=88,method=6,exact=True);print('whale',o.shape)
+save(load('deepU'),'deepU',90)
 # --- 夜の電車
 im=load('trainin');a=np.asarray(im).astype(np.float32)/255
 g=a[...,1]-np.maximum(a[...,0],a[...,2]);hole=np.clip((g-.18)/.2,0,1);hole=blur(hole,1.0);al=1-np.clip((hole-.25)/.5,0,1)

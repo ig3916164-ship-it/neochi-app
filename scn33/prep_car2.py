@@ -3,7 +3,7 @@ import numpy as np,cv2,os,sys,json
 sys.argv=['x'];exec(open('prep_plates.py').read().split("for n in ['fire'")[0])
 exec('def keyout'+open('prep_plates.py').read().split('def keyout')[1].split("for n in ['wingA'")[0])
 R={}
-for n,flip in [('carE',1),('carF',1),('carG',1),('trainB',0),('trainC',0),('trainD',0),('carI',0)]:
+for n,flip in [('carJ',0),('carK',0),('carL',0),('carE',1),('carF',1),('carG',1),('trainB',0),('trainC',0),('trainD',0),('carI',0)]:
     if not os.path.exists(f'gm/{n}.png'):continue
     im=rd(n)
     if flip:im=im[:,::-1]
