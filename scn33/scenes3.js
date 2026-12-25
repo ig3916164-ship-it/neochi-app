@@ -382,7 +382,32 @@ void main(){vec2 s=vec2(v.x,1.-v.y);vec2 px=s*uRes;vec2 wc=(uWin.xy+uWin.zw)*.5,
 const WING={A:{im:'wingA.webp',tip:[.163,.349],root:[1,.80],z:[.90,0],br:.62,dir:1,g:0},B:{im:'wingB.webp',tip:[.228,.3335],root:[1,.52],z:[.88,.035],br:.66,dir:-1,g:1},C:{im:'wingC.webp',tip:[.0735,.2575],root:[1,.80],z:[.82,0],br:.36,dir:1,g:0},D:{im:'wingD.webp',tip:[.0875,.3715],root:[1,.75],z:[.83,.03],br:.60,dir:-1,g:1},
  /* E（12/25）：Bと同じ形のエンジンを、本物の比率で小さく */E:{im:'wingE.webp',tip:[.069,.326],root:[1,.52],z:[.76,.10],br:.66,dir:-1,g:1},
  /* F・G（12/25昼）：小さいエンジンの角度ちがい。F ななめ後ろを見下ろす / G ほぼ真横 */F:{im:'wingF.webp',tip:[.083,.262],root:[1,.52],z:[.80,-.03],br:.62,dir:-1,g:1},G:{im:'wingG.webp',tip:[.037,.366],root:[1,.52],z:[.78,.08],br:.60,dir:-1,g:1}};
-SC.plane={draw(x,w,h,dpr,t,dt){const Q=WING[opt.plane]||WING.A,p=prog('plane',PLANE_FS),im=tex(Q.im,0,null,1);if(!p||!im)return false;const q=qual('plane',dt,PHONE?2:min(dpr,2),1.2),W=w*q|0,H=h*q|0,m=min(w,h)*.05,wx=m,wy=m*1.4,ww=w-m*2,wh=h-m*2.8,rad=min(ww,wh)*.42;
+/* ---------- 写真の夜間飛行（12/25夜） P 夜明け前 / Q 夜の街 ----------
+   本物の「窓から見たエンジンと翼」の写真を土台にする。機体は動かさず、下の雲（街）だけが後ろへ流れる。
+   手前ほど速く、水平線の近くはほとんど動かない。星と街の灯りはまたたき、翼の先の白い灯りが、ときどき光る */
+const PL2_FS=`in vec2 v;uniform sampler2D uB,uA,uM;uniform vec4 uC,uFl;uniform vec2 uRes,uDr;uniform float uT,uCity;out vec4 o;
+vec3 B(vec2 u){vec3 c=texture(uB,u).rgb;return c*c;}
+void main(){vec2 s=vec2(v.x,1.-v.y),u=s*uC.xy+uC.zw;vec3 m=texture(uM,u).rgb;vec3 c;
+  if(m.r>.004){/* 2枚を交互に重ねて、つなぎ目なく流しつづける */float ph=uT/uDr.y+vn(u*vec2(4.,6.))*.7,a=fract(ph),b=fract(ph+.5),wa=1.-abs(2.*a-1.);vec2 dr=vec2(.94,-.30)*uDr.x*uDr.y*m.r;
+    c=mix(B(u-dr*(b-.5)),B(u-dr*(a-.5)),ss(0.,1.,wa));
+    /* 街の灯り：1つずつ、ちらちら */
+    if(uCity>.5){vec2 g=(u-vec2(.94,-.30)*uDr.x*uT*m.r)*vec2(756.,1344.);float tw=.72+.5*vn(g*.55+vec2(uT*2.3,-uT*1.7))*(.6+.8*vn(g*.21+vec2(-uT*1.1,uT*.8)));float L=dot(c,vec3(.3,.59,.11));c*=mix(1.,tw,ss(.02,.14,L)*m.g);}}
+  else c=B(u);
+  /* 星のまたたき */
+  float st=ss(.02,.14,dot(c,vec3(.33))-dot(textureLod(uB,u,3.).rgb*textureLod(uB,u,3.).rgb,vec3(.33)));c*=mix(1.,.45+1.1*vn(u*vec2(210.,373.)+vec2(uT*1.9,-uT*1.4)),st*m.b);
+  /* 機体 */
+  vec4 k=texture(uA,u);vec3 ac=k.rgb/max(k.a,.001);ac*=ac;
+  /* 翼の先の白い灯り（2回ずつ光る）：近くの機体も一瞬だけ照らす */
+  float d=length((u-uFl.xy)*vec2(.5625,1.));ac*=1.+uFl.z*1.6*exp(-d*d*60.);
+  c=mix(c,ac,k.a);c+=vec3(.9,.95,1.)*uFl.z*(exp(-d*d*90000.)*1.6+exp(-d*d*2500.)*.10);
+  /* 緑の灯り（つきっぱなし、わずかにゆらぐ） */
+  float dg=length((u-uFl.xy-vec2(.004,.004))*vec2(.5625,1.));c+=vec3(.15,1.,.45)*uFl.w*(exp(-dg*dg*160000.)*.9+exp(-dg*dg*9000.)*.05);
+  vec2 vg=s-.5;c*=1.-dot(vg,vg)*.35;o=vec4(sqrt(max(c,0.))+dth(gl_FragCoord.xy)/255.,1.);}`;
+const PL2={P:{n:'planeP',sp:.0085,pe:6.5,tip:[.459,.402],city:0,gn:.5},Q:{n:'planeQ',sp:.0062,pe:7,tip:[.459,.402],city:1,gn:0}};
+function plane2(Q,x,w,h,dpr,t,dt){const p=prog('pl2',PL2_FS),bg=tex(Q.n+'_bg.webp'),fg=tex(Q.n+'_fg.webp',0,null,1),mk=tex(Q.n+'_m.webp');if(!p||!bg||!fg||!mk)return false;
+  const q=qual('plane2',dt,PHONE?1.6:min(dpr,2),1),W=w*q|0,H=h*q|0,f=(t%3.1),fl=(f<.4?exp(-f*18):0)+(f>.2&&f<.7?exp(-(f-.2)*18)*.8:0);
+  to(null,W,H);blend(null);use(p,{uB:bg,uA:fg,uM:mk,uC:cover(bg.w,bg.h,w,h,.42,.5),uRes:[W,H],uT:t,uDr:[Q.sp,Q.pe],uCity:Q.city,uFl:[Q.tip[0],Q.tip[1],fl,Q.gn*(.9+.1*sin(t*3.))]});quad();return out(x,W,H,w,h)}
+SC.plane={draw(x,w,h,dpr,t,dt){if(PL2[opt.plane])return plane2(PL2[opt.plane],x,w,h,dpr,t,dt);const Q=WING[opt.plane]||WING.A,p=prog('plane',PLANE_FS),im=tex(Q.im,0,null,1);if(!p||!im)return false;const q=qual('plane',dt,PHONE?2:min(dpr,2),1.2),W=w*q|0,H=h*q|0,m=min(w,h)*.05,wx=m,wy=m*1.4,ww=w-m*2,wh=h-m*2.8,rad=min(ww,wh)*.42;
   /* 窓の中に収まるように写真を置く */const A=cover(im.w,im.h,ww,wh),z=Q.z[0],sx=A[0]/z*w/ww,sy=A[1]/z*h/wh,ox=1-A[0]/z-sx*wx/w,oy=1-A[1]/z+Q.z[1]-sy*wy/h;
   const f=(t%2.6),fl=(f<.5?exp(-f*16):0)+(f>.22&&f<.8?exp(-(f-.22)*16)*.8:0);
   to(null,W,H);blend(null);use(p,{uW:im,uC:[sx,sy,ox,oy],uRes:[W,H],uWin:[wx*q,wy*q,(wx+ww)*q,(wy+wh)*q],uRad:rad*q,uPx:q,uT:t,uTip:Q.tip,uRoot:Q.root,uDir:Q.dir,uGreen:Q.g,uFlash:fl,uBr:Q.br});quad();return out(x,W,H,w,h)}};
