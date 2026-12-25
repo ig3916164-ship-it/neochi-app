@@ -1,3 +1,4 @@
+# 【v3 12/25 22:31】決まった形 M を先頭に足した（上に横スクロールのアイコン → カード＝Bの2列タイル／一覧＝Kの帯 の切りかえ。いまのアプリと同じ並び）。前の版は build_v2.py・build_v1.py
 # けしきシーン（下のタブ「おすすめ」→「シーン」）の見せ方の試作 v2：A〜D（12/25夜）＋E〜L（12/25深夜、カード型など）を切りかえて比べる
 import json,re,shutil,os
 L=json.load(open('list.json'));H=open('/home/claude/neochi-app/www/index.html',encoding='utf8').read()
@@ -123,6 +124,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* 下のタブ（見本） */
 .tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;z-index:30;display:flex;background:rgba(20,24,42,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
 .tab span{flex:1;text-align:center;font-size:10px;color:var(--mu)}.tab svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tab .on{color:var(--gold)}
+/* M：決まった形（いまのアプリと同じ並び：上に横スクロールのアイコン → カード／一覧の切りかえ） */
+.M .strip{overflow-x:auto;scrollbar-width:none;padding:2px 14px 8px}.M .strip::-webkit-scrollbar{display:none}
+.M .arow{display:flex;gap:10px;width:max-content}.M .arow.r2{margin:9px 0 0 37px}
+.M .av{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.M .av .ic{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(236,213,146,.42);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.M .av .an{font-size:10.5px;color:var(--mu);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+.M .sech{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px}.M .sech b{font-size:16px}
+.M .vsw{display:flex;gap:2px;background:rgba(255,255,255,.06);border-radius:13px;padding:3px}
+.M .vsw button{width:44px;height:38px;border-radius:10px;display:grid;place-items:center}
+.M .vsw svg{width:19px;height:19px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.M .vsw button[aria-pressed=true]{background:rgba(236,213,146,.16)}.M .vsw button[aria-pressed=true] svg{stroke:var(--gold)}
+.M .vsw [data-mv=fav] svg{stroke:#e2546b}.M .vsw [data-mv=fav][aria-pressed=true] svg{fill:#e2546b}
+.M .emp{margin:4px 18px 0;padding:24px 16px;border:1px dashed var(--ln);border-radius:16px;font-size:13px;color:var(--mu);line-height:1.8;text-align:center}
 /* 流しているとき（見本） */
 .full{position:fixed;inset:0;z-index:50;display:none;background-size:cover;background-position:center}.full.on{display:block}
 .full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,26,.25) 0,rgba(10,12,26,0) 30%,rgba(10,12,26,0) 60%,rgba(10,12,26,.8) 100%)}
@@ -131,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .note{font-size:12px;color:var(--mu);padding:14px 20px 0;line-height:1.7}
 @media (prefers-reduced-motion:reduce){.det .hero,.det .sheet,.det .cta,.F .deck .c{transition:none}}
 </style></head><body><div class="wrap" id="wrap">
-<div class="pick" id="pick"><small>見せ方をえらんで、くらべてください（試作。絵は止まっています）</small><div id="pk"></div></div>
+<div class="pick" id="pick"><small>先頭が決まった形です。ほかの案も残してあります（試作。絵は止まっています）</small><div id="pk"></div></div>
 <div class="hd"><h1>今夜は、どこで眠る？</h1><p>えらんだ景色の音が、そのまま流れます</p></div>
 <div id="vs"></div>
 <p class="note" id="nt"></p>
@@ -145,7 +159,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 const S=__S__,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],PL='<svg viewBox="0 0 24 24"><path d="M8 5.500v13L19 12z"/></svg>',im=s=>`background-image:url(th/${s.id}.jpg)`,pm=s=>s.p?'<i class="pm">プレミアム</i>':'',two=n=>String(n).padStart(2,'0');
 const ARL='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',ARR='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const THEMES=['すべて',...new Set(S.map(s=>s.t))];
-const P=[['E','E めくるカード','【新・参考に近い形】大きなカードを横にめくります。上のテーマで絞りこめます。まん中のカードをタップすると、絵が上に広がって、説明が下からせり上がります。',1],
+const P=[['M','決まった形','【12/25 決定】いまのアプリと同じ並びです。上のアイコンは横にスクロールできます。その下のボタンで、カード（Bの2列タイル）と一覧（Kの帯）を切りかえます。アイコンは試作なので絵を丸く切ったものです（アプリでは、いまのアイコンのままにします）。',2],
+ ['E','E めくるカード','【新・参考に近い形】大きなカードを横にめくります。上のテーマで絞りこめます。まん中のカードをタップすると、絵が上に広がって、説明が下からせり上がります。',1],
  ['F','F カードの束','【新】重ねたカードを左右にはらうと、次のけしきが出てきます。1枚ずつじっくり選ぶ形です。カードをタップでひらきます。',1],
  ['G','G 縦にめくる','【新】1画面に1つ。上にスワイプで次のけしきへ。絵を画面いっぱいに見せられます。',1],
  ['H','H 立体にならぶ','【新】まん中が正面、左右はななめ。レコードやアルバムを選ぶような感じです。',1],
@@ -157,9 +172,13 @@ const P=[['E','E めくるカード','【新・参考に近い形】大きなカ
  ['B','B 2列のタイル','一度にたくさん見わたせます。目当ての景色をすぐ探せますが、1枚ずつは小さくなります。'],
  ['C','C テーマごとの棚','「雨」「火」「空と星」「水辺」などに分けて、横にめくって選びます。数が増えても探しやすい形です。'],
  ['D','D 主役＋下の小さな絵','上に大きく1枚、下の小さな絵をタップすると入れかわります。スクロールせずに全部を見比べられます。']];
-let cur='E',hi=0,flt='すべて';
+let cur='M',hi=0,flt='すべて',mv='grid';
+const SHORT={'月から見た宇宙':'宇宙','雨のカフェ':'カフェ','雨のドライブ':'ドライブ','雨の窓ガラス':'窓ガラス','雨の水たまり':'水たまり','夜明けの浅瀬':'夜明け','朝焼けの海':'朝焼け','早朝の公園':'公園','鯉ともみじ':'鯉','クジラの海':'クジラ','川辺の焚き火':'川辺','海辺の部屋':'海辺','雨のしずく':'しずく','金魚すくい':'金魚'};
 const tags=s=>s.m.map(x=>`<i>${x}</i>`).join('');
 const V={
+ M:()=>{const A=S.map((s,i)=>[s,i]),av=([s,i])=>`<button class="av" data-i="${i}" aria-label="${s.n}"><span class="ic im" style="display:block;${im(s)}"></span><span class="an">${SHORT[s.n]||s.n}</span></button>`;
+  return `<div class="M"><div class="strip" id="mstrip"><div class="arow">${A.filter((_,k)=>k%2===0).map(av).join('')}</div><div class="arow r2">${A.filter((_,k)=>k%2===1).map(av).join('')}</div></div>
+  <div class="sech"><b id="mt"></b><span class="vsw" role="group" aria-label="並べ方"><button data-mv="grid" aria-label="カード表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button><button data-mv="list" aria-label="一覧表示"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-mv="fav" aria-label="お気に入りのシーン"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></span></div><div id="mbody"></div></div>`},
  A:()=>`<div class="A">${S.map((s,i)=>`<button class="c im" data-i="${i}" style="${im(s)}"><span class="no">${two(i+1)} / ${S.length}</span>${pm(s)}<span class="t"><b>${s.n}</b><span>${s.d}</span></span><span class="pl">${PL}</span></button>`).join('')}</div>`,
  B:()=>`<div class="B">${S.map((s,i)=>`<button class="c im" data-i="${i}" style="${im(s)}">${pm(s)}<span class="t"><b>${s.n}</b><span>${s.d}</span></span></button>`).join('')}</div>`,
  C:()=>{const T=[...new Set(S.map(s=>s.t))];return `<div class="C">${T.map(t=>{const L=S.map((s,i)=>[s,i]).filter(x=>x[0].t===t);return `<h2>${t}<small>${L.length}つ</small></h2><div class="row">${L.map(([s,i])=>`<button class="c" data-i="${i}"><span class="im" style="display:block;${im(s)}">${pm(s)}</span><b>${s.n}</b><span>${s.d}</span></button>`).join('')}</div>`}).join('')}</div>`},
@@ -204,14 +223,17 @@ function initF(){const dk=$('#deck'),cs=[...dk.children];let ord=S.map((_,i)=>i)
   dk.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;on.style.transform=`translateX(${dx}px) rotate(${(dx/18).toFixed(1)}deg)`};
   const end=()=>{if(!on)return;const c=on;on=null;c.style.transition='';if(Math.abs(dx)>64)next(dx<0?-1:1);else{c.style.transform='';if(Math.abs(dx)<6)detail(+c.dataset.i,c)}};
   dk.onpointerup=end;dk.onpointercancel=()=>{if(on){on.style.transition='';on.style.transform='';on=null}};lay()}
+function drawM(){$('#mt').textContent=mv==='fav'?'お気に入りのシーン':'すべてのけしき';$$('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv===mv)));
+  $('#mbody').innerHTML=mv==='grid'?V.B():mv==='list'?V.K():'<div class="emp">お気に入りにしたシーンが、ここに並びます。<br>（試作では、お気に入りは入りません）</div>';$$('#mbody [data-i]').forEach(b=>b.onclick=()=>full(+b.dataset.i))}
 function hero(i){hi=i;const s=S[i],h=$('#hero');h.style.backgroundImage=`url(th/${s.id}.jpg)`;$('#hn').textContent=s.n;$('#hd').textContent=s.d;$$('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===i)))}
-function show(k){cur=k;try{localStorage.setItem('scui2',k)}catch(e){}closeDet();$$('#pk button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('#wrap').className='wrap m'+k;$('#vs').innerHTML=V[k]();$('#nt').textContent=P.find(p=>p[0]===k)[2];
+function show(k){cur=k;try{localStorage.setItem('scui3',k)}catch(e){}closeDet();$$('#pk button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));$('#wrap').className='wrap m'+k;$('#vs').innerHTML=V[k]();$('#nt').textContent=P.find(p=>p[0]===k)[2];
   $$('#vs [data-i]').forEach(b=>{if(!b.closest('.car')&&!b.closest('.deck'))b.onclick=()=>full(+b.dataset.i)});$$('#vs [data-d]').forEach(b=>b.onclick=()=>detail(+b.dataset.d,b.querySelector('.w')||b));
+  if(k==='M'){$$('[data-mv]').forEach(b=>b.onclick=()=>{mv=b.dataset.mv;drawM()});drawM()}
   if(k==='D'){hero(0);$$('[data-f]').forEach(b=>b.onclick=()=>hero(+b.dataset.f));$('#hgo').onclick=()=>full(hi)}
   if(k==='E')initE();if(k==='F')initF();if(k==='H')initH();window.scrollTo(0,0);const pb=$(`#pk [data-k=${k}]`);pb&&pb.scrollIntoView({inline:'center',block:'nearest'})}
-$('#pk').innerHTML=P.map(p=>`<button data-k="${p[0]}" aria-pressed="false">${p[1]}${p[3]?'<i>新</i>':''}</button>`).join('');$$('#pk button').forEach(b=>b.onclick=()=>show(b.dataset.k));
+$('#pk').innerHTML=P.map(p=>`<button data-k="${p[0]}" aria-pressed="false">${p[1]}${p[3]===2?'<i>決定</i>':p[3]?'<i>新</i>':''}</button>`).join('');$$('#pk button').forEach(b=>b.onclick=()=>show(b.dataset.k));
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur==='E'||cur==='H')show(cur)},200)});
-let k0='E';try{k0=localStorage.getItem('scui2')||'E'}catch(e){}show(V[k0]?k0:'E');
+let k0='M';try{k0=localStorage.getItem('scui3')||'M'}catch(e){}show(V[k0]?k0:'M');
 </script></body></html>'''
 TABS=[['ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['シーン','<path d="M3 17l5-6 4 4 3-3 6 7H3z"/><circle cx="16.500" cy="7" r="2"/>'],['マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']]
 tab=''.join(f'<span class="{"on" if n=="シーン" else ""}"><svg viewBox="0 0 24 24">{p}</svg>{n}</span>' for n,p in TABS)
