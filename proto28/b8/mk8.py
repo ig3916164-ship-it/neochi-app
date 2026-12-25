@@ -42,7 +42,8 @@ CSS='''.seg{display:none}
 @keyframes drift{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(6px,calc(var(--h,60px)*.5)) rotate(90deg)}90%{opacity:1}100%{transform:translate(-3px,var(--h,60px)) rotate(200deg);opacity:0}}
 .rip{aspect-ratio:1;border-radius:50%;border:1.2px solid rgba(236,213,146,.85);animation:rip var(--d,3.4s) ease-out var(--o,0s) infinite}
 @keyframes rip{0%{transform:scale(.15);opacity:0}15%{opacity:.9}100%{transform:scale(1);opacity:0}}
-.wd{white-space:nowrap;color:#f3e7c9;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 3px rgba(20,12,4,.6);animation:wd var(--d,7s) ease-in-out var(--o,0s) infinite}
+.wd{white-space:nowrap;color:#f3e7c9;font-family:ZM,NS,sans-serif;font-weight:700;letter-spacing:.06em;animation:wd var(--d,7s) ease-in-out var(--o,0s) infinite}
+@keyframes wds{0%,100%{opacity:1}50%{opacity:.55}}.wd.still{animation:wds 5s ease-in-out infinite}
 @keyframes wd{0%{transform:translateY(8px);opacity:0}20%{opacity:.95}70%{opacity:.95}100%{transform:translateY(-14px);opacity:0}}
 .eq{width:100%;border-radius:2px;background:linear-gradient(#ecd592,#c9a765);transform-origin:50% 100%;animation:eq var(--d,1.2s) ease-in-out var(--o,0s) infinite}
 @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
@@ -62,7 +63,7 @@ JS=r'''  /* レシピごとの立つ絵。[名前,左,上,幅,出る順,傾き,�
     else if(n==='r')e.innerHTML=`<div class="drop" style="height:11px;--h:${ex||70}px;--d:${(.95+k%5*.12).toFixed(2)}s;--o:-${o(.31,1.4)}s"></div>`;
     else if(n==='f')e.innerHTML=`<div class="flk ${kind||''}" style="--h:${ex||60}px;--d:${(6+k%5*1.1).toFixed(1)}s;--o:-${o(1.7,7)}s"></div>`;
     else if(n==='rp')e.innerHTML=`<div class="rip" style="--o:-${o(1.13,3.4)}s"></div>`;
-    else if(n==='w')e.innerHTML=`<div class="wd" style="font-size:${w}px;--d:${7+k%3}s;--o:-${o(2.3,7)}s">${ex}</div>`;
+    else if(n==='w')e.innerHTML=`<div class="wd${kind==='still'?' still':''}" style="font-size:${w}px;color:${ex[1]};--d:${7+k%3}s;--o:-${o(2.3,7)}s">${ex[0]}</div>`;
     else if(n==='eq')e.innerHTML=`<div class="eq" style="height:${ex}px;--d:${(1.1+k%4*.23).toFixed(2)}s;--o:-${o(.37,1.2)}s"></div>`;
     else if(n==='st')e.innerHTML=`<svg class="stm" viewBox="0 0 20 60" style="--d:${5+k%3}s;--o:-${o(1.9,5)}s"><path d="M10 58c-7-9 7-14 0-24s7-14 0-24" fill="none" stroke="rgba(255,244,224,.55)" stroke-width="2.2" stroke-linecap="round"/></svg>`;
     else{const im=`<img class="${K.includes(' sway ')?'sway':K.includes(' bobi ')?'bobi':''}" src="pop/${n}.webp" alt="" draggable="false" style="position:relative;display:block;width:100%">`;e.innerHTML=(K.includes(' glow ')?'<i class="pgl"></i>':'')+(K.includes(' flip ')?`<span style="position:relative;display:block;transform:scaleX(-1)">${im}</span>`:im)}
