@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>判定待ちの加工チェック（まとめ）</title>
-<meta name="claude:search" content="ねおちレシピの判定待ちの音（梵天の録音1個）を試聴して◎○△×で評価するチェックページ。">
+<meta name="claude:search" content="ねおちレシピの判定待ちの音（よしよし・にゃんにゃんの作り直し、すぴー・くぅ・ぬくぬく・ふわぁ、梵天の録音）を試聴して◎○△×で評価するチェックページ。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4efe6,#121a2b);--card:light-dark(#fffaf2,#1b2540);--ink:light-dark(#1f2433,#ece6d8);--sub:light-dark(#6b6f7c,#a9b0c4);--acc:#e8954a;--line:light-dark(#e4dccd,#2a3658)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,11 +23,11 @@ audio{width:100%;margin-top:8px}
 textarea{width:100%;margin-top:8px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:transparent;color:var(--ink);resize:vertical;min-height:42px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
 .okb{display:inline-block;margin:8px 0 2px;padding:4px 12px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;font-size:14px}</style></head><body>
-<header><h1>判定待ちの加工チェック（まとめ）</h1><p class="lead">いま判定待ちなのは、自分で録った「梵天（録音）」の1個だけです。のちほどで大丈夫です。<b>イヤホンで</b>聞いて、◎○△×とメモをつけて「結果をコピー」で送ってください。合格ずみの言葉（とろ〜ん・うと・こっくり・むにゃ・すや・すーすー）は、ここには出しません。</p></header>
+<header><h1>判定待ちの加工チェック（まとめ）</h1><p class="lead">判定待ちは9個です。上の4つは、マイボイスでの合格がまだない「よしよし・にゃんにゃん」の作り直し（2つずつ）。次の4つは、公式レシピ「ねんねのことば」のほしい音です。声はすべてマイボイスで、吐息は少なめ、左右はまん中です。一番下の「梵天（録音）」は、のちほどで大丈夫です。◎○△×とメモをつけて「結果をコピー」で送ってください。</p></header>
 <div class="bar"><div><span class="cnt" id="cnt"></span><button class="copy" id="cp">結果をコピー</button></div></div>
 <main id="list"></main><div class="toast" id="t"></div>
 <script>{
-const D=[{"id": "B37_bonten", "cat": "自分で録った音（12/26）", "name": "梵天（録音）", "mood": "送ってもらった「梵天録音」をそのまま。音量だけ上げています（＋8.9dB）。とても低い音が中心なので、イヤホンで聞いてください。", "orig": "音の中身・長さは変えていない（切っていない・雑音も取っていない）", "len": 55, "file": "a/B37_bonten.mp3"}];
+const D=[{"id": "N39_yoshiA", "cat": "作り直し（マイボイスでの合格がまだないもの）", "name": "よし、よし　①眠そうな小声", "mood": "「ささやき」だと息だけになっていたので、「眠い」という話し方に替えました。前に合格した「癒し手」版と、声の出方が一番近いものです。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・眠い・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 45, "file": "a/N39_yoshiA.mp3"}, {"id": "N39_yoshiB", "cat": "作り直し（マイボイスでの合格がまだないもの）", "name": "よし、よし　②ささやき（別の声）", "mood": "この言葉ではまだ試していなかった「夜凪 栞」の声です。①より息が多めです。", "orig": "自分の声（Noiz「夜凪 栞」・ささやき・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 44, "file": "a/N39_yoshiB.mp3"}, {"id": "N39_nyanA", "cat": "作り直し（マイボイスでの合格がまだないもの）", "name": "にゃん、にゃん　①眠そうな小声", "mood": "前に合格した「癒し手」版と、声の出方が近いものです。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・眠い・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 47, "file": "a/N39_nyanA.mp3"}, {"id": "N39_nyanB", "cat": "作り直し（マイボイスでの合格がまだないもの）", "name": "にゃん、にゃん　②息がほとんどない声", "mood": "同じ指定で作った別の回です。息がほとんど入らず、小さな声だけで言っています。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・眠い・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 47, "file": "a/N39_nyanB.mp3"}, {"id": "N39_supii", "cat": "ねんねのことば：ほしい音（新しい4つ）", "name": "すぴー、すぴー", "mood": "寝息のことば。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・ささやき・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 45, "file": "a/N39_supii.mp3"}, {"id": "N39_kuu", "cat": "ねんねのことば：ほしい音（新しい4つ）", "name": "くぅ、くぅ", "mood": "寝息のことば。同じ指定の2回のうち、息が少ないほうです。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・ささやき・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 46, "file": "a/N39_kuu.mp3"}, {"id": "N39_nuku", "cat": "ねんねのことば：ほしい音（新しい4つ）", "name": "ぬく、ぬく", "mood": "「ぬく」とちゃんと聞こえるかを、特に確かめてください（「ねこ」に近く聞こえる回があったので外しました）。使えた回が2つだけなので、くり返しに聞こえるかもしれません。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・ささやき・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 46, "file": "a/N39_nuku.mp3"}, {"id": "N39_fuwa", "cat": "ねんねのことば：ほしい音（新しい4つ）", "name": "ふわぁ（あくび）", "mood": "同じ指定の2回のうち、息が少ないほうです。", "orig": "自分の声（Noiz「夜凪 栞 クリア」・ささやき・感情0.3・速さ0.7）。息つぎは小さいものだけ", "len": 47, "file": "a/N39_fuwa.mp3"}, {"id": "B37_bonten", "cat": "自分で録った音（12/26）", "name": "梵天（録音）", "mood": "送ってもらった「梵天録音」をそのまま。音量だけ上げています（＋8.9dB）。とても低い音が中心なので、イヤホンで聞いてください。", "orig": "音の中身・長さは変えていない（切っていない・雑音も取っていない）", "len": 55, "file": "a/B37_bonten.mp3"}];
 const K='nzcheck30';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
