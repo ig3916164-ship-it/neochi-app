@@ -28,3 +28,9 @@ __pycache__/
 ico35/site/
 ico35/shots/
 ico35/tile0.html
+app35/base/
+app35/v1/
+app35/v2/
+app35/land/
+app35/art/
+app35/__pycache__/
