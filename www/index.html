@@ -1683,7 +1683,7 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
 <!-- サウンド -->
 <section class="view" id="v-sound"><div class="wrap">
   <div class="sticky">
-  <div class="modes" role="tablist"><button data-mode="sound" aria-pressed="true">サウンド</button><button data-mode="music" aria-pressed="false">ミュージック</button><button data-mode="mix" aria-pressed="false">マイミックス</button><button data-mode="story" aria-pressed="false">読み聞かせ</button></div>
+  <div class="modes" role="tablist"><button data-mode="sound" aria-pressed="true">サウンド</button><button data-mode="music" aria-pressed="false">ミュージック</button><button data-mode="mix" aria-pressed="false">マイミックス</button><button data-mode="omix" aria-pressed="false">公式ミックス</button><button data-mode="story" aria-pressed="false">読み聞かせ</button></div>
   <p class="sub" id="soundSub" hidden></p>
     <form class="search" id="qForm" action="javascript:void(0)" role="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" enterkeyhint="search" inputmode="search" placeholder="雨、焚き火、耳かきを検索…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></form>
@@ -1691,15 +1691,14 @@ html.light .recent .rc{background:#f3efe8;border-color:rgba(0,0,0,.06)}
     <div class="chips" id="mchips" role="group" aria-label="ミュージックの絞り込み" style="display:none"></div>
     <div class="chips" id="xchips" role="group" aria-label="マイミックス" style="display:none"><button class="chip" type="button" data-x="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新しいミックス</button><button class="chip" type="button" data-x="of"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/></svg>公式ミックスを見る</button><button class="chip" type="button" data-x="samp"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>5秒ずつ聴く</button></div>
   </div>
-  <div class="hspager" id="hsPager"><div class="hsPage" data-m="sound"><div class="hsList" id="soundList"></div></div><div class="hsPage" data-m="music"><div class="hsList"></div></div><div class="hsPage" data-m="mix"><div class="hsList"></div></div></div>
+  <div class="hspager" id="hsPager"><div class="hsPage" data-m="sound"><div class="hsList" id="soundList"></div></div><div class="hsPage" data-m="music"><div class="hsList"></div></div><div class="hsPage" data-m="mix"><div class="hsList"></div></div><div class="hsPage" data-m="omix"><div class="hsList"></div></div></div>
 </div></section>
 
 <!-- レシピ -->
 <section class="view" id="v-recipe"><div class="wrap">
   <div class="modes rmodes" role="tablist"><button data-rmode="official" aria-pressed="true">公式レシピ</button><button data-rmode="mine" aria-pressed="false">マイレシピ</button></div>
   <div class="rpane" id="rmOfficial">
-  <div class="myhero"><div class="myhero-t"><small>OFFICIAL RECIPES</small><h3>公式レシピ</h3><p>設計者がととのえた、眠りへのコース</p></div><div class="mycount"><b id="ocCount">4<i>コース</i></b></div></div>
-  <div class="ogrid" id="officialRecipes"></div>
+  <div id="officialRecipes"></div>
   </div>
   <div class="rpane" id="rmMine" hidden>
   <div class="myhero"><div class="myhero-t"><small>MY RECIPES</small><h3>マイレシピ</h3><p>自分だけの、眠りへの道すじ</p></div><div class="mycount" id="myCount"></div></div>
@@ -3179,6 +3178,16 @@ Object.assign(ICON_COL,{"wk_forest": "#6fb38a", "wk_park": "#8cc46a", "wk_leaf":
 {const OLD={stream:'wave',valley:'wave',lake:'wave',onsen:'fire',stone_water:'drops',pour:'drops',touch_water:'drops',beach:'sea',bigwave:'sea',fish:'sea',seaweed:'bubble',foam_brush:'bubble',underwater:'bubble',murmur:'bubble',foam_net:'bubble',sink:'shower',foam_can:'bubble',twig:'tree',floor:'steps',snow_step:'snow',ice_crack:'snow',pigeon:'bird',mug_spoon:'cup',train_in:'train',under_blanket:'blanket',shelf:'book',old_book:'book',book_back:'book',make_brush:'brush',toothbrush:'shower',face_brush:'brush',mic:'keys',paper_cut:'paper',hair_cut:'scissors',aerosol:'spray',ear_swab:'ear',oil_palm:'hand',foam_water:'wave',gel_blob:'slime',back_rub:'hand',head_pat:'heart',tap_plastic:'glass',nail_tap:'hand',pad_tap:'hand',mic_foam:'keys',gel_tube:'slime',body_rub:'hand',cloth_pat:'towel',skin_pat:'brush',knock:'book',scratch:'hand',snore:'moon',ice_glass:'glass',cloth_rub:'towel',hand_towel:'towel',crumple:'paper',envelope:'paper',jelly:'slime',sponge:'bubble',hourglass:'grains',rice:'grains',beans:'grains',whittle:'book',cork:'flask',bw20:'sine',bw10:'sine',bw8:'sine',bw5:'sine',bw4:'sine',n_white:'noise',n_brown:'noise',n_gray:'noise',n_pink:'noise2',n_green:'leaf',n_layer:'noise2'};
  Object.entries(OLD).forEach(([n,o])=>{if(!ICON_COL[n])ICON_COL[n]=ICON_COL[o]});
  Object.assign(ICON_COL,{n_white:'#d8dbe6',n_brown:'#b48a66',n_gray:'#9aa1ad',n_pink:'#e8a3b8',n_green:'#8cc48a',n_layer:'#a0876a',onsen:'#ef9a7a',sink:'#7cb7d8',stone_water:'#6aa8b8'})}
+/* ===== 12/26夜：色が一つもついていないアイコンに色を足す（形はそのまま）。ICX の u＝線の下に塗る面、o＝線の一部を色に ===== */
+const ICX={"roof_rain":[["u","#f2b36b","M5.5 10.6L12 5.5l6.5 5.1V20.5h-13z"],["u","#a8643a","M10 20.5v-4h4v4z"],["u","#e5614f","M4 11.7L12 5.5l8 6.2z"],["o","#62b4f7","M4 2.6l-.6 1.6M9 1.6l-.6 1.6M15 1.6l-.6 1.6M20 2.6l-.6 1.6"]],"eaves_drip":[["u","#e08a58","M3 4.5l1.6 2.7h14.8L21 4.5z"],["o","#62b4f7","M8.5 21h7"]],"tb_plant_2":[["u","#46b26a","M2 9a10 10 0 0 0 10 10A10 10 0 0 0 2 9z"],["u","#46b26a","M22 9a10 10 0 0 1 -10 10A10 10 0 0 1 22 9z"],["u","#9bdc6c","M12 4a9.7 9.7 0 0 1 2.99 7.5Q12.8 14 12 17.5Q11.2 14 9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5z"]],"tb_cloud_rain":[["u","#5f9fe8","M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"]],"tb_ripple":[["u","#3f8fe6","M3 7c3 -2 6 -2 9 0s6 2 9 0V17c-3 2 -6 2 -9 0s-6 -2 -9 0z"]],"alley":[["u","#ffd36a","M11.5 5.6h4l3.2 15.4H8.3z",0.4],["o","#62b4f7","M17.5 10.5l-.8 2M20 13l-.8 2M15.5 15l-.8 2M19 17.5l-.6 1.6"]],"alley2":[["u","#ffd36a","M10.5 5.6h4l4 14.4h-11z",0.4]],"city":[["u","#5fa4ee","M5 21V10h5v11z"],["u","#8f86ee","M10 21V5h6v16z"],["u","#f2a65a","M16 21v-8h4v8z"],["o","#ffe9a8","M7 13h1M7 16h1M12.5 8h1M12.5 11h1M12.5 14h1"]],"city_rain":[["u","#5fa4ee","M3 21V11h5v10z"],["u","#8f86ee","M8 21V7h6v14z"],["u","#45bdb0","M14 21v-8h7v8z"],["o","#ffe9a8","M10.3 10.2h1.4M10.3 13.2h1.4M10.3 16.2h1.4M4.8 14h1.4M16.3 16h1.4"],["o","#62b4f7","M17 3.2l-.7 1.8M20.3 5.6l-.7 1.8M14 2l-.6 1.6M5 5.5l-.6 1.6"]],"rain_country":[["o","#62b4f7","M4.5 10l-.8 2M8 10l-.8 2M11.5 10l-.8 2"]],"before_storm":[["o","#8fd0f5","M3 18.5h9.5a2 2 0 1 0-2-2M5.5 21.5h8"]],"tb_tornado":[["o","#4fc3c9","M21 4l-18 0M4 12l12 0M11 20l4 0"]],"tb_cloud_snow":[["u","#6f9fe8","M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"]],"tree_rain":[["o","#62b4f7","M3.5 3l-.7 1.8M20.5 3l-.7 1.8M2.5 10l-.7 1.8M21.5 10l-.7 1.8"]],"mist_fine":[["o","#62b4f7","M15 11h0M17.5 9h0M17.5 13.5h0M20 7.5h0M20 11.5h0M20 15.5h0M22 10h0M22 13.5h0M15 16h0M15 7h0"]],"tb_sailboat":[["u","#e5714f","M4 18l-1 -3h18l-1 3z"],["o","#3fb8dc","M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1"]],"tb_sailboat_2":[["u","#ffcf85","M7 3c1.333 2.667 1.333 5.333 0 8h10c1.333 -2.667 1.333 -5.333 0 -8z"],["u","#d0784c","M4 18l-1 -3h18l-1 3z"],["o","#3fb8dc","M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1"]],"tb_ship":[["u","#ffdf8e","M5 13v-6h8l4 6z"],["u","#e5614f","M4 18l-1 -5h18l-2 4c-3 1.6 -11 2.4 -15 1z"],["o","#3fb8dc","M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1"]],"sea":[["u","#2fa0d6","M3 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0V19c-2-1.5-4-1.5-6 0s-4 1.5-6 0-4-1.5-6 0z"]],"foam_water":[["u","#2fa0d6","M2 17c2.5-1.5 5-1.5 7.5 0s5 1.5 7.5 0V21c-2.5 1.5-5 1.5-7.5 0s-5-1.5-7.5 0z"]],"underwater":[["u","#2a7fd6","M2 5c2.5-1.5 5-1.5 7.5 0s5 1.5 7.5 0 3.5-1.5 5-.5V21H2z",0.75]],"murmur":[["o","#7fcdf5","M15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"]],"tb_seedling":[["u","#46b26a","M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3z"],["u","#9bdc6c","M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3z"]],"wk_forest":[["o","#f0954b","M6.3 12.8L7.2 7.6",null,2.9]],"wk_park":[["o","#5fa4ee","M6.3 12.8L7.2 7.6",null,2.9]],"wk_leaf":[["o","#e0704c","M6.3 12.8L7.2 7.6",null,2.9]],"wk_twig":[["o","#e0a04b","M6.3 12.8L7.2 7.6",null,2.9],["o","#c98a55","M15 20l8 -3.2M18.4 18.6l1.4 -2.4M20.9 17.6l.9 1.7"]],"wk_snow":[["o","#ef6a5a","M6.3 12.8L7.2 7.6",null,2.9],["o","#7cc8f5","M19.5 11.5v8M16 13.5l7 4M16 17.5l7 -4"]],"wk_snowforest":[["o","#ef6a5a","M6.3 12.8L7.2 7.6",null,2.9]],"wk_beach":[["o","#f07f6a","M6.3 12.8L7.2 7.6",null,2.9],["o","#3fb8dc","M15 19.6c1.2 -1 2.3 -1 3.5 0s2.3 1 3.5 0"]],"wk_gravel":[["o","#5fa4ee","M6.3 12.8L7.2 7.6",null,2.9]],"snow":[["o","#6cc3f7","M4.2 7.5l15.6 9M4.2 16.5l15.6-9"]],"tb_snowflake":[["o","#6cc3f7","M10 4l2 1l2 -1M17.928 6.268l.134 2.232l1.866 1.232M19.928 14.268l-1.866 1.232l-.134 2.232M14 20l-2 -1l-2 1M6.072 17.732l-.134 -2.232l-1.866 -1.232M4.072 9.732l1.866 -1.232l.134 -2.232M12 8.5l3 1.72v3.488l-2.96 1.78l-3.04 -1.708v-3.488z"]],"tb_windsock":[["u","#f0764f","M6 11l12 -1v-4l-12 -1z"],["u","#fff0dc","M10 5.33v5.33l4 -.33v-4.66z"]],"tb_beach":[["o","#3fb8dc","M3 19.25a2.4 2.4 0 0 1 1 -.25a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 1 .25"]],"tb_swimming":[["o","#3fb8dc","M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25"]],"pigeon":[["u","#58b4e8","M4 14c2-4 6-6 10-5l3-3 3 1-2 2c1 3-1 7-6 8H6z"]],"tb_sunrise":[["u","#ffb84a","M8 17a4 4 0 0 1 8 0z"],["o","#ffb84a","M12 9v-6l3 3m-6 0l3 -3"]],"tb_sunset_2":[["u","#ff9a5a","M8 13a4 4 0 1 1 8 0z"],["o","#3fb8dc","M3 17h18M7 20h5M16 20h1"]],"tb_feather":[["u","#58b4e8","M7 17v-4.5l8.5-8a3.5 3.5 0 0 1 4.5 3c0 .97 -.36 1.85 -1 2.5l-7 7z"]],"tb_wind":[["o","#5fc0f0","M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24"]],"tb_bug_off":[["u","#7fa22e","M9 9a3 3 0 0 1 6 0z"],["u","#a5c93e","M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3z"]],"frog":[["u","#6cc24a","M5 11c0 5 3 8 7 8s7-3 7-8z"]],"tb_tent":[["u","#7b78ea","M12 4l-9 16h6l4 -6l4 6h4z"],["u","#ffd27a","M12 13l-4.5 7h9z",0.85]],"noise2":[["o","#b08cf5","M5.5 7v3M10.5 6.5v4M15.5 6v5M5.5 14v4M10.5 14v4M15.5 13.5v5"]],"tb_propeller":[["u","#5fb6ef","M14.167 10.5c.722 -1.538 1.156 -3.043 1.303 -4.514c.22 -1.63 -.762 -2.986 -3.47 -2.986s-3.69 1.357 -3.47 2.986c.147 1.471 .581 2.976 1.303 4.514z"],["u","#5fb6ef","M13.169 16.751c.97 1.395 2.057 2.523 3.257 3.386c1.3 1 2.967 .833 4.321 -1.512c1.354 -2.345 .67 -3.874 -.85 -4.498c-1.348 -.608 -2.868 -.985 -4.562 -1.128z"],["u","#5fb6ef","M8.664 13c-1.693 .143 -3.213 .52 -4.56 1.128c-1.522 .623 -2.206 2.153 -.852 4.498s3.02 2.517 4.321 1.512c1.2 -.863 2.287 -1.991 3.258 -3.386z"]],"tb_fish":[["u","#ff8a4a","M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25 -7.761 -12.285 -6.142 -20 2.504z"]],"tb_pool":[["u","#2fa0d6","M2 16.6h20v3.6H2z",0.85]],"tb_train":[["u","#bfe4ff","M3 6h8c5 0 8.3 2 9.5 5H3z"],["u","#45bd86","M3 11h17.5c.3 .6 .5 1.3 .5 2a2 2 0 0 1 -2 2h-16z"]],"tb_bus":[["u","#ffdf8e","M3 5h14a5 7 0 0 1 5 7h-4.5l-.5 -2H2V6a1 1 0 0 1 1-1z"],["u","#5f84ea","M2 10h15l.5 2h4.5v5H2z"]],"tb_road":[["u","#5576c8","M8 5h8l4 14H4z"],["o","#ffd45a","M12 8v-2M12 13v-2M12 18v-2"]],"bed":[["u","#6f8cf0","M11 14V9h7a3 3 0 0 1 3 3v2z"]],"tb_building_store":[["u","#f2c27a","M5 10.8h14V21H5z"],["u","#a8643a","M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4z"],["u","#e5614f","M3 7l2 -4h14l2 4v1a3 3 0 0 1 -6 0a3 3 0 0 1 -6 0a3 3 0 0 1 -6 0z"]],"sine":[["o","#b98ff8","M2 12c1.6-3.5 3.2-3.5 4.8 0s3.2 3.5 4.8 0 3.2-3.5 4.8 0 3.2 3.5 4.8 0"]],"tb_activity_heartbeat":[["o","#ff8ab0","M7.5 12l1.5 -6l4 12l2 -9l1.5 3"]],"tb_music_down":[["u","#f0cf5a","M9 4h10v4H9z"]],"music":[["u","#ff9a5a","M9 5l10-2v3.4L9 8.4z"]],"flute":[["u","#e6b24a","M3 16l17.5-8l1 2L4 18z"]],"hand_oil":[["u","#f2b78a","M8 13V6.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-2.6 0-4-1.4-5.5-3.5L3.6 14.6a1.5 1.5 0 0 1 2.3-1.9L8 15z",null,null,"translate(-1 3) scale(0.82)"]],"touch_water":[["u","#f2b78a","M8 18.5V6.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V14c0 2-1 3.5-2.5 4.5z"]],"ear":[["u","#ff9a86","M7.5 9a5 5 0 0 1 10 0c0 3-3 3.5-3 6.5a3.5 3.5 0 0 1-6.5 1.8z"]],"tb_heartbeat":[["u","#ff6f86","M19.5 13.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572z"]],"tb_wave_sine":[["o","#ff8296","M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2"]],"tb_chalkboard":[["u","#3f9a6a","M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"]],"knife":[["u","#8fd0f5","M4 20L18 6c1.5-1.5 3 0 1.5 1.5L10 17z"],["o","#e08a58","M4 20l3-1M4 20l3.6-3.6"]],"star":[["u","#ffd45a","M12 9.6a2.4 2.4 0 1 0 .01 0z"],["o","#ffd45a","M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"]],"tb_air_balloon":[["u","#ef6a5a","M9 18c-2.347 -2.169 -5 -5.226 -5 -8a8 8 0 1 1 16 0c0 2.774 -2.653 5.831 -5 8z"],["u","#ffd08a","M10 14c-1.69 -4.712 -.924 -8.197 0 -11.602h4c1.19 3.867 1.469 7.735 0 11.602z"]],"tb_scan":[["u","#a487e8","M5.5 6h13v12h-13z",0.45],["o","#c4a5ff","M5 12h14"]],"feather":[["u","#b79af2","M20 4C11 4 6 9 6 18h6c4 0 8-5 8-14z"]],"stream":[["u","#2fa0e0","M8.5 3C7 8 11 9 11.5 13C12 17 6.5 17 5 21H12C13.5 17.5 19 17 18.5 13S14.5 8 15.5 3z"]],"valley":[["u","#46ab78","M2 15l5-7 3 3.5 4-6.5 8 10z"],["o","#62b4f7","M8.5 21c1.5-2.5 2.5-4 5-5s3.5-2 3.5-4"]],"tb_droplet_down":[["u","#3f9fee","M12 3.2c.5 0 .9 .2 1.17 .4l4.89 7.26c1.7 2.84 1.03 6.44 -1.57 8.55a7.16 7.16 0 0 1 -9 0c-2.6 -2.1 -3.26 -5.7 -1.57 -8.55l4.89 -7.26c.27 -.3 .7 -.4 1.19 -.4z"]],"bigwave":[["u","#2f9fe0","M2 21l1-3c2-5 5-11 11-11 3 0 5 2 5 4.5-1-1.5-4-1-4.5.5-1 3 2.5 6.500 6.5 9z"]],"tb_arrow_down_bar":[["o","#5fb4f7","M12 7v14M9 18l3 3l3 -3"]],"tb_torii":[["u","#ef5f4a","M4 4c5.333 1.333 10.667 1.333 16 0v4H4z"],["o","#ef5f4a","M18 9.5v10.5M6 9.5v10.5"]],"tb_wave_saw_tool":[["o","#3fb8dc","M8 12l4 8v-16l4 8"]],"tb_eraser":[["u","#5f95ee","M11.7 7l2.59 -2.7a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41L18 13.3z"],["u","#ff9ab0","M18 13.3l-6.3 -6.3l-7.41 7.3a1 1 0 0 0 0 1.41L8.5 20h3.1z"]],"tb_volcano":[["u","#a05e4a","M4 20l3.472 -7.812a2 2 0 0 1 1.828 -1.188h5.4a2 2 0 0 1 1.828 1.188l3.472 7.812z"],["u","#ff7a3d","M6.192 15.064l1.28-2.876a2 2 0 0 1 1.828-1.188h5.4a2 2 0 0 1 1.828 1.188l1.28 2.876c-1 0-1.5.6-2.500.6s-1.5-.6-2.6-.6-1.6.6-2.6.6-1.6-.6-2.6-.6z"],["o","#ffb84a","M12 8v-4"]]},ICX_N={"rain_country":{"1":"#f0a45a"},"before_storm":{"1":"#5f7fe6"},"stone_water":{"0":"#b98f6a"},"sea":{"0":"#ffb84a"},"tb_steering_wheel":{"1":"#f2b04b"}};Object.assign(ICON_COL,{"eaves_drip":"#4a9bee","car":"#ec6a5c","tb_wiper":"#5aa9ee","rain_country":"#6f95ee","before_storm":"#7f8cf0","tree_rain":"#4fb96e","stone_water":"#4a9bee","mist_fine":"#5fb6ef","cave":"#b8845c","murmur":"#3f9fee","wk_forest":"#3fbb70","wk_park":"#e0a050","wk_twig":"#5cbf5f","wk_snow":"#7cc8f5","wk_snowforest":"#4fb5a5","wk_beach":"#f5b942","wk_gravel":"#c79a6a","tb_beach":"#f06f6a","tb_swimming":"#ffb36b","tb_propeller":"#f2c743","tb_windmill":"#4fb5ee","clock":"#e9a24a","train_in":"#f0a04b","tb_bus":"#f2b04b","tb_road_sign":"#35a86a","bed":"#ffd27a","tb_steering_wheel":"#7f86ee","tb_plane_departure":"#4fa6ee","pump":"#c084ee","scissors":"#f0605a","razor":"#4fa6ee","tb_razor":"#3fbfa5","tb_chalkboard":"#ffe08a","fizz":"#39c2ee","tb_movie":"#e09a55","train":"#ef6a5a","ser_x_cricket":"#7fc24a","ser_nz_n19_noise_pcfan":"#5fb6ef","hand_oil":"#f2b13f","keys":"#6b93f0","click":"#6b93f0"});
+(()=>{const G={},g=c=>{G[c]=1;return `url(#cg${c.slice(1)}) ${c}`};
+  Object.keys(I).forEach(k=>{if(/^ser_kb_/.test(k))ICON_COL[k]='#6b93f0'});
+  for(const k in ICX_N){let n=0;if(I[k])I[k]=I[k].replace(/ class="f"/g,m=>{const c=ICX_N[k][n++];return c?` fill="${g(c)}"`:m})}
+  for(const k in ICX){if(!I[k])continue;let u='',o='';ICX[k].forEach(([t,c,d,op,w,tr])=>{const a=(op?` opacity="${op}"`:'')+(tr?` transform="${tr}"`:'');if(t==='u')u+=`<path d="${d}" fill="${g(c)}" stroke="none"${a}/>`;else o+=`<path d="${d}" stroke="${c}"${w?` stroke-width="${w}"`:''}${a}/>`});
+    I[k]=u+I[k].replace(/^<g class="du">[\s\S]*?<\/g>(?=<path)/,'')+o;ICON_FILL[k]=true}
+  const s=document.createElement('div');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  const mix=c=>'#'+[1,3,5].map((p,i)=>Math.round(parseInt(c.slice(p,p+2),16)*.66+[16,16,24][i]*.34).toString(16).padStart(2,'0')).join('');
+  s.innerHTML='<svg width="0" height="0"><defs>'+Object.keys(G).map(c=>`<linearGradient id="cg${c.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${mix(c)}"/></linearGradient>`).join('')+'</defs></svg>';document.body.insertBefore(s,document.body.firstChild)})();
 const iconCol=s=>ICON_COL[s.icon]||(s.bgm?'#f3c242':'#8fb0c8');
 const icoMini=(s,cls='')=>`<span class="mini ico ${cls}${ICON_FILL[s.icon]?'':' nofill'}" style="--ic2:${iconCol(s)}"><span class="dot">${svg(s.icon)}</span></span>`;
 const litMini=(s,cls='')=>icoMini(s,cls);
@@ -3234,31 +3243,10 @@ let lastMix=store.get('last',null);
 
 /* ---------- official recipes and scenes ---------- */
 const RC=(name,desc,cls,locked,base,steps,opts={})=>({name,desc,cls,locked,base:base?id(base):null,steps:steps.map(([n,min,ear])=>({sid:id(n),min,ear:ear||'C'})),cross:6,xtype:'gap',after:'base',yuragi:true,keepStop:{m:'fade',start:30,every:3,step:1},keepStopM:{m:'fade',start:30,every:3,step:1},...opts,official:true});
-const OFFICIAL=[
- RC('ヘッドスパで寝落ち','ブラッシングから始まり、シャンプー、ドライヤーまで。最後は小雨だけが残ります。','c1',false,'小雨',[['ヘアブラシでブラッシング',5,'A'],['シャンプーの泡立て',6,'C'],['シャワーで洗い流す',4,'C'],['トリートメントをなじませる',5,'A'],['タオルドライ',4,'C'],['ドライヤー（弱風）',6,'A']],{bgm:''}),
- RC('雨の夜に深く眠る','屋根の雨音に、遠くの雷と暖炉。朝まで雨が続きます。','c2',false,'屋根に落ちる雨',[['窓に当たる雨',8,'L'],['遠雷',8,'C'],['暖炉',10,'R'],['軒先の水滴',8,'C']],{bgm:''}),
- RC('焚き火と虫の声','森の焚き火のそばで。虫とカエルの声がゆっくり遠ざかります。','c4',false,'焚き火のパチパチ',[['森林',8,'C'],['虫の声',10,'A'],['カエル',10,'C'],['葉ずれ',8,'C']]),
- RC('夜の図書館','静かな図書館で、ページをめくる音と羽ペン。','c3',true,'図書館（ライブラリー）',[['古い本をめくる',6,'A'],['羽ペンで書く',6,'R'],['本を棚に戻す',4,'L'],['時計の針',10,'C']]),
- RC('耳元でゆっくり','耳をさする音、なでる音、心音から寝息へ。','c5',true,'ブラウンノイズ',[['指で耳たぶ・耳をさする',5,'A'],['頭・髪をなでる',6,'A'],['心音',8,'C'],['寝息',10,'C']]),
- RC('サロンでほぐれる','温かいタオルからクリーム、オイル、耳かきまで。サロンのフルコースを。','c1',true,'小雨（静か）',[['タオルを肌に当てる',4,'C'],['ローションを塗りこむ',5,'A'],['オイルで背中を長くさする',6,'C'],['耳のオイルマッサージ',5,'A'],['耳そうじ',6,'A'],['指で耳たぶ・耳をさする',5,'A']]),
- RC('耳かきフルコース','左の耳、右の耳、最後にオイルでマッサージ。','c5',true,'ブラウンノイズ',[['指で耳たぶ・耳をさする',4,'L'],['耳そうじ',8,'L'],['耳そうじ',8,'R'],['耳のオイルマッサージ',6,'A'],['頭・髪をなでる',6,'C']]),
- RC('隣の寝息で眠る','布団に入って、髪をなでる音。心音から寝息へ。','c3',false,'小雨（静か）',[['布団に入る・布団を掛ける',2,'C'],['頭・髪をなでる',6,'A'],['心音',12,'C'],['寝息',15,'C']]),
- RC('音フェチの試食会','炭酸、ジェル、タッピング。音フェチのためのつまみ食い。','c2',true,'小雨（静か）',[['炭酸がはじける',4,'A'],['ジェルのぐにゅぐにゅ',4,'A'],['指の腹で叩く',4,'L'],['爪で叩く',4,'R'],['スライム',4,'A'],['ビーズを転がす',4,'A']]),
- RC('鼓膜にふれる音','マイクに近い音だけを集めた、耳の奥に響く時間。','c4',true,'ブラウンノイズ',[['ひげをマイクにこする',5,'A'],['マイクのスポンジをこする',5,'A'],['水中',6,'C'],['指の腹で叩く',5,'A'],['耳そうじ',6,'A']]),
- RC('水音の小旅行','注ぐ、したたる、触れる。最後は静かな湖へ。','c2',false,'川のせせらぎ',[['水を注ぐ',4,'C'],['水滴',6,'A'],['水を触る音',5,'A'],['湖',8,'C'],['水の中のざわめき',8,'C']]),
- RC('勉強のおとも','キーボードとペンの音、ときどきページをめくる音。','c3',true,'喫茶店',[['キーボード',15,'C'],['ペンで書く',15,'C'],['本をめくる',10,'C'],['時計の針',20,'C']]),
- RC('キャンプの夜','マッチで火をつけて、焚き火のそばへ。川と虫の声の中で眠ります。','c3',true,'森林',[['マッチを擦る',2,'C'],['焚き火のパチパチ',10,'C'],['枝を踏む',3,'L'],['川のせせらぎ',8,'C'],['虫の声',12,'C']]),
- RC('雨の和室','畳を歩いて、お茶をひと口。軒先のしずくと風鈴、雨の音。','c3',true,'屋根に落ちる雨',[['きしむ床を歩く',2,'C'],['水を注ぐ',3,'C'],['軒先の水滴',10,'C'],['風鈴',6,'C'],['木に当たる雨',14,'C']]),
- RC('深夜の書斎','暖炉のそばで、タイピングと万年筆。古い本のページと時計の針。','c3',true,'暖炉',[['キーボード',8,'C'],['ペンで書く',8,'C'],['古い本をめくる',8,'C'],['羽ペンで書く',6,'C'],['時計の針',10,'C']]),
- RC('パン屋の仕込み','粉をふるって、生地をこねて、トントン切って、ことこと焼ける音。','c3',true,'ストーブ',[['砂を流す',3,'C'],['スポンジを握る',6,'C'],['布をぽんぽん叩く',4,'C'],['包丁で切る',4,'C'],['フライパンで焼く音',6,'C'],['暖炉',12,'C']]),
- RC('毛づくろい','やわらかいブラシで、ふわふわの毛をととのえる時間。','c3',true,'毛布をかぶる',[['ヘアブラシ（やさしく）',8,'A'],['ブラシで肌をなでる',6,'C'],['頭・髪をなでる',8,'C'],['布をこする',4,'C'],['寝息',10,'C']]),
- RC('夜のスキンケア','顔を洗って、化粧水、クリーム。ていねいに肌をととのえる夜。','c3',true,null,[['洗面所で顔を洗う',3,'C'],['タオルを肌に当てる',3,'C'],['スプレー',2,'C'],['ローションを塗りこむ',6,'C'],['肌をぽんと叩く',4,'C'],['メイクブラシ',8,'A'],['呼吸（ゆっくりした深呼吸）',10,'C']])
-];
-/* 公式レシピの開放区分：free=無料 / ad=広告で今日だけ / paid=買い切りのみ（見た目は同じ。タップした時の画面だけ変わる） */
-const TIER_O=['free','free','free','free','ad','ad','ad','ad','paid','paid','paid','paid','ad','ad','paid','paid','ad','paid'];
-OFFICIAL.forEach((r,i)=>{r.tier=TIER_O[i]||'paid';r.locked=r.tier!=='free'});
-const OFFICIAL_PREP=OFFICIAL.splice(10);
-
+/* 公式レシピ30（12/25・26 採用。飛び出す絵本）：[キー, 名前, 説明, 朝まで残る音, 区分（仮）, 色, [[音, 分]…]]。まだ音のない項目は、絵本では「準備中」と出し、流すときは飛ばす */
+const OFFICIAL_SRC=[["spa","ヘッドスパで寝落ち","ブラッシングから始まり、シャンプー、ドライヤーまで。最後は小雨だけが残ります。","小雨","free","#b9a37e",[["ヘアブラシでブラッシング",5],["シャンプーの泡立て",5],["シャワーで洗い流す",5],["トリートメントをなじませる",5],["タオルドライ",5],["ドライヤー（弱風）",5]]],["rain","いろんな雨","傘の下から路地へ、車の中、テント、窓ぎわ。雨やどりの場所をうつりながら、屋根の雨で眠ります。","小雨","free","#8fa3bd",[["傘に当たる雨",5],["雨の路地",5],["車の中で聞く雨",5],["テントに当たる雨",5],["窓に当たる雨",5],["屋根に落ちる雨",5]]],["mimi","耳かきフルコース","耳をふいて、竹の耳かきで手前から奥へ。綿棒でととのえて、最後にふーっと。","ブラウンノイズ","free","#c2a67c",[["耳拭き",5],["竹耳かき（ゆっくり）",5],["竹耳かき（耳奥）",5],["耳奥カリカリ",5],["綿棒",5],["耳ふー（ふわ息）",5]]],["nenne","ねんねのことば","とろ〜ん、うとうと、こっくり。眠りに落ちていく順に、ささやきが変わっていきます。","小雨","free","#a9a0c4",[["とろ〜ん",5],["うと…うと…",5],["こっくり、こっくり",5],["むにゃ…むにゃ…",5],["すや…すや…",5],["すーすー",5]]],["oku","耳の奥のマッサージ","オイルで耳をほぐしてから、奥のほうへ。最後は頭の中でぽこぽこ鳴る音。","ブラウンノイズ","ad","#b79a8a",[["耳のオイルマッサージ",5],["耳奥オイル",5],["竹耳かき（奥ゴリゴリ）",5],["耳をブラシ塞ぐ",5],["脳内ぽこぽこ",5]]],["salon","サロンでほぐれる","ローションとオイルで手をほぐして、肩をとんとん。最後は耳のオイルマッサージ。","小雨","ad","#bfa890",[["ローションを塗りこむ",5],["ハンドオイル",5],["手をさする音（自分で録った音）",5],["肩をとんとん",5],["耳のオイルマッサージ",5]]],["skin","夜のスキンケア","泡を立てて、化粧水をひとふき。ローション、ハンドオイル、爪の手入れまで。","小雨","ad","#c8a9a6",[["泡立て",5],["スプレー",5],["ローションを塗りこむ",5],["ハンドオイル",5],["爪やすり",5]]],["barber","眠れる理容室","カットして、櫛でととのえ、あたたかい泡でそる。シャンプーとドライヤーで仕上げます。","小雨","ad","#9aa7b4",[["ハサミのカット音",5],["髪を櫛でとかす",5],["シェービングクリーム",5],["カミソリ",5],["シャンプー（耳元）",5],["ドライヤー（弱風）",5]]],["walk","夜のおさんぽ","公園から森へ、落ち葉の道、砂利道、砂浜。最後は雪の上を歩きます。","鈴虫","ad","#9db0a6",[["公園の散歩",5],["森の散歩",5],["落ち葉を踏む",5],["砂利道を散歩",5],["砂浜を散歩",5],["雪の上を散歩",5]]],["keys","キーボードめぐり","ノートパソコンから、ゆっくり、やわらかい音へ。最後はタイプライター。","喫茶店","ad","#a8a8b8",[["ノートパソコン",5],["ゆっくりキーボード",5],["クッションキーボード",5],["キーボード（こもった音）",5],["ガラスキーボード",5],["タイプライター",5]]],["tap","タッピングめぐり","指の腹、爪、ガラス、箱、碁石。たたく音だけを順番に。","ブラウンノイズ","paid","#b5a58c",[["指の腹で叩く",5],["爪で叩く",5],["ガラスを叩く",5],["箱を叩く",5],["碁石・将棋の駒を打つ",5],["肩をとんとん",5]]],["noise","ノイズの色めぐり","明るいホワイトから、ピンク、グリーン、ブラウンへ。だんだん深い音に沈んでいきます。","深いブラウンノイズ","paid","#b3a39a",[["ホワイトノイズ",5],["ピンクノイズ",5],["グリーンノイズ",5],["ブラウンノイズ",5],["深いブラウンノイズ",5],["脳内ブラウンノイズ",5]]],["taste","音フェチの試食会","炭酸、ジェル、スライム、スポンジ。気持ちいい音をひと口ずつ。","小雨","paid","#c4a3a8",[["炭酸飲料（シュワシュワ）",5],["ジェル",5],["スライム",5],["スポンジを握る",5],["紙を丸める",5],["消しゴム",5]]],["komaku","鼓膜にふれる音","息、口の音、指のこすれ。マイクのすぐそばの音だけを集めました。","ブラウンノイズ","paid","#a5a3bf",[["耳ふー（ふわ息）",5],["口の音",5],["くちびるのポップ音",5],["指擦り",5],["耳をブラシ塞ぐ",5],["水中の反響",5]]],["write","書く音","鉛筆、万年筆、羽ペン、チョーク。紙の上を走る音を順番に。","暖炉（小さな火）","paid","#b8a988",[["鉛筆",5],["万年筆",5],["羽ペンで書く",5],["チョーク",5]]],["ride","夜の乗りつぎ","電車から夜行バス、寝台列車、新幹線へ。最後は飛行機の機内で眠ります。","機内ふうブラウンノイズ","paid","#93a3bd",[["電車",5],["夜行バス",5],["寝台列車",5],["新幹線（グリーン車）",5],["飛行機の機内",5]]],["lull","寝かしつけ","とんとん、とやさしくたたく音から、ハミング、子守唄へ。心音と呼吸がゆっくりになって、最後は寝息だけ。","小雨","ad","#b3a6c6",[["肩をとんとん",5],["女性のハミング",5],["子守唄のハミング",5],["心音",5],["呼吸",5],["女性の寝息",5]]],["cut","美容室でカット","櫛でとかして、霧をひとふき、ハサミでちょきちょき。シャンプーとタオル、ドライヤーで仕上げます。","小雨","ad","#a3aebb",[["髪を櫛でとかす",5],["スプレー",5],["ハサミのカット音",5],["シャンプー（耳元）",5],["タオルドライ（ふんわり）",5],["ドライヤー（弱風）",5]]],["shave","ていねいなひげそり","泡を立てて、あたたかいクリームをのせる。カミソリ、シェーバー、最後はローションでととのえます。","小雨","paid","#b0a595",[["泡立て",5],["シェービングクリーム",5],["カミソリ",5],["髭剃り機",5],["ローションを塗りこむ",5]]],["hand","ハンドケア","爪をととのえて、オイルをなじませる。手をさすって、ローションをぬりこむまで。","小雨","paid","#c9aaa9",[["爪やすり",5],["ハンドオイル",5],["手をさする音（自分で録った音）",5],["手の音（自分で録った音）",5],["ローションを塗りこむ",5]]],["soda","炭酸ヘッドスパ","しゅわしゅわの炭酸で頭をほぐしてから、シャンプー。泡、タオル、ドライヤーまで。","小雨","ad","#94adb8",[["髪を櫛でとかす",5],["炭酸がはじける",5],["シャンプー（耳元）",5],["泡立て",5],["タオルドライ（ふんわり）",5],["ドライヤー（弱風）",5]]],["tools","耳かき道具くらべ","同じ竹の耳かきでも、動かし方で音が変わります。ゆっくり、手前、奥、ゴリゴリ。最後は綿棒で。","ブラウンノイズ","paid","#c0a781",[["竹耳かき（ゆっくり）",5],["竹耳かき",5],["竹耳かき（耳奥）",5],["竹耳かき（奥ゴリゴリ）",5],["耳奥カリカリ",5],["綿棒",5]]],["wamizu","和の水音めぐり","ししおどし、水琴窟、竹を流れる水。竹林の雨をぬけて、最後は鴨川のせせらぎへ。","鈴虫","ad","#9fb0a2",[["ししおどし",5],["水琴窟",5],["竹から流れる水",5],["竹林の雨",5],["京都の鴨川",5]]],["snack","もぐもぐ夜ふかし","サクサク、チョコ、りんご、しゅわしゅわ。夜ふかしのおやつの音を、ひと口ずつ。","ブラウンノイズ","paid","#c7a98f",[["サクサク食べる",5],["チョコを食べる",5],["りんごをかじる",5],["炭酸飲料（シュワシュワ）",5]]],["calm","頭の中がしずかになる","頭の中でぽこぽこ鳴る音から、ゆっくりした波、深いノイズへ。考えごとが遠のいていきます。","深いブラウンノイズ","paid","#a4a6c0",[["脳内ぽこぽこ",5],["脳波",5],["癒しの周波数",5],["脳内ブラウンノイズ",5],["ディープノイズ",5]]],["river","水のたび 山から海へ","山のわき水が、渓流になり、滝を落ち、川から湖へ。最後は海の波にたどりつきます。","静かな鈴虫","ad","#8faab7",[["沸き水",5],["渓流",5],["滝",5],["川のせせらぎ",5],["湖",5],["海の波",5]]],["dream","空想の乗りつぎ","ロープウェイから飛行船へ、潜水艦へ、宇宙船へ。ありえない乗りつぎで、最後は宇宙の静けさへ。","機内ふうブラウンノイズ","paid","#9c9fc2",[["ロープウェイ",5],["飛行船",5],["潜水艦",5],["宇宙船",5],["宇宙",5]]],["dive","耳をふさいで、もぐる","耳をふさぐと、音がこもる。そのまま水の中へ、海の深くへ。最後は、おなかの中のような音。","深いブラウンノイズ","paid","#8b9fb6",[["耳をブラシ塞ぐ",5],["キーボード（こもった音）",5],["水中の反響",5],["海中",5],["胎内音",5]]],["storm","嵐がすぎるまで","嵐の前のしずけさから、遠くの雷、どしゃぶりへ。やがて雨は弱まり、雨どいの音だけが残って、雨上がりの街に。","静かな鈴虫","ad","#8c9bb3",[["嵐の前",5],["遠雷",5],["雷雨",5],["雨",5],["雨どい",5],["雨上がりの街",5]]],["pets","ペットとうたたね","ごはんを食べる音から、のどをゴロゴロ鳴らす音、すーすーという寝息へ。そばで眠る小さな家族の音。","小雨","paid","#c6ab90",[["ネコが食べる音",5],["ハムスター",5],["ネコのゴロゴロ",5],["犬の寝息",5],["心音と寝息",5]]]];
+const OFFICIAL=OFFICIAL_SRC.map(([k,n,d,b,t,c,st],i)=>{const has=x=>byName[x]&&!byName[x].missing;const q=RC(n,d,'c'+(i%5+1),t!=='free',b,st.filter(x=>has(x[0])).map(x=>[x[0],x[1],'C']),{bgm:''});return Object.assign(q,{key:k,tier:t,col:c,book:st.map(x=>[x[0],x[1],!has(x[0])]),baseN:b})});
+const OFFICIAL_PREP=[];
 /* ---------- テスト用：今回の新しい音（NEW）と公式レシピ（仮） ---------- */
 const NEWB='t1224';const RECENT_ADD=["nz24_white", "nz24_pink", "nz24_green", "nz24_blue", "nz24_grey", "nz24_violet", "nz24_brown", "nz24_brown_deep", "nz24_brown_fat", "nz24_brown_cabin", "v_toron", "v_suyasuya", "v_utouto", "v_kokkuri", "v_pukapuka", "v_mochimochi", "v_pokapoka", "v_kochokocho", "v_kotokoto", "v_tekuteku", "v_munya", "v_fukafuka", "v_yoshiyoshi", "v_nyannyan", "n19_noise_swell", "n19_noise_softpink", "n19_noise_pcfan", "n19_mel_bowl", "n19_mel_kalimba", "m43", "m44", "m45", "m46", "m47", "m48", "m49", "m50", "m51", "m52", "m53", "m54", "m55", "m56", "m57", "m58", "m59", "m60", "n18_fs465262", "n18_fs672330", "n18_fs558215", "n18_fs844504", "n18_fs234552", "n18_fs551997", "n18_fs180475", "n18_fs446748", "n18_fs619900", "n18_ai_shishi", "n18_fs380651", "n18_fs231687", "n18_fs615747", "n18_fs640652", "n18_ai_kobune", "n18_fs197023", "n18_fs614299", "n18_fs121102", "n18_fs465435", "n18_fs172997", "n18_fs318064", "n18_fs22097", "n18_fs193822", "n18_fs532301", "n18_fs32655", "n18_fs148318", "n18_fs573080", "n18_fs170870", "n18_ai_shindai", "n18_fs237374", "n18_fs42193", "n18_fs501340", "n18_fs427841", "n18_fs156597", "n18_fs182861", "n18_fs488624", "n18_fs383490", "n18_fs411206", "n18_fs210799", "n18_fs378431", "s9", "p38", "s6", "p120", "p68", "p69", "p87", "s79", "s86", "n_kb_mochi", "n_kb_marsh", "n_kb_gummy", "n_kb_ice", "n_kb_bubble", "n_kb_thock", "n_pickA", "n_pickB", "r9_bonten", "p23", "n_pickD_deep", "n_swabB_deep", "r9_bonten_deep", "n_pick_deep", "n_pickA_deep", "n_pickB_deep", "n_pickC_deep", "n_swabA_deep", "r8_swab_deep", "r8_bamboo_deep", "s135_deep", "p129_deep", "x_hs_earoil_deep", "s57_deep", "n_powder_deep", "r9_tapnail", "r9_tapfinger", "r9_tapglass"];const NEWRE=["nz24_white", "nz24_pink", "nz24_green", "nz24_blue", "nz24_grey", "nz24_violet", "nz24_brown", "nz24_brown_deep", "nz24_brown_fat", "nz24_brown_cabin"];/* 12/24：加工チェックで合格したノイズ10個（ブラウン4・ホワイト・ピンク・グリーン・グレー・ブルー・バイオレットの作り直し）に NEW を付ける。追加した音は「最近追加された音」にも出す */const NEWIDS=ALLS.filter(s=>!s.missing&&!s.hid&&s.file&&NEWRE.includes(s.id)).map(s=>s.id);const NEWSET=new Set(NEWIDS);
 const nwJ=k=>{const x=ADJ[k]||{};return x.vb===NEWB?(x.v||''):''};
@@ -3374,35 +3362,36 @@ const SCENES=[
 ];
 /* ===== けしき（集中タイマーのシチュエーションを、シーンとしても） ===== */
 /* 使わないけしき（スクロールにも出さない）。データの番号がずれないよう、シーン自体は残しておく */
-const HIDE_LAND=['riverfire'];
+const HIDE_LAND=[];
 /* どうぶつのシーン：いったん使わない（データは残す） */
 const SHOW_ANI=false;
 const LANDS=[
  ['fire','焚き火','パチパチはぜる火を、ただ眺める夜',['焚き火のパチパチ','炎がはぜる音（近く）','虫の声','フクロウ','風']],
  ['moon','月と雲','雲がゆっくり、月の前を流れていく',['風','虫の声','フクロウ','低音（ドローン）']],
- ['rain','雨のしずく','月あかりの水面に、雨がしずかに落ちる',['優しい雨','軒先の水滴','水滴','遠雷','カエル']],
+ ['rain','雨のしずく','月あかりの水面に、雨がしずかに落ちる',['小雨','優しい雨','軒先の水滴','水滴','遠雷','カエル']],
  ['snow','雪の夜','音の消えた、雪の野原',['北極の風','雪を踏む','ストーブ','風']],
- ['plane','夜間飛行','窓の外を、星が流れていく',['ブラウンノイズ','低音（ドローン）','ピンクノイズ']],
+ ['plane','夜間飛行','翼のむこうを、夜がゆっくり流れていく',['ブラウンノイズ','低音（ドローン）','ピンクノイズ']],
  ['lunar','月から見た宇宙','しずかな月面から、星を見上げる',['低音（ドローン）','心音','ブラウンノイズ']],
  ['meteor','流れ星','ときどき、すっと星が流れる',['虫の声','風','低音（ドローン）','波打ち際']],
  ['forest','夜の森','ホタルが灯る、深い森の奥',['葉ずれ','虫の声','フクロウ','川のせせらぎ','枝を踏む']],
+ ['engawa','夜の風鈴の縁側','満月の縁側で、風鈴が小さくゆれる',['風鈴','鈴虫','虫の声','葉ずれ','風']],
  ['deep','クジラの海','海の底から、クジラを見上げる',['海中','水の中で聞く音','水中の泡','低音（ドローン）']],
  ['aqua','光の水底','ひかりの差す水の底で、金魚がただよう',['水の中のざわめき','水中の泡','水滴','低音（ドローン）']],
  ['train','夜の電車','夜の海ぞいを、ゆっくり走る電車',['電車の走行音（電車内）','列車の走行音（外から）','優しい雨','ブラウンノイズ']],
  ['bedrain','枕元の雨','ベッドのすぐそばの窓に、雨があたる',['窓に当たる雨','遠くの雷と夜の雨','雨（本降り）','毛布をかぶる']],
- ['hearth','暖炉','ぱちぱち燃える、石づくりの暖炉',['暖炉','焚き火のパチパチ','ストーブ','風']],
+ ['hearth','暖炉','ぱちぱち燃える、石づくりの暖炉',['暖炉（小さな火）','薪ストーブ','暖炉','焚き火のパチパチ','ストーブ','風']],
  ['cafe','雨のカフェ','雨の夜、窓ぎわの席でひと息',['雨の路地','都市の雨','マグをスプーンで混ぜる','本をめくる']],
  ['searoom','海辺の部屋','月の海をながめながら、本をひらく',['波打ち際','浜辺','本をめくる','虫の声']],
  ['fogwin','くもり窓','くもった窓に、しずくがつたう',['窓に当たる雨','水滴','軒先の水滴','田舎の雨']],
- ['drive','雨のドライブ','助手席から、雨の夜道をながめる',['ハイウェイ','優しい雨','雨（本降り）','ブラウンノイズ']],
+ ['drive','雨のドライブ','助手席から、雨の夜道をながめる',['車の中で聞く雨','車のワイパー','ハイウェイ','優しい雨','雨（本降り）','ブラウンノイズ']],
  ['riverfire','川辺の焚き火','森の川辺で、小さな火を囲む',['焚き火のパチパチ','川のせせらぎ','石に当たる水','虫の声','フクロウ']],
  ['dawn','夜明けの海','うねりに、朝日がきらめく',['波打ち際','浜辺','風']],
  ['candle','ろうそく','ちいさな炎が、しずかにゆれる',['ストーブ','ブラウンノイズ','風']],
  ['storm','雷の夜','遠くの空に、ときどき稲妻が走る',['遠くの雷と夜の雨','遠雷','雨（本降り）','優しい雨']],
  ['aurora','オーロラ','雪山の空に、光のカーテンがゆれる',['北極の風','風','低音（ドローン）']],
- ['pool','夜のプール','月あかりのプールに、雨の輪がひろがる',['優しい雨','雨（本降り）','水滴','軒先の水滴','虫の声']],
+ ['pool','夜のプール','月あかりのプールに、雨の輪がひろがる',['小雨','優しい雨','雨（本降り）','水滴','軒先の水滴','虫の声']],
  ['glass','雨の窓ガラス','ガラス一枚むこうに、にじむ夜の街',['小雨','雨（本降り）','窓に当たる雨','都市の雨','遠くの雷と夜の雨']],
- ['puddle','雨の水たまり','月を映す水たまりに、雨の輪と桜の花びら',['優しい雨','雨（本降り）','雨の路地','都市の雨','水滴']],
+ ['puddle','雨の水たまり','月を映す水たまりに、雨の輪と桜の花びら',['水たまりの雨','優しい雨','雨（本降り）','雨の路地','都市の雨','水滴']],
  ['kingyo','金魚すくい','夏の日ざしの水槽を、金魚がおよぐ',['風鈴','水を触る音','水辺','水滴','虫の声']],
  ['sunrise','朝焼けの海','朝日に染まる雲と、金色の光の道',['波打ち際','浜辺','海鳥','風']],
  ['tide','夜明けの浅瀬','燃える空を映す、岩の浅瀬',['波打ち際','引き波の泡','浜辺','海鳥','風']],
@@ -3413,13 +3402,13 @@ const LANDS=[
  ['aquarium','水族館','大水槽を、銀色の魚の群れがめぐる',['水中','水中の泡','海中','低音（ドローン）']],
  ['touro','灯ろう流し','夜の湖を、灯ろうがゆっくり流れていく',['湖','虫の声','カエル','川のせせらぎ','風']]];
 const LAND0=SCENES.length;
-LANDS.forEach(([k,n,h,snd],q)=>{const nm=n;const ok=x=>{try{return byId[id(x)]}catch(_){return false}};const ss=snd.filter(ok);
-  SCENE_ART[nm]={bg:null,start:ss.slice(0,1),hint:h,land:k,lq:q,short:n,icons:ss.map(x=>({s:x,a:'x'})),hots:[],vb:'0 0 390 844',svg:()=>`<image href="scn/land_${k}.jpg?v=10" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>`};
+LANDS.forEach(([k,n,h,snd],q)=>{const nm=n;const ok=x=>{const z=byName[x];return z&&!z.missing};/* 今ない音は、シーンに出さない */const ss=snd.filter(ok);
+  SCENE_ART[nm]={bg:null,start:ss.slice(0,1),hint:h,land:k,lq:q,short:n,icons:ss.map(x=>({s:x,a:'x'})),hots:[],vb:'0 0 390 844',svg:()=>`<image href="scn/land_${k}.jpg?v=11" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>`};
   const sc=SC(nm,h,'moon','c1',false,ss);sc.land=k;sc.short=n;sc.lq=q;SCENES.push(sc)});
 const FREE_ANI=['ひつじが一匹、ひつじが二匹','窓辺のネコは夜を見張る','クマのたき火当番','フクロウの魔女の薬屋','アジサイの下のカエル合唱団','カピバラ、ゆず湯でとろけ中'];
 const PAID_ANI=['キツネと、帰り道の花火','金魚鉢の小さな夏','ラッコは手をつないで眠る','柴犬と、こたつの大晦日'];
 const PAID_LAND=['くもり窓','雨のドライブ','光の水底','枕元の雨','雨のカフェ','雨の水たまり'];// v1は動物10・景色10。残りはアップデート候補
-const FREE_LAND=['焚き火','月と雲','雨のしずく','雪の夜','夜間飛行','月から見た宇宙','雨の窓ガラス','夜のプール','枕元の雨','雨のカフェ','雨の水たまり','ろうそく','雷の夜','オーロラ','夜の森','夜明けの海','金魚すくい','朝焼けの海','夜明けの浅瀬','UFOとねこ','線香花火','早朝の公園','鯉ともみじ','水族館','灯ろう流し'];
+const FREE_LAND=['焚き火','月と雲','雨のしずく','雪の夜','夜間飛行','月から見た宇宙','雨の窓ガラス','夜のプール','枕元の雨','雨のカフェ','雨の水たまり','ろうそく','雷の夜','オーロラ','夜の森','夜明けの海','金魚すくい','朝焼けの海','夜明けの浅瀬','UFOとねこ','線香花火','早朝の公園','鯉ともみじ','水族館','灯ろう流し','流れ星','クジラの海','夜の電車','暖炉','海辺の部屋','川辺の焚き火','夜の風鈴の縁側'];
 const ANI_ORD=SCENES.map((_,i)=>i).filter(i=>!SCENES[i].land),LAND_ORD=SCENES.map((_,i)=>i).filter(i=>SCENES[i].land);
 
 
@@ -3500,7 +3489,7 @@ const GUIDES={
  dl:[{art:`<div class="gda-row"><span class="gsq">${GD_IC}${GD_DN}</span><em>→</em><span class="gsq ing">${GD_IC}<span class="rring">${RRING}</span></span><em>→</em><span class="gsq ok">${GD_IC}</span></div>`,
    k:'はじめに',t:'一部の音は、初めて鳴らすときにダウンロードします',d:'ささやきや耳かきなど、右上に小さな雲の印がある音は、高音質のまま届けるため最初の1回だけダウンロードします。流れるまで少し待ってください。2回目からはすぐに、ネットがなくても鳴ります。'}],
  recipe:[{art:'<div class="gda-seq"><b>ブラッシング</b><i></i><b>シャンプー</b><i></i><b>寝息</b></div>',k:'レシピの使い方 1/3',t:'音が、順番に流れていきます',d:'ひとつの音を数分ずつ流して、自然につぎの音へ。最後は小さな音だけが、朝までそっと残ります。'},
-  {art:'<div class="gda-card"><span><small>公式レシピ</small><strong>ヘッドスパで寝落ち</strong></span><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div>',k:'レシピの使い方 2/3',t:'公式レシピは、タップで中身を見る',d:'カードをタップすると、流れる音と長さがわかります。「再生する」で始まり、下のバーからいつでも止められます。'},
+  {art:'<div class="gda-card"><span><small>公式レシピ</small><strong>ヘッドスパで寝落ち</strong></span><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></div>',k:'レシピの使い方 2/3',t:'公式レシピは、絵本をめくって選ぶ',d:'左右にスワイプすると、ページがめくれて次のレシピへ。「このコースを流す」で始まり、下のバーからいつでも止められます。'},
   {art:'<div class="gda-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>',k:'レシピの使い方 3/3',t:'マイレシピは、右下の＋から',d:'好きな音をえらんで、長さを決めるだけ。自分だけの寝落ちコースがつくれます。',ok:'はじめる'}]};
 function showIntro(steps){if(document.querySelector('.gd'))return;let i=0;const o=document.createElement('div');o.className='gd';document.body.appendChild(o);
   const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),380)};
@@ -4080,12 +4069,12 @@ function syncTiles(){syncTiles0();try{fitSync()}catch(_){}}
 function syncTiles0(){try{document.querySelectorAll('.nwc[data-nw]').forEach(b=>b.classList.toggle('on',active.has(b.dataset.nw)))}catch(_){}for(const k of [...manual])if(!active.has(k))manual.delete(k);document.querySelectorAll('.tile[data-sid]').forEach(b=>{const on=b.closest('.picker')?active.has(b.dataset.sid):isManualOn(b.dataset.sid);b.setAttribute('aria-pressed',String(on));const tag=b.querySelector('.tag');if(!tag||b.classList.contains('locked'))return;const has=tag.querySelector('.badge.on');if(on&&!has&&!b.closest('.picker'))tag.insertAdjacentHTML('beforeend',`<span class="badge on">${ICON_NOTE}</span>`);if(!on&&has)has.remove()})}
 
 /* ---------- tabs ---------- */
-const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','おすすめ','<path d="M12 3.5l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
+const TABS=[['home','ホーム','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['sound','サウンド','<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'],['recipe','レシピ','<path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/>'],['scene','けしきシーン','<path d="M3 18l5-6.500 4 4.500 3-3.500 6 5.500z"/><circle cx="16.500" cy="7" r="2"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
 $('#navIn').innerHTML=TABS.map(([k,n,p])=>`<button data-tab="${k}"${k==='recipe'?' class="center"':''}><span class="ic"><svg viewBox="0 0 24 24">${p}</svg></span>${n}</button>`).join('');
 let curTab=null;
 function go(tab,opt){opt=opt||{};if(tab==='sound')setTimeout(()=>{try{window.__hpPrep&&window.__hpPrep()}catch(_){}},350);
   if(tab===curTab&&curTab){window.scrollTo({top:0,behavior:'smooth'});return}const H=document.documentElement;H.classList.add('tabsw');clearTimeout(go._t);go._t=setTimeout(()=>H.classList.remove('tabsw'),500);
-  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'?'mix':'sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';{$('#xchips').style.display=m0==='mix'?'':'none';$('#chips').style.display=m0==='mix'?'none':'';const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m0==='mix')}const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
+  if(tab==='sound'&&curTab){const m0=opt.mode==='mix'||opt.mode==='omix'?opt.mode:'sound',mx0=m0!=='sound';mode=m0;chip='all';query='';const qf=document.getElementById('qForm');if(qf)qf.style.display='';{$('#xchips').style.display=m0==='mix'?'':'none';$('#chips').style.display=mx0?'none':'';const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',mx0)}const q=document.getElementById('q');if(q)q.value='';document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));const mc=document.getElementById('mchips');if(mc)mc.style.display='none';const ch=document.getElementById('chips');if(ch){ch.style.display=m0==='sound'?'':'none';ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==='all')))}}
   if(tab==='recipe'&&opt.rmode){rmode=opt.rmode;store.set('rmode',rmode);document.querySelectorAll('[data-rmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rmode===rmode)));[['official','#rmOfficial'],['mine','#rmMine']].forEach(([k,q])=>{const e=document.querySelector(q);if(e){e.hidden=k!==rmode;e.classList.remove('fadein')}})}
   if(!curTab)document.querySelectorAll('.view.on').forEach(v=>{if(v.id!=='v-'+tab)v.classList.remove('on')});
   const prev=curTab&&document.getElementById('v-'+curTab),next=document.getElementById('v-'+tab);
@@ -4109,9 +4098,9 @@ function renderTab(t){({home:renderHome,sound:renderSound,recipe:renderRecipe,sc
 /* ---------- ホーム ---------- */
 const OC_SCENE={'ヘッドスパで寝落ち':'ヘッドスパ','雨の夜に深く眠る':'雨の隠れ家','焚き火と虫の声':'森の焚き火','夜の図書館':'夜の図書館','耳元でゆっくり':'人魚のサロン'};
 /* 公式レシピ：カードの色に溶けこむ挿絵（Geminiで生成）。まずはヘッドスパだけ */
-const OC_ART={0:'scn/oc0.jpg',1:'scn/oc1.jpg',2:'scn/oc2.jpg',3:'scn/oc3.jpg',4:'scn/oc4.jpg',5:'scn/oc5.jpg',6:'scn/oc6.jpg',7:'scn/oc7.jpg',8:'scn/oc8.jpg',9:'scn/oc9.jpg',10:'scn/oc10.jpg',11:'scn/oc11.jpg',12:'scn/oc12.jpg',13:'scn/oc13.jpg',14:'scn/oc14.jpg',15:'scn/oc15.jpg',16:'scn/oc16.jpg',17:'scn/oc17.jpg'};
+const OC_ART=Object.fromEntries(OFFICIAL.map((r,i)=>[i,`pb/art/${r.key}.jpg`]));
 const OC_3D=i=>/\/3d\d+\.png$/.test(OC_ART[i]||'');
-const OC_BG={0:'#efc293',1:'#a6dcbc',2:'#d7dea4',3:'#aca3dd',4:'#dfa3a6',5:'#e9b9a0',6:'#d2bf9c',7:'#b9c5e8',8:'#e6d297',9:'#a9cfd8',10:'#a3cbe8',11:'#cfc6b4',12:'#c3d3a2',13:'#b5cbc3',14:'#c6b8dc',15:'#ecc897',16:'#e8bfcd',17:'#bfdbe0'};
+const OC_BG=Object.fromEntries(OFFICIAL.map((r,i)=>[i,r.col]));
 const OC_TAGS={'ヘッドスパで寝落ち':['ASMR','ヘッドスパ','美容院','シャンプー','ごほうび時間'],'雨の夜に深く眠る':['雨音','雨の夜','屋根の音','遠くの雷','深い眠り'],'焚き火と虫の声':['焚き火','キャンプ','虫の声','森の夜','夏の終わり'],'夜の図書館':['図書館','ページをめくる音','静けさ','読書','勉強のおとも'],'耳元でゆっくり':['ASMR','耳元','ささやき','添い寝','ゆっくり'],'サロンでほぐれる':['サロン','マッサージ','耳かき','ごほうび時間'],'耳かきフルコース':['耳かき','左右','耳元','ASMR'],'隣の寝息で眠る':['添い寝','心音','寝息','ひとりの夜'],'音フェチの試食会':['音フェチ','炭酸','ジェル','タッピング'],'鼓膜にふれる音':['鼓膜','ASMR','耳の奥','近い音'],'水音の小旅行':['水の音','したたる','湖','ひんやり'],'勉強のおとも':['勉強','作業','キーボード','ペン'],'キャンプの夜':['キャンプ','焚き火','川','虫の声'],'雨の和室':['和室','雨音','お茶','風鈴'],'深夜の書斎':['書斎','タイピング','万年筆','夜ふかし'],'パン屋の仕込み':['パン','キッチン','生地','あたたかい'],'毛づくろい':['ブラッシング','ふわふわ','なでる','動物'],'夜のスキンケア':['スキンケア','ごほうび時間','化粧水','ASMR']};
 function officialCard(r,i,prep){const mins=r.steps.reduce((a,s)=>a+s.min,0),lk=!prep&&r.locked&&!unl(r);
   return `<button class="oc2${lk?' locked':''}${prep?' prep':''}${OC_3D(i)?' d3':''}" ${prep?`data-prep="${i}"`:`data-r="o:${i}"`} style="--ca:var(--rc${i}a);--cb:var(--rc${i}b)"><span class="no"><i>N°</i>${String(i+1).padStart(2,'0')}</span><span class="ani"><img src="${OC_ART[i]}" alt="" loading="lazy"></span>${prep?`<span class="lk"><small>準備中</small></span>`:lk?`<span class="lk">${ICON_LOCK}<small>プレミアム</small></span>`:''}<span class="otag">約${mins}分${toMorning(r)?'・朝まで':''}</span><b>${r.name}</b>${prep?'':`<span class="go" data-go="${i}"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>${lk?'開放する':'今夜流す'}</span>`}</button>`}
@@ -4148,7 +4137,7 @@ function __settle(){if(__settle.on)return;__settle.on=1;let last='',same=0,n=0;c
  const ld=new Promise(r=>{if(document.readyState==='complete')r();else window.addEventListener('load',()=>r())});
  Promise.all([ld,(document.fonts&&document.fonts.ready||Promise.resolve())]).then(()=>{try{renderHomeExtras();fitOrbit()}catch(_){}return img()}).then(__settle);setTimeout(__reveal,2200)}
 window.addEventListener('resize',()=>fitOrbit());
-function placeOrbit(){const el=$("#homeOrbit");if(!el)return;const n=OFFICIAL.length;let W=el.clientWidth||358;
+function placeOrbit(){const el=$("#homeOrbit");if(!el||!$('#orbName'))return;const n=OFFICIAL.length;let W=el.clientWidth||358;
   /* 弧：まんなかが上、両端に向かって下がる（∩）。サイズは中心から順に小さく */
   const ex=Math.max(0,(el.offsetHeight-252)*.42);el.style.setProperty('--ex',ex.toFixed(0)+'px');const LIFT=26,pos={0:[.5,.38,98],1:[.785,.57,56],[-1]:[.215,.57,56],2:[.985,.74,42],[-2]:[.015,.74,42]};W=el.offsetWidth||W;
   el.querySelectorAll('[data-op]').forEach(b=>{const i=+b.dataset.op;let off=((i-orbSel)%n+n)%n;if(off>n/2)off-=n;const far=Math.abs(off)>2,[fx,fy,sz]=pos[far?Math.sign(off)*2:off];
@@ -4799,9 +4788,9 @@ const chipMatch=(s,c)=>c==='all'||c==='free'||(c==='fav'?favs.has(s.id):SECCHIP[
 function filterSounds(){return SOUNDS.filter(s=>!s.bgm&&chipMatch(s,chip)&&matchQ(s,query))}
 document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xchips [data-x]');if(!b)return;const k=b.dataset.x;
-  if(k==='new'){setMode('sound');toast('音をえらんで重ねたら、下のバーから保存できます')}else if(k==='of'){ofSeg='mix';store.set('ofSeg','mix');go('scene')}else if(k==='samp')sampSheet(true)});
+  if(k==='new'){setMode('sound');toast('音をえらんで重ねたら、下のバーから保存できます')}else if(k==='of'){setMode('omix')}else if(k==='samp')sampSheet(true)});
 function setMode(m,noRender){const sl=$('#soundList');if(sl&&m!==mode&&!noRender){sl.classList.remove('fadein');void sl.offsetWidth;sl.classList.add('fadein')}mode=m;if(m==='fav')chip='fav';else if(chip==='fav')chip='all';$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===chip)));document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  $('#chips').style.display=(m==='sound'||m==='fav')?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix')}{const qf=$('#qForm');if(qf)qf.style.display=''}$('#q').placeholder=m==='music'?'ピアノ、オルゴール、カフェを検索…':m==='mix'?'マイミックスを検索…':m==='story'?'物語、動物を検索…':'雨、焚き火、耳かきを検索…';
+  $('#chips').style.display=(m==='sound'||m==='fav')?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix'||m==='omix')}{const qf=$('#qForm');if(qf)qf.style.display=''}$('#q').placeholder=m==='music'?'ピアノ、オルゴール、カフェを検索…':m==='mix'?'マイミックスを検索…':m==='story'?'物語、動物を検索…':'雨、焚き火、耳かきを検索…';
   $('#soundSub').hidden=true;if(!noRender)renderSound()}
 let musicUse=store.get('musicUse')||'睡眠用';
 const MUSES=['睡眠用','集中用'];
@@ -4858,6 +4847,7 @@ function renderSound(){
   if(!window.__hsB&&window.__hsDrop&&curTab==='sound')setTimeout(window.__hsDrop,0);
   if(mode==='music'){renderMusic();return}
   if(mode==='mix'){renderMixes();return}
+  if(mode==='omix'){renderOmixes();return}
   chipCounts();
   if(mode==='story'){renderStory();return}
   const el=$('#soundList');
@@ -4980,10 +4970,18 @@ function renderBook(){const bk=$('#rBook');if(!bk)return;if(!myRecipes.length){b
    <div class="rb-c"><i><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg></i><b>${nights}</b><small>眠った夜</small></div>
    <div class="rb-c"><i><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></i><b>${fav}</b><small>お気に入り</small></div>
    <div class="rb-c hi"><i><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg></i><b>${cats}</b><small>カテゴリー</small></div></div>`}
+/* 公式レシピの絵本。タブを開いたら、もう本がひらいていて、絵がひとつずつ飛び出す */
+let BK=null;
+function bookSync(){const el=$('#officialRecipes');if(!el||!window.PopBook)return;if(BK){BK.show();return}
+  BK=PopBook.mount(el,OFFICIAL.map(r=>({name:r.name,desc:r.desc,mins:r.book.reduce((a,x)=>a+x[1],0),steps:r.book.map(x=>[x[0].replace(/（自分で録った音）/,''),x[1],x[2]]),base:r.baseN,bg:r.col})),{start:Math.min(store.get('bookPos',0),OFFICIAL.length-1),moved:i=>store.set('bookPos',i),
+    lock:i=>{const r=OFFICIAL[i];return r.locked&&!unl(r)?r.tier:''},
+    play:i=>{const r=OFFICIAL[i];if(r.locked&&!unl(r)){paywall(undefined,r);return}if(!r.steps.length){toast('このレシピの音は準備中です');return}playRecipe(r)},
+    copy:i=>{const r=OFFICIAL[i];if(r.locked&&!unl(r)){paywall(undefined,r);return}recCopy(r)}})}
+function recCopy(r){if(myLimitHit())return;const c=JSON.parse(JSON.stringify(r));['official','locked','tier','key','col','book','baseN'].forEach(k=>delete c[k]);c.official=false;c.name=r.name+'（自分用）';editRecipe(c,null)}
+function bookPop(){if(BK&&rmode==='official')requestAnimationFrame(()=>BK.popIn())}
 function renderRecipe(){
-  try{renderOffCands()}catch(e){}
   {const oc=$('#ocCount');if(oc)oc.innerHTML=`${OFFICIAL.filter(r=>!r.locked||unl(r)).length}<i>コース</i>`}
-  $('#officialRecipes').innerHTML=OFFICIAL.map((r,i)=>officialCard(r,i)).join('');$('#officialRecipes').querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>toast('この公式レシピは準備中です'));bindRecipeCards($('#officialRecipes'));$('#officialRecipes').querySelectorAll('[data-go]').forEach(g=>g.onclick=e=>{e.stopPropagation();const r=OFFICIAL[+g.dataset.go];if(r.locked&&!unl(r)){paywall(undefined,r);return}playRecipe(r)});
+  try{bookSync()}catch(e){dlog('book NG '+e.message)}
   document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===recView));b.onclick=()=>{recView=b.dataset.view;store.set('recView',recView);renderRecipe()}});
   const fh=$('#freeHint');if(fh){fh.hidden=premium;if(!unl()){const left=Math.max(0,4-myRecipes.length);fh.innerHTML=left?`無料版はあと<b>${left}つ</b>つくれます<button class="fh-up" type="button">プレミアムなら${MY_MAX_P}個まで</button>`:`無料版の上限に達しました<button class="fh-up" type="button">プレミアムなら${MY_MAX_P}個まで</button>`;const u=fh.querySelector('.fh-up');if(u)u.onclick=()=>paywall(`プレミアムなら、マイレシピを${MY_MAX_P}個まで保存できます。`)}}
   const mc=$('#myCount');if(mc){const n=myRecipes.length;mc.innerHTML=premium||unl()?`<b>${n}<i>/${MY_MAX_P}</i></b>`:`<b>${n}<i>/4</i></b><span class="slots">${[0,1,2,3].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span>`}
@@ -5309,7 +5307,7 @@ const RAIL={vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.
 function artWide(){const pg=$('#pager');const w=pg&&pg.clientWidth||innerWidth,h=pg&&pg.clientHeight||innerHeight;return w/h>.64}
 let artWideNow=null;addEventListener('resize',()=>{if(!pagerOpen)return;const w=artWide();if(w!==artWideNow){artWideNow=w;document.querySelectorAll('#pager .artbox').forEach(b=>b.innerHTML='');fillArts(pagerTarget)}});
 function sceneArt(i){artWideNow=artWide();const sc=SCENES[i],A=SCENE_ART[sc.name],base=A.base||(A.svg.cfg&&A.svg.cfg.img);
-  if(sc.land){const cv=/^(park|sunrise|tide|ufo|senko)$/.test(sc.land);return `<img class="artimg${cv?' cvpost':''}" src="scn/land_${sc.land}.jpg?v=10" alt=""><canvas class="fsc landcv${cv?' cvfade':''}" data-sc="${sc.land}"></canvas>`}
+  if(sc.land){const cv=/^(park|sunrise|tide|ufo|senko)$/.test(sc.land);return `<img class="artimg${cv?' cvpost':''}" src="scn/land_${sc.land}.jpg?v=11" alt=""><canvas class="fsc landcv${cv?' cvfade':''}" data-sc="${sc.land}"></canvas>`}
   if(base){const wide=artWide();return `${wide?`<img class="artbg" src="${base}" alt="">`:''}<img class="artimg" src="${base}" alt="" decoding="async"><svg class="art" viewBox="${A.vb||'0 0 390 700'}" preserveAspectRatio="${wide?'xMidYMid meet':'xMidYMin slice'}">${A.svg('u'+i,false,true)}</svg>`}
   return `<svg class="art flt" viewBox="${A.vb||'0 0 390 700'}" preserveAspectRatio="xMidYMid slice">${A.svg('u'+i)}</svg>`}
 /* シーンで鳴らせる音（アイコン）。a＝その音が鳴っている間に動く絵の部分 */
@@ -5391,10 +5389,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(
 setTimeout(syncIcsw,0);
 const ICON_S={5:.84,20:.84,27:.84,34:.74,39:1.2};
 /* けしきのアイコン（Geminiで作った線のアイコン）。まだ無いものは写真の丸窓 */
+/* 見た目を選べるけしき：焚き火（6つとも採用）・夜間飛行（夜明け前と夜景） */
+const LVAR={fire:['薪と場所',[['R1','乾いた薪'],['R2','白樺'],['R3','流木'],['R4','川原'],['R5','雪'],['R6','炭']]],plane:['時間',[['H1','夜明け前'],['J3','夜景']]]};
+const LOPT={"fire": "R1", "moon": "A", "plane": "H1", "drive": "K", "aurora": "N", "tide": "C", "deep": "U", "train": "B", "hearth": "D", "riverfire": "C", "engawa": "M", "koi": "N"};
+function lvarOf(k){const v=store.get('lvar',{})[k];return LVAR[k]&&LVAR[k][1].some(x=>x[0]===v)?v:LOPT[k]}
+function lvarSet(k,v){const m=store.get('lvar',{});m[k]=v;store.set('lvar',m);if(window.SCN3)SCN3.opt[k]=v;document.querySelectorAll(`canvas.fsc[data-sc="${k}"]`).forEach(c=>{c._s=null;c._c=null;c._L=null});document.querySelectorAll(`[data-lv^="${k}:"]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===k+':'+v)));try{Z2.kick()}catch(_){}}
+const lvThumb=k=>LVAR[k]&&lvarOf(k)!==LVAR[k][1][0][0]?`land_${k}_${lvarOf(k)}`:'land_'+k;
+addEventListener('DOMContentLoaded',()=>{if(!window.SCN3)return;Object.keys(LOPT).forEach(k=>SCN3.opt[k]=lvarOf(k));delete SCN3.SC.sunrise;/* 朝焼けの海は、新しい雲がまだ決まっていないので前のまま */});
 /* けしきのアイコン：線だけのシンプルな絵（背景なし）。色は2色のグラデーション */
-const LAND_LINE={"fire": [["#ffd36a", "#f0603a"], "<path d=\"M16 4c3 4 7 7.4 7 12.4a7 7 0 0 1-14 0c0-3 1.6-5.2 3.6-7 0 2 1 3.4 2.4 4 0-4.2.2-6.4 1-9.4z\"/><path d=\"M16 13.6c2 1.8 3 3.3 3 5.2a3 3 0 0 1-6 0c0-1.4.9-2.5 1.9-3.4.3 1 .8 1.5 1.4 1.7-.2-1.2-.4-2.2-.3-3.5z\"/>", "<path d=\"M7.5 27.5l17-4.5M7.5 23l17 4.5\" stroke=\"#9a7a62\"/>"], "moon": [["#d9d3f7", "#8f86d8"], "<path d=\"M20.5 5.2A11 11 0 1 0 26.8 22 9.2 9.2 0 0 1 20.5 5.2z\"/>", ""], "rain": [["#b8e3f7", "#5f9fe0"], "<path d=\"M16 4.5c4 6 8 10 8 15a8 8 0 0 1-16 0c0-5 4-9 8-15z\"/><path d=\"M12.6 19.6a3.6 3.6 0 0 0 3 3.4\"/>", ""], "snow": [["#e2f4ff", "#86c0ec"], "<path d=\"M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12\"/><path d=\"M13 6.6l3 2.6 3-2.6M13 25.4l3-2.6 3 2.6M6 14.2l3.8-1.4-.7-3.9M26 17.8l-3.8 1.4.7 3.9M6 17.8l3.8 1.4-.7 3.9M26 14.2l-3.8-1.4.7-3.9\"/>", ""], "plane": [["#a9d2f7", "#5b8fe0"], "<path d=\"M16 4c1.2 0 1.8 1.4 1.8 3v6l9 5v2.5l-9-2.6v5.6l3 2.2V28l-4.8-1.4-4.8 1.4v-2.3l3-2.2v-5.6l-9 2.6V18l9-5V7c0-1.6.6-3 1.8-3z\"/>", ""], "lunar": [["#f6ecc0", "#c9bd8c"], "<circle cx=\"16\" cy=\"16\" r=\"11\"/><circle cx=\"12.5\" cy=\"12.5\" r=\"2.4\"/><circle cx=\"19.5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"10.5\" r=\"1.2\"/>", ""], "forest": [["#a8e8a8", "#3fa76b"], "<path d=\"M16 3.5l-6.5 8.5h3.8L7 21.5h18l-6.3-9.5h3.8z\"/><path d=\"M16 21.5v7\"/>", ""], "aqua": [["#ffe39a", "#f0a43a"], "<path d=\"M11 4l-3 10M16 4v10M21 4l3 10\" opacity=\".55\"/><path d=\"M8 22c3.5-4.6 10-4.6 13.5 0-3.5 4.6-10 4.6-13.5 0z\"/><path d=\"M21.5 22l4.5-3.4v6.8z\"/>", ""], "bedrain": [["#e4e8f2", "#a3acc4"], "<path d=\"M6.5 10c3.4-2.2 15.6-2.2 19 0 1.6 2.2 1.6 9.8 0 12-3.4 2.2-15.6 2.2-19 0-1.6-2.2-1.6-9.8 0-12z\"/><path d=\"M10 13.5c4 1.2 8 1.2 12 0\"/>", ""], "cafe": [["#ecd2ad", "#b0835c"], "<path d=\"M7 13h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z\"/><path d=\"M22 15h2a3 3 0 0 1 0 6h-2.4\"/><path d=\"M12 5c-1.5 2 1.5 3 0 5M17 5c-1.5 2 1.5 3 0 5\"/>", ""], "fogwin": [["#d6e6f2", "#8fa9c4"], "<rect x=\"6\" y=\"5\" width=\"20\" height=\"22\" rx=\"2.5\"/><path d=\"M16 5v22M6 16h20\"/><path d=\"M9 21c1.5-2 3 0 4.5-2\" />", ""], "drive": [["#c4cee0", "#7c8ba8"], "<circle cx=\"16\" cy=\"16\" r=\"11\"/><circle cx=\"16\" cy=\"16\" r=\"3\"/><path d=\"M5.5 14.5l7.6 1M26.5 14.5l-7.6 1M16 19v8\"/>", ""], "dawn": [["#ffd9a0", "#f08a6a"], "<path d=\"M4.5 22h23M9 22a7 7 0 0 1 14 0\"/><path d=\"M16 8v3M8.5 12.5l2 2M23.5 12.5l-2 2M9 26.5h14\"/>", ""], "candle": [["#fff2c4", "#f0b05a"], "<path d=\"M16 4c2 3 3 4.6 3 6.6a3 3 0 0 1-6 0c0-2 1-3.6 3-6.6z\"/><rect x=\"12\" y=\"15\" width=\"8\" height=\"13\" rx=\"1.2\"/>", ""], "storm": [["#fff3a8", "#f2c23a"], "<path d=\"M18.5 3.5L8.5 18h7l-2.2 10.5L23.5 14h-7z\"/>", ""], "aurora": [["#a6f2d6", "#7f9ef0"], "<path d=\"M4 13c4-5 8 3 12-2s8 3 12-2\"/><path d=\"M4 19c4-5 8 3 12-2s8 3 12-2\" opacity=\".7\"/><path d=\"M3.5 28l7-7 4 4 5-6 9 9\"/>", ""], "pool": [["#a8ecf2", "#4fb3d6"], "<path d=\"M11 4v17M21 4v17M11 9h10M11 15h10\"/><path d=\"M4 25c3-2 5 2 8 0s5 2 8 0 5 2 8 0\"/>", ""], "glass": [["#c6e3f6", "#6fa8d8"], "<rect x=\"6\" y=\"5\" width=\"20\" height=\"22\" rx=\"2.5\"/><path d=\"M12 10c1 1.4 1.5 2.2 1.5 3a1.5 1.5 0 0 1-3 0c0-.8.5-1.6 1.5-3zM20 15c1 1.4 1.5 2.2 1.5 3a1.5 1.5 0 0 1-3 0c0-.8.5-1.6 1.5-3zM13 19.5c.8 1.1 1.2 1.8 1.2 2.4a1.2 1.2 0 0 1-2.4 0c0-.6.4-1.3 1.2-2.4z\"/>", ""], "puddle": [["#c0cdf6", "#7d8fe0"], "<ellipse cx=\"16\" cy=\"22\" rx=\"12\" ry=\"4.2\"/><ellipse cx=\"16\" cy=\"22\" rx=\"6\" ry=\"2\"/><path d=\"M16 5c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6z\"/>", ""], "kingyo": [["#ffbe9a", "#f0603a"], "<path d=\"M6 16c3.6-4.8 10.4-4.8 14 0-3.6 4.8-10.4 4.8-14 0z\"/><path d=\"M20 16c2-2.6 5-4 7-3.6-1 1.6-1 5.6 0 7.2-2 .4-5-1-7-3.6z\"/><circle cx=\"10\" cy=\"15.2\" r=\".6\"/>", ""], "sunrise": [["#ffcf94", "#f07a5a"], "<circle cx=\"16\" cy=\"13\" r=\"5.5\"/><path d=\"M16 3.5v2M8.5 7l1.4 1.4M23.5 7l-1.4 1.4M5.5 13h2M24.5 13h2\"/><path d=\"M4.5 22h23M9 25.5h14M12.5 28.5h7\"/>", ""], "tide": [["#b0eae2", "#4fa8c0"], "<path d=\"M4 17c4-6 9-6 12 0s8 6 12 0\"/><path d=\"M4 24c4-6 9-6 12 0s8 6 12 0\" opacity=\".7\"/>", ""], "ufo": [["#cff2c0", "#7ccf8a"], "<path d=\"M10.5 13.5a5.5 5.5 0 0 1 11 0\"/><ellipse cx=\"16\" cy=\"15.5\" rx=\"12\" ry=\"3.8\"/><path d=\"M11 20.5l-3 7M21 20.5l3 7\" opacity=\".6\"/>", ""], "senko": [["#ffe39a", "#f28a3a"], "<path d=\"M16 29V17\"/><path d=\"M16 13.5l-5-5M16 13.5l5-5M16 13.5V6M16 13.5H9M16 13.5h7M16 13.5l-4 4.5M16 13.5l4 4.5\"/>", ""], "park": [["#e0ceb2", "#9c7f62"], "<path d=\"M5 14h22M5 18.5h22M7.5 18.5V25M24.5 18.5V25M9 14v4.5M23 14v4.5\"/>", ""], "koi": [["#ffbfa2", "#e8563a"], "<path d=\"M5.5 19c4.5-7.5 14-9 18.5-4-4.5 5.5-13 7-18.5 4z\"/><path d=\"M24 15c1.6-2.6 3.6-3.6 4-3-.6 1.4-.8 5-.2 6.2-1.4.3-2.8-1.2-3.8-3.2z\"/><path d=\"M9 18.2c-1.6.8-2.8 2.2-3 3.6\"/>", ""], "aquarium": [["#a9ddf7", "#4f8fe0"], "<path d=\"M5 18c3.4-4.6 10-4.6 13.4 0-3.4 4.6-10 4.6-13.4 0z\"/><path d=\"M18.4 18l4.4-3.4v6.8z\"/><circle cx=\"24\" cy=\"9\" r=\"1.6\"/><circle cx=\"21\" cy=\"5.5\" r=\"1\"/><circle cx=\"26\" cy=\"4\" r=\".8\"/>", ""], "touro": [["#ffe0a0", "#ef7a3c"], "<path d=\"M10 8.2h12\"/><path d=\"M11.4 8.2h9.2v11.6h-9.2z\"/><path d=\"M9.2 19.8h13.6\"/><path d=\"M16 11.6c1.1 1.5 1.7 2.4 1.7 3.3a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.8 1.7-3.3z\"/><path d=\"M4.5 24.6c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0 3.5 1.2 5 .4\"/><path d=\"M8.5 28.2c1.6-.9 3.2-.9 4.8 0s3.2.9 4.8 0 3.2-.9 4.8 0\"/>", ""]};
+const LAND_LINE={"meteor":[["#fff0b8","#8fb4f0"],"<path d=\"M20 9l1.500 3.300 3.500.500-2.600 2.500.700 3.600-3.100-1.700-3.100 1.700.700-3.600L15 12.800l3.500-.500z\"/><path d=\"M13.500 17.500L5 26M11.500 13.500L6.500 18.500M17.500 21.500L12.500 26.500\"/>",""],"deep":[["#9fdcf5","#4a86d8"],"<path d=\"M4 17c0-5 5-8 11-8 5.500 0 8.500 2.500 9.500 6 .8.300 2-.200 3-2.500M24.500 15c1.200 0 2.800.500 3.500 2.500M4 17c1.500 4 6 6 11 5.500 5-.500 8.500-3 9.500-7.500\"/><path d=\"M4.500 18.500c4 1.500 8 1.200 11-1\"/><circle cx=\"9.500\" cy=\"14.500\" r=\".6\"/>",""],"train":[["#ffd98a","#7a9be0"],"<rect x=\"7\" y=\"4\" width=\"18\" height=\"19\" rx=\"4\"/><path d=\"M7 14.500h18M16 7.500v7\"/><circle cx=\"11.500\" cy=\"18.700\" r=\"1.100\"/><circle cx=\"20.500\" cy=\"18.700\" r=\"1.100\"/><path d=\"M11.500 23.500L8.500 28M20.500 23.500l3 4.500\"/>",""],"hearth":[["#f0c8a0","#c0744a"],"<path d=\"M4 8h24M6 8v20M26 8v20M4 28h24\"/><path d=\"M10.500 28V18a5.500 5.500 0 0 1 11 0v10\"/>","<path d=\"M16 17.500c1.800 2.400 3 4 3 6.300a3 3 0 0 1-6 0c0-1.500.700-2.600 1.700-3.600\" stroke=\"#ff8a4a\"/>"],"searoom":[["#cfe4ff","#6f98d8"],"<rect x=\"5\" y=\"5\" width=\"22\" height=\"18\" rx=\"2\"/><path d=\"M16 5v18M3.500 27h25\"/><path d=\"M7.500 18.500c1.400-1.200 2.800-1.200 4.200 0M20 18.500c1.400-1.200 2.800-1.200 4.200 0\"/>","<circle cx=\"21.500\" cy=\"11\" r=\"2.300\" stroke=\"#ffe2a0\"/>"],"riverfire":[["#ffd36a","#f0603a"],"<path d=\"M16 4c2.500 3.600 5.500 6 5.500 10a5.500 5.500 0 0 1-11 0c0-2.500 1.400-4.200 3-5.600 0 1.500.700 2.600 1.700 3 0-3.200.100-5 .800-7.400z\"/>","<path d=\"M4 23c3-1.800 5-1.800 8 0s5 1.800 8 0 5-1.800 8 0M4 27.500c3-1.800 5-1.800 8 0s5 1.800 8 0 5-1.800 8 0\" stroke=\"#5fb0f0\"/>"],"engawa": [["#bfe6f7", "#6fa6e0"], "<path d=\"M16 3v3\"/><path d=\"M7.5 16.500a8.500 8.500 0 1 1 17 0z\"/><path d=\"M16 16.500v5\"/><rect x=\"13.200\" y=\"21.500\" width=\"5.600\" height=\"7.500\" rx=\"1\"/>", "<path d=\"M12 11.500c1.500-1.800 3.200-1.800 4.200 0s2.700 1.800 3.800 0\" stroke=\"#ff9a86\"/>"], "fire": [["#ffd36a", "#f0603a"], "<path d=\"M16 4c3 4 7 7.4 7 12.4a7 7 0 0 1-14 0c0-3 1.6-5.2 3.6-7 0 2 1 3.4 2.4 4 0-4.2.2-6.4 1-9.4z\"/><path d=\"M16 13.6c2 1.8 3 3.3 3 5.2a3 3 0 0 1-6 0c0-1.4.9-2.5 1.9-3.4.3 1 .8 1.5 1.4 1.7-.2-1.2-.4-2.2-.3-3.5z\"/>", "<path d=\"M7.5 27.5l17-4.5M7.5 23l17 4.5\" stroke=\"#9a7a62\"/>"], "moon": [["#d9d3f7", "#8f86d8"], "<path d=\"M20.5 5.2A11 11 0 1 0 26.8 22 9.2 9.2 0 0 1 20.5 5.2z\"/>", ""], "rain": [["#b8e3f7", "#5f9fe0"], "<path d=\"M16 4.5c4 6 8 10 8 15a8 8 0 0 1-16 0c0-5 4-9 8-15z\"/><path d=\"M12.6 19.6a3.6 3.6 0 0 0 3 3.4\"/>", ""], "snow": [["#e2f4ff", "#86c0ec"], "<path d=\"M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12\"/><path d=\"M13 6.6l3 2.6 3-2.6M13 25.4l3-2.6 3 2.6M6 14.2l3.8-1.4-.7-3.9M26 17.8l-3.8 1.4.7 3.9M6 17.8l3.8 1.4-.7 3.9M26 14.2l-3.8-1.4.7-3.9\"/>", ""], "plane": [["#a9d2f7", "#5b8fe0"], "<path d=\"M16 4c1.2 0 1.8 1.4 1.8 3v6l9 5v2.5l-9-2.6v5.6l3 2.2V28l-4.8-1.4-4.8 1.4v-2.3l3-2.2v-5.6l-9 2.6V18l9-5V7c0-1.6.6-3 1.8-3z\"/>", ""], "lunar": [["#f6ecc0", "#c9bd8c"], "<circle cx=\"16\" cy=\"16\" r=\"11\"/><circle cx=\"12.5\" cy=\"12.5\" r=\"2.4\"/><circle cx=\"19.5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"10.5\" r=\"1.2\"/>", ""], "forest": [["#a8e8a8", "#3fa76b"], "<path d=\"M16 3.5l-6.5 8.5h3.8L7 21.5h18l-6.3-9.5h3.8z\"/><path d=\"M16 21.5v7\"/>", ""], "aqua": [["#ffe39a", "#f0a43a"], "<path d=\"M11 4l-3 10M16 4v10M21 4l3 10\" opacity=\".55\"/><path d=\"M8 22c3.5-4.6 10-4.6 13.5 0-3.5 4.6-10 4.6-13.5 0z\"/><path d=\"M21.5 22l4.5-3.4v6.8z\"/>", ""], "bedrain": [["#e4e8f2", "#a3acc4"], "<path d=\"M6.5 10c3.4-2.2 15.6-2.2 19 0 1.6 2.2 1.6 9.8 0 12-3.4 2.2-15.6 2.2-19 0-1.6-2.2-1.6-9.8 0-12z\"/><path d=\"M10 13.5c4 1.2 8 1.2 12 0\"/>", ""], "cafe": [["#ecd2ad", "#b0835c"], "<path d=\"M7 13h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z\"/><path d=\"M22 15h2a3 3 0 0 1 0 6h-2.4\"/><path d=\"M12 5c-1.5 2 1.5 3 0 5M17 5c-1.5 2 1.5 3 0 5\"/>", ""], "fogwin": [["#d6e6f2", "#8fa9c4"], "<rect x=\"6\" y=\"5\" width=\"20\" height=\"22\" rx=\"2.5\"/><path d=\"M16 5v22M6 16h20\"/><path d=\"M9 21c1.5-2 3 0 4.5-2\" />", ""], "drive": [["#c4cee0", "#7c8ba8"], "<circle cx=\"16\" cy=\"16\" r=\"11\"/><circle cx=\"16\" cy=\"16\" r=\"3\"/><path d=\"M5.5 14.5l7.6 1M26.5 14.5l-7.6 1M16 19v8\"/>", ""], "dawn": [["#ffd9a0", "#f08a6a"], "<path d=\"M4.5 22h23M9 22a7 7 0 0 1 14 0\"/><path d=\"M16 8v3M8.5 12.5l2 2M23.5 12.5l-2 2M9 26.5h14\"/>", ""], "candle": [["#fff2c4", "#f0b05a"], "<path d=\"M16 4c2 3 3 4.6 3 6.6a3 3 0 0 1-6 0c0-2 1-3.6 3-6.6z\"/><rect x=\"12\" y=\"15\" width=\"8\" height=\"13\" rx=\"1.2\"/>", ""], "storm": [["#fff3a8", "#f2c23a"], "<path d=\"M18.5 3.5L8.5 18h7l-2.2 10.5L23.5 14h-7z\"/>", ""], "aurora": [["#a6f2d6", "#7f9ef0"], "<path d=\"M4 13c4-5 8 3 12-2s8 3 12-2\"/><path d=\"M4 19c4-5 8 3 12-2s8 3 12-2\" opacity=\".7\"/><path d=\"M3.5 28l7-7 4 4 5-6 9 9\"/>", ""], "pool": [["#a8ecf2", "#4fb3d6"], "<path d=\"M11 4v17M21 4v17M11 9h10M11 15h10\"/><path d=\"M4 25c3-2 5 2 8 0s5 2 8 0 5 2 8 0\"/>", ""], "glass": [["#c6e3f6", "#6fa8d8"], "<rect x=\"6\" y=\"5\" width=\"20\" height=\"22\" rx=\"2.5\"/><path d=\"M12 10c1 1.4 1.5 2.2 1.5 3a1.5 1.5 0 0 1-3 0c0-.8.5-1.6 1.5-3zM20 15c1 1.4 1.5 2.2 1.5 3a1.5 1.5 0 0 1-3 0c0-.8.5-1.6 1.5-3zM13 19.5c.8 1.1 1.2 1.8 1.2 2.4a1.2 1.2 0 0 1-2.4 0c0-.6.4-1.3 1.2-2.4z\"/>", ""], "puddle": [["#c0cdf6", "#7d8fe0"], "<ellipse cx=\"16\" cy=\"22\" rx=\"12\" ry=\"4.2\"/><ellipse cx=\"16\" cy=\"22\" rx=\"6\" ry=\"2\"/><path d=\"M16 5c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6z\"/>", ""], "kingyo": [["#ffbe9a", "#f0603a"], "<path d=\"M6 16c3.6-4.8 10.4-4.8 14 0-3.6 4.8-10.4 4.8-14 0z\"/><path d=\"M20 16c2-2.6 5-4 7-3.6-1 1.6-1 5.6 0 7.2-2 .4-5-1-7-3.6z\"/><circle cx=\"10\" cy=\"15.2\" r=\".6\"/>", ""], "sunrise": [["#ffcf94", "#f07a5a"], "<circle cx=\"16\" cy=\"13\" r=\"5.5\"/><path d=\"M16 3.5v2M8.5 7l1.4 1.4M23.5 7l-1.4 1.4M5.5 13h2M24.5 13h2\"/><path d=\"M4.5 22h23M9 25.5h14M12.5 28.5h7\"/>", ""], "tide": [["#b0eae2", "#4fa8c0"], "<path d=\"M4 17c4-6 9-6 12 0s8 6 12 0\"/><path d=\"M4 24c4-6 9-6 12 0s8 6 12 0\" opacity=\".7\"/>", ""], "ufo": [["#cff2c0", "#7ccf8a"], "<path d=\"M10.5 13.5a5.5 5.5 0 0 1 11 0\"/><ellipse cx=\"16\" cy=\"15.5\" rx=\"12\" ry=\"3.8\"/><path d=\"M11 20.5l-3 7M21 20.5l3 7\" opacity=\".6\"/>", ""], "senko": [["#ffe39a", "#f28a3a"], "<path d=\"M16 29V17\"/><path d=\"M16 13.5l-5-5M16 13.5l5-5M16 13.5V6M16 13.5H9M16 13.5h7M16 13.5l-4 4.5M16 13.5l4 4.5\"/>", ""], "park": [["#e0ceb2", "#9c7f62"], "<path d=\"M5 14h22M5 18.5h22M7.5 18.5V25M24.5 18.5V25M9 14v4.5M23 14v4.5\"/>", ""], "koi": [["#ffbfa2", "#e8563a"], "<path d=\"M5.5 19c4.5-7.5 14-9 18.5-4-4.5 5.5-13 7-18.5 4z\"/><path d=\"M24 15c1.6-2.6 3.6-3.6 4-3-.6 1.4-.8 5-.2 6.2-1.4.3-2.8-1.2-3.8-3.2z\"/><path d=\"M9 18.2c-1.6.8-2.8 2.2-3 3.6\"/>", ""], "aquarium": [["#a9ddf7", "#4f8fe0"], "<path d=\"M5 18c3.4-4.6 10-4.6 13.4 0-3.4 4.6-10 4.6-13.4 0z\"/><path d=\"M18.4 18l4.4-3.4v6.8z\"/><circle cx=\"24\" cy=\"9\" r=\"1.6\"/><circle cx=\"21\" cy=\"5.5\" r=\"1\"/><circle cx=\"26\" cy=\"4\" r=\".8\"/>", ""], "touro": [["#ffe0a0", "#ef7a3c"], "<path d=\"M10 8.2h12\"/><path d=\"M11.4 8.2h9.2v11.6h-9.2z\"/><path d=\"M9.2 19.8h13.6\"/><path d=\"M16 11.6c1.1 1.5 1.7 2.4 1.7 3.3a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.8 1.7-3.3z\"/><path d=\"M4.5 24.6c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0 3.5 1.2 5 .4\"/><path d=\"M8.5 28.2c1.6-.9 3.2-.9 4.8 0s3.2.9 4.8 0 3.2-.9 4.8 0\"/>", ""]};
 let _llN=0;function landLine(k){const d=LAND_LINE[k];if(!d)return '';const id='lg_'+k+'_'+(++_llN);return `<svg class="aimg aland aline" viewBox="0 0 32 32" fill="none" stroke="url(#${id})" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="28"><stop offset="0" stop-color="${d[0][0]}"/><stop offset="1" stop-color="${d[0][1]}"/></linearGradient></defs>${d[1]}${d[2]}</svg>`}
-function animalSvg(i){if(SCENES[i]&&SCENES[i].land&&LAND_LINE[SCENES[i].land])return landLine(SCENES[i].land);if(SCENES[i]&&SCENES[i].land)return `<img class="aimg aland" src="scn/land_${SCENES[i].land}.jpg?v=10" alt="" loading="lazy" style="object-position:50% ${Math.round((LAND_FOCUS[SCENES[i].land]||.45)*100)}%">`;if(i>=0&&i<40)return `<img class="aimg aimg-3d" src="scn/3d${String(i).padStart(2,'0')}.png" alt="" loading="lazy"${ICON_S[i]?` style="--s:${ICON_S[i]}"`:''}>`;const a=ANI[i];if(!a)return '';let [c,ac,sh]=a;c=ANI_COL[i]||c;
+function animalSvg(i){if(SCENES[i]&&SCENES[i].land&&LAND_LINE[SCENES[i].land])return landLine(SCENES[i].land);if(SCENES[i]&&SCENES[i].land)return `<img class="aimg aland" src="scn/land_${SCENES[i].land}.jpg?v=11" alt="" loading="lazy" style="object-position:50% ${Math.round((LAND_FOCUS[SCENES[i].land]||.45)*100)}%">`;if(i>=0&&i<40)return `<img class="aimg aimg-3d" src="scn/3d${String(i).padStart(2,'0')}.png" alt="" loading="lazy"${ICON_S[i]?` style="--s:${ICON_S[i]}"`:''}>`;const a=ANI[i];if(!a)return '';let [c,ac,sh]=a;c=ANI_COL[i]||c;
   /* 外側はぐるっと一続きの太い線。体の線の1か所だけ「ちょんと途切れて点」になる */
   let first=true;const outl=sh.replace(/<(ellipse|circle|path)(?![^>]*class="l")/g,(m,t)=>{if(first){first=false;return `<${t} class="b" pathLength="100" stroke-dasharray="88 3.2 0.1 3.2 5.5" stroke-dashoffset="${(i*29)%100}"`}return m});
   const eyes=(ANI_EYE[i]||[]).map(([x,y,col])=>`<circle class="eye" cx="${x}" cy="${y}" r="1.7"${col?` style="fill:${col}"`:''}/>`).join('');
@@ -5465,7 +5470,7 @@ function renderSceneList(){closeZoo();
   if(!$('#treeLine').firstChild)$('#treeLine').innerHTML=treeLine();
   const pick='ani';useSel=null;document.querySelectorAll('[data-pick]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.pick===pick));b.onclick=()=>{store.set('scenePick',b.dataset.pick);useSel=null;renderSceneList()}});
   const favMode=sv==='fav';const show=favMode?[...sceneFavs].filter(i=>SRANK[i]!=null).sort((a,b)=>SRANK[a]-SRANK[b]):useSel?SCENE_TAGS[useSel].filter(i=>!SCENES[i].prep):SORD.concat(smode==='ani'?ANI_ORD.filter(i=>SCENES[i].prep):[]);$('#cardsT').innerHTML=favMode?'お気に入りのシーン':smode==='land'?'すべてのけしき':useSel?`<span class="usechip">#${useSel}<button aria-label="絞りこみを解除" data-clruse>×</button></span><small>${show.length}シーン</small>`:'すべてのシーン';
-  const STRIP_SHORT={'夜明けの浅瀬':'夜明け','雨の窓ガラス':'窓ガラス','月から見た宇宙':'宇宙','雨のカフェ':'カフェ','夜のプール':'プール','雨のドライブ':'ドライブ'};
+  const STRIP_SHORT={'夜の風鈴の縁側':'縁側','クジラの海':'クジラ','海辺の部屋':'海辺','川辺の焚き火':'川辺','雨の水たまり':'水たまり','朝焼けの海':'朝焼け','早朝の公園':'公園','夜明けの浅瀬':'夜明け','雨の窓ガラス':'窓ガラス','月から見た宇宙':'宇宙','雨のカフェ':'カフェ','夜のプール':'プール','雨のドライブ':'ドライブ'};
   const zooBtn=(i,cls)=>{const sc=SCENES[i],on=alive&&sceneIdx===i,lk=sc.locked&&!unl(sc);return `<button class="${cls}${on?' on':''}${lk?' locked':''}" data-zoo="${i}" aria-label="${animalName(i)}のねむり方"><span class="ic">${animalSvg(i)}</span><span class="an">${STRIP_SHORT[sc.name]||animalName(i)}</span></button>`};
   const idx=SORD.filter(i=>!SCENES[i].prep);
   if(pick==='ani'){const rows=[];let k=0,r=0;while(k<idx.length){const n=r%2?4:5;rows.push(idx.slice(k,k+n));k+=n;r++}
@@ -5477,10 +5482,10 @@ function renderSceneList(){closeZoo();
   else{const T=Object.keys(SCENE_TAGS),tb=(t,k)=>`<button class="ub${useSel===t?' sel':''}" data-use="${t}" style="--uc:${USE_COL[k%USE_COL.length]}">#${t}</button>`;
     $('#sceneStrip').innerHTML=`<div class="arow ur">${T.filter((_,k)=>k%2===0).map(t=>tb(t,T.indexOf(t))).join('')}</div><div class="arow ur r2">${T.filter((_,k)=>k%2===1).map(t=>tb(t,T.indexOf(t))).join('')}</div>`}
   $('#sceneCards').className='scene-cards'+(sv==='list'?' slist':'');if(favMode&&!show.length){$('#sceneCards').innerHTML='<div class="empty" style="grid-column:1/-1;margin-top:10px">シーンを長押しするか、シーンを開いて ♡ を押すと、ここに入ります。</div>'}else
-  if(sv==='list')$('#sceneCards').innerHTML=show.map(i=>[SCENES[i],i]).map(([sc,i])=>{const lk=sc.locked&&!unl(sc),on=alive&&sceneIdx===i;
-    return `<button class="srow${lk?' locked':''}${on?' on':''}" data-sc="${i}">${sc.land&&LAND_LINE[sc.land]?`<span class="avr aln">${landLine(sc.land)}</span>`:`<span class="avr a3d"><img src="${sc.land?`scn/ls${sc.lq}.png?v=4`:`scn/3d${String(i).padStart(2,'0')}.png`}" alt="" loading="lazy"></span>`}<span class="t"><b>${sc.name}</b><span>${sc.desc}</span></span>${sc.prep?'<span class="pill prep">準備中</span>':on?'<span class="pill on">再生中</span>':lk?'<span class="pill">プレミアム</span>':'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'}</button>`}).join('');
-  else $('#sceneCards').innerHTML=show.map(i=>[SCENES[i],i]).map(([sc,i])=>{const A=SCENE_ART[sc.name],lk=sc.locked&&!unl(sc),on=alive&&sceneIdx===i;
-    return `<button class="scard${lk?' locked':''}" data-sc="${i}">${sceneFavs.has(i)?'<span class="sfh">'+ICON_HEART+'</span>':''}<svg viewBox="${A.vb||'0 0 390 700'}" preserveAspectRatio="xMidYMid slice">${A.svg('t'+i,true)}</svg>${sc.prep?'<span class="pill prep">準備中</span>':on?'<span class="pill on">再生中</span>':lk?'<span class="pill">プレミアム</span>':''}<span class="t"><b>${sc.name}</b><span>${sc.desc}</span></span></button>`}).join('');
+  if(sv==='list')$('#sceneCards').innerHTML=show.map((i,q)=>{const sc=SCENES[i],lk=sc.locked&&!unl(sc),on=alive&&sceneIdx===i;
+    return `<button class="kband${lk?' locked':''}${on?' on':''}" data-sc="${i}"><span class="kim" style="background-image:url(scn/${lvThumb(sc.land)}.jpg?v=11);background-position:50% ${Math.round((LAND_FOCUS[sc.land]||.45)*100)}%"></span><span class="kt"><small>${String(q+1).padStart(2,'0')}${on?'　再生中':lk?'　プレミアム':''}</small><b>${sc.name}</b><span>${sc.desc}</span></span><span class="kpl"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z"/></svg></span></button>`}).join('');
+  else $('#sceneCards').innerHTML=show.map(i=>{const sc=SCENES[i],lk=sc.locked&&!unl(sc),on=alive&&sceneIdx===i;
+    return `<button class="btile${lk?' locked':''}${on?' on':''}" data-sc="${i}" style="background-image:url(scn/${lvThumb(sc.land)}.jpg?v=11);background-position:50% ${Math.round((LAND_FOCUS[sc.land]||.45)*100)}%">${sceneFavs.has(i)?'<span class="sfh">'+ICON_HEART+'</span>':''}${on?'<span class="pill on">再生中</span>':lk?'<span class="pill">プレミアム</span>':''}<span class="t"><b>${sc.name}</b><span>${sc.desc}</span></span></button>`}).join('');
   document.querySelectorAll('#sceneCards [data-sc]').forEach(b=>{if(SCENES[+b.dataset.sc].prep)b.classList.add('prep')});document.querySelectorAll('#sceneCards [data-sc]').forEach(b=>bindLong(b,()=>{if(SCENES[+b.dataset.sc].prep)return;toggleSceneFav(+b.dataset.sc);renderSceneList()},()=>{const k=+b.dataset.sc,sc=SCENES[k];if(sc.prep){toast('このシーンは準備中です。もうしばらくお待ちください');return}if(sc.locked&&!unl(sc)){paywall(undefined,sc);return}openPager(k)}));
   document.querySelectorAll('[data-zoo]').forEach(b=>b.onclick=e=>{e.stopPropagation();zooHit(+b.dataset.zoo,b)});
   document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const t=b.dataset.use;useSel=useSel===t?null:t;const x=$('#sceneStrip').scrollLeft;renderSceneList();$('#sceneStrip').scrollLeft=x;if(useSel)$('.cards-h').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -5496,7 +5501,7 @@ const _pre=new Map();function preloadArt(i){const pi=SRANK[i];for(let q=pi-2;q<=
 const pStep=d=>{const N=SORD.length;return SORD[((SRANK[pagerTarget]+d)%N+N)%N]};
 function pagerGo(n){const c=pagerTarget;if(n==null)n=c;if(n===c){placeSlides(c,0,true);return}
   preloadArt(n);placeSlides(n,0,true);pagerTarget=n;clearTimeout(goT);goT=setTimeout(()=>enterScene(n),440);if(!pagerGo._f)pagerGo._f=setTimeout(()=>{pagerGo._f=0;if(pagerOpen)try{fillArts(pagerTarget)}catch(_){}},150)}
-let _preAll=0;function preloadAllArt(){if(_preAll)return;_preAll=1;SORD.forEach((i,k)=>setTimeout(()=>{const sc=SCENES[i];if(!sc||!sc.land)return;const u=`scn/land_${sc.land}.jpg?v=10`;if(_pre.has(u))return;const im=new Image();im.src=u;_pre.set(u,im)},400+k*70))}
+let _preAll=0;function preloadAllArt(){if(_preAll)return;_preAll=1;SORD.forEach((i,k)=>setTimeout(()=>{const sc=SCENES[i];if(!sc||!sc.land)return;const u=`scn/land_${sc.land}.jpg?v=11`;if(_pre.has(u))return;const im=new Image();im.src=u;_pre.set(u,im)},400+k*70))}
 let swipeMoved=false;
 function pagerSwipe(pg){if(pg._sw)return;pg._sw=1;let y0=null,x0=0,dy=0,t0=0,raf=0;
   pg.addEventListener('touchstart',e=>{if(e.target.closest('input,.sheet'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;t0=Date.now();swipeMoved=false},{passive:true});
@@ -5519,11 +5524,11 @@ function renderPager(){
   const pg=$('#pager');if(pg.parentNode!==document.body)document.body.appendChild(pg);/* iPhone対策：アニメ中の親の中だと描かれないことがあるので、body直下に出す */pg.hidden=false;pg.className='pager cap';
   pg.innerHTML=SORD.map(i=>{const sc=SCENES[i],A=SCENE_ART[sc.name],lk=sc.locked&&!unl(sc);
    const icons=sceneIcons(i).map(o=>{if(o.ph)return `<div class="sic ph" style="--ic2:${o.col}"><button class="tile" data-ph="${o.a}" aria-pressed="false"><span class="tag" style="--ic2:${o.col}"><span class="dot">${svg(o.icon)}</span><span class="badge soon">候補</span></span><span class="label">${o.ph}</span></button><input type="range" class="tvol" disabled tabindex="-1" style="visibility:hidden"></div>`;const s=byId[o.sid];return `<div class="sic${s.missing?' nosnd':''}" style="--ic2:${iconCol(s)}"><button class="tile${isLocked(s)?' locked':''}" data-ss="${o.sid}" aria-pressed="false"><span class="tag${ICON_FILL[s.icon]?'':' nofill'}" style="--ic2:${iconCol(s)}"><span class="dot">${svg(s.icon)}</span>${isLocked(s)?`<span class="badge lock">${ICON_LOCK}</span>`:''}</span><span class="label">${o.l||dispName(s)}</span></button><input type="range" class="tvol" min="5" max="100" value="${Math.round(svol(o.sid)*100)}" data-tv="${o.sid}" aria-label="${o.l||dispName(s)}の音量"></div>`}).join('');
-   return `<section class="slide${lk?' locked':''}" data-i="${i}"${sc.land&&!/^(park|sunrise|tide|ufo|senko)$/.test(sc.land)?` style="background:#0b1424 url(scn/land_${sc.land}.jpg?v=10) center/cover no-repeat"`:''}><div class="artbox"></div><div class="shade"></div>
+   return `<section class="slide${lk?' locked':''}" data-i="${i}"${sc.land&&!/^(park|sunrise|tide|ufo|senko)$/.test(sc.land)?` style="background:#0b1424 url(scn/land_${sc.land}.jpg?v=11) center/cover no-repeat"`:''}><div class="artbox"></div><div class="shade"></div>
    <div class="stop"><button class="back" data-act="list" aria-label="シーンの一覧に戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><div class="k">${sc.land?'けしき':'シーン'} ${SRANK[i]+1} / ${SORD.length}</div><div class="dots">${SORD.map((_,k)=>`<i${k===SRANK[i]?' class="on"':''}></i>`).join('')}</div></div>
    ${lk?`<div class="lock"><b>プレミアムのシーン</b><p>${sc.desc}。<br>プレミアムで、このシーンの音をすべて鳴らせます。</p><button class="btn" data-act="buy">プレミアムを見る</button></div>`:''}
    <div class="sbot"><div class="info"><div class="inf-r"><h2>${sc.name}</h2><button class="sfav" data-sfav="${i}" aria-pressed="${sceneFavs.has(i)}" aria-label="お気に入り">${ICON_HEART}</button></div><p>${A.hint}</p></div>
-   ${lk?'':`<div class="spanel"><div class="spin"><div class="sicons">${icons}</div><label class="svol"><svg viewBox="0 0 24 24">${RAIL.vol}</svg><input type="range" min="0" max="100" data-act="vol" aria-label="音量"></label>${(SCTL[sc.land]||[]).map(([c,lb])=>`<label class="svol srain"><svg viewBox="0 0 24 24">${c==='a'&&/fire|candle/.test(sc.land)?'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-3 2-4.2 2-6.5 1.2 1 2 2 3 2.2C12 6.5 11 5 12 3z"/>':c==='a'&&sc.land==='snow'?'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>':c==='a'&&sc.land==='forest'?'<path d="M4 9h11a3 3 0 1 0-3-3M3 13h16M5 17h10a3 3 0 1 1-3 3"/>':c==='a'&&(sc.land==='rain'||sc.land==='dawn')?'<path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>':c==='a'?'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>':c==='ripple'?'<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" opacity=".55"/>':'<path d="M12 3.5c-3 4-5.5 7.2-5.5 10.5a5.5 5.5 0 0 0 11 0c0-3.3-2.5-6.5-5.5-10.5z"/>'}</svg><span class="srl">${lb}</span><input type="range" min="0" max="100" data-act="ctl" data-ck="${sc.land}:${c}" aria-label="${lb}"></label>`).join('')}</div></div>`}</div>
+   ${lk?'':`<div class="spanel"><div class="spin"><div class="sicons">${icons}</div><label class="svol"><svg viewBox="0 0 24 24">${RAIL.vol}</svg><input type="range" min="0" max="100" data-act="vol" aria-label="音量"></label>${LVAR[sc.land]?`<div class="lvar" role="group" aria-label="${LVAR[sc.land][0]}をえらぶ">${LVAR[sc.land][1].map(([v,n])=>`<button type="button" data-lv="${sc.land}:${v}" aria-pressed="${lvarOf(sc.land)===v}">${n}</button>`).join('')}</div>`:''}${(SCTL[sc.land]||[]).map(([c,lb])=>`<label class="svol srain"><svg viewBox="0 0 24 24">${c==='a'&&/fire|candle|hearth/.test(sc.land)?'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-3 2-4.2 2-6.5 1.2 1 2 2 3 2.2C12 6.5 11 5 12 3z"/>':c==='a'&&sc.land==='snow'?'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>':c==='a'&&sc.land==='forest'?'<path d="M4 9h11a3 3 0 1 0-3-3M3 13h16M5 17h10a3 3 0 1 1-3 3"/>':c==='a'&&(sc.land==='rain'||sc.land==='dawn')?'<path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>':c==='a'?'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>':c==='ripple'?'<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" opacity=".55"/>':'<path d="M12 3.5c-3 4-5.5 7.2-5.5 10.5a5.5 5.5 0 0 0 11 0c0-3.3-2.5-6.5-5.5-10.5z"/>'}</svg><span class="srl">${lb}</span><input type="range" min="0" max="100" data-act="ctl" data-ck="${sc.land}:${c}" aria-label="${lb}"></label>`).join('')}</div></div>`}</div>
    </section>`}).join('');
   pg.querySelectorAll('.slide').forEach(sl=>{const i=+sl.dataset.i;
     sl.querySelectorAll('[data-ss]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleHot(i,b.dataset.ss)});
@@ -5533,6 +5538,7 @@ function renderPager(){
       if(a==='ctl'){const [k,c]=b.dataset.ck.split(':');b.value=Math.round(ctlGet(k,c)*100);b.oninput=e=>{ctlSet(k,c,b.value/100);pg.querySelectorAll(`[data-ck="${b.dataset.ck}"]`).forEach(x=>{if(x!==b)x.value=b.value})};b.onclick=e=>e.stopPropagation();return}
       if(a==='vol'){b.value=$('#volume').value;b.oninput=e=>{$('#volume').value=e.target.value;pg.querySelectorAll('[data-act="vol"]').forEach(x=>{if(x!==b)x.value=b.value});if(volGain)volGain.gain.setTargetAtTime(vol(),ctx.currentTime,.05);nzAutoAll()};b.onclick=e=>e.stopPropagation();return}
       b.onclick=e=>{e.stopPropagation();if(a==='list')closePager();else if(a==='buy')paywall(`「${SCENES[i].name}」はプレミアムのシーンです。`,SCENES[i])}});
+    sl.querySelectorAll('[data-lv]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,v]=b.dataset.lv.split(':');lvarSet(k,v)});
     sl.querySelector('.spanel')?.addEventListener('click',e=>e.stopPropagation());
     sl.onclick=()=>{if(swipeMoved)return;sceneUI(!pg.classList.contains('ui'))};
   });
@@ -5846,52 +5852,55 @@ function spDraw(){const w=$('#spx');if(!w||!SP)return;const id=SP.cur,x=byId[id]
 
 /* ===== ミックスのタブ（旧シーン）：公式ミックス16種＋マイミックス ===== */
 const OMIX=[
- {k:'forest',n:'夜の森で',d:'葉ずれとフクロウ。風が松の上を通りすぎます',m:[['葉ずれ',.5],['遠くのフクロウ',.3],['松林の風',.3],['虫',.2]]},
+ {k:'forest',n:'夜の森で',d:'葉ずれとフクロウ。風が松の上を通りすぎます',m:[['葉ずれ',.5],['遠くのフクロウ',.3],['松林の風',.3],['田の虫',.2]]},
  {k:'stars',n:'星降る丘',d:'秋の虫が鳴く丘で、空を見上げて',m:[['秋の虫（千葉の夜）',.4],['田園',.3],['低音ドローン（和音）',.2]]},
  {k:'sea',n:'夜の海辺',d:'寄せては返す波と、桟橋のボート',m:[['海の波',.55],['穏やかな波打ち',.35],['桟橋のボート',.2]]},
  {k:'rain',n:'雨の隠れ家',d:'屋根を打つ雨と、遠くの雷',m:[['屋根に落ちる雨',.55],['窓に当たる雨',.35],['遠雷',.25]]},
  {k:'river',n:'せせらぎの谷',d:'苔むした谷を流れる、澄んだ水の音',m:[['川のせせらぎ',.5],['渓流',.3],['朝の小鳥（遠く）',.15]]},
  {k:'cave',n:'洞窟のしずく',d:'ひんやりした洞窟に、しずくが落ちる',m:[['洞窟の中',.5],['鍾乳洞のしずく',.4],['低音ドローン（とても低い）',.2]]},
- {k:'fire',n:'焚き火のそば',d:'はぜる火と、まわりの虫の声',m:[['焚き火のパチパチ',.55],['虫',.25],['葉ずれ',.2]]},
- {k:'snow',n:'雪の夜',d:'しんと静かな雪の夜。薪ストーブがあたたかい',m:[['雪の夜の静けさ',.5],['冬の風 2',.3],['薪ストーブ',.3]]},
- {k:'aurora',n:'オーロラの下で',d:'冷たい風と、空にゆれる低い響き',m:[['冬の風 2',.35],['低音ドローン（和音）',.35],['宇宙 2',.2]]},
+ {k:'fire',n:'焚き火のそば',d:'はぜる火と、まわりの虫の声',m:[['焚き火のパチパチ',.55],['田の虫',.25],['葉ずれ',.2]]},
+ {k:'snow',n:'雪の夜',d:'しんと静かな雪の夜。薪ストーブがあたたかい',m:[['雪の夜の静けさ',.5],['冬の風',.3],['薪ストーブ',.3]]},
+ {k:'aurora',n:'オーロラの下で',d:'冷たい風と、空にゆれる低い響き',m:[['冬の風',.35],['低音ドローン（和音）',.35],['宇宙',.2]]},
  {k:'desert',n:'砂の夜',d:'砂丘をわたる風と、遠い笛の音',m:[['松林の風',.3],['ブラウンノイズ（深め）',.3],['竹笛のメロディー',.2]]},
  {k:'garden',n:'庭のひと休み',d:'中庭の雨と、竹から落ちる水',m:[['中庭に降る雨',.4],['竹から流れる水',.35],['朝の小鳥（遠く）',.2]]},
  {k:'city',n:'夜の街あかり',d:'雨上がりの街と、喫茶店のざわめき',m:[['雨上がりの街',.45],['喫茶店',.3]]},
- {k:'space',n:'宇宙をただよう',d:'音のない宇宙に、低い響きだけ',m:[['宇宙 2',.5],['深い低音ドローン',.3],['ブラウンノイズ',.2]]},
+ {k:'space',n:'宇宙をただよう',d:'音のない宇宙に、低い響きだけ',m:[['宇宙',.5],['深い低音ドローン',.3],['ブラウンノイズ',.2]]},
  {k:'dawn',n:'夜明けまえ',d:'まだ暗い空に、小鳥がそっと鳴きはじめる',m:[['雑木林（小鳥と風）',.35],['朝の小鳥（遠く）',.3],['田園',.3]]},
  {k:'field',n:'田んぼの夜',d:'カエルと虫の声、遠くの沢',m:[['田んぼのカエル',.45],['田んぼの夜の虫（長野）',.35],['鈴虫と遠くの沢',.2]]},
- {k:'home',n:'ひだまりの部屋',d:'小さな火と時計の音。外は小雨',m:[['暖炉（小さな火）',.4],['小雨',.3],['時計の針',.2]]}];
+ {k:'home',n:'ひだまりの部屋',d:'小さな火と時計の音。外は小雨',m:[['暖炉（小さな火）',.4],['小雨',.3],['時計の針',.2]]},
+ /* 12/26：公式レシピから移した4つ（同時に流すほうが合うもの） */
+ {k:'rainnight',n:'雨の夜に深く眠る',d:'屋根の雨音に、遠くの雷と暖炉。朝まで雨が続きます',img:'img/cd/lonely2.jpg',m:[['屋根に落ちる雨',.5],['窓に当たる雨',.3],['遠雷',.25],['暖炉（小さな火）',.25]]},
+ {k:'camp',n:'焚き火と虫の声',d:'森の焚き火のそばで、虫とカエルの声',img:'img/cv/fire2.jpg',m:[['焚き火のパチパチ',.5],['田の虫',.3],['カエル',.2],['葉ずれ',.2]]},
+ {k:'library',n:'夜の図書館',d:'静かな図書館で、ページをめくる音と羽ペン',img:'img/cd/focus3.jpg',m:[['古い本をめくる',.4],['羽ペンで書く',.25],['時計の針',.2]]},
+ {k:'beside',n:'隣の寝息で眠る',d:'小雨の夜、となりの寝息と心音',img:'img/cd/lonely1.jpg',m:[['小雨',.35],['寝息',.4],['心音',.25]]}];
 /* 今月の公式ミックス（月ごとに差し替え） */
 const OMIX_MONTH={12:'snow',1:'snow',2:'aurora',3:'dawn',4:'garden',5:'forest',6:'rain',7:'sea',8:'field',9:'stars',10:'fire',11:'home'};
 const omItems=o=>o.m.map(([n,v])=>({sid:(byName[n]||{}).id,ui:v})).filter(x=>x.sid&&!byId[x.sid].missing);
 let omPlay='';
-function omCard(o,big){const it=omItems(o);return `<div class="omc${big?' big':''}${omPlay===o.k?' on':''}" data-om="${o.k}" role="button" tabindex="0" style="background-image:linear-gradient(180deg,rgba(10,12,26,.05) 30%,rgba(10,12,26,.85) 100%),url(${cvUrl(o.k)})">${big?`<small class="omm">${new Date().getMonth()+1}月の公式ミックス</small>`:''}<span class="omp">${omPlay===o.k?CD_STOP:CD_PLAY}</span><span class="omt"><b>${o.n}</b>${big?`<em>${o.d}</em>`:''}<span class="condic">${it.map(x=>icoMini(byId[x.sid],'sm')).join('')}</span></span></div>`}
+function omCard(o,big){const it=omItems(o);return `<div class="omc${big?' big':''}${omPlay===o.k?' on':''}" data-om="${o.k}" role="button" tabindex="0" style="background-image:linear-gradient(180deg,rgba(10,12,26,.05) 30%,rgba(10,12,26,.85) 100%),url(${o.img||cvUrl(o.k)})">${big?`<small class="omm">${new Date().getMonth()+1}月の公式ミックス</small>`:''}<span class="omp">${omPlay===o.k?CD_STOP:CD_PLAY}</span><span class="omt"><b>${o.n}</b>${big?`<em>${o.d}</em>`:''}<span class="condic">${it.map(x=>icoMini(byId[x.sid],'sm')).join('')}</span></span></div>`}
 /* ===== おすすめのタブ：こちらで用意したミックス・レシピ・動くシーン ===== */
-const OFSEG=[['mix','公式ミックス'],['scene','けしきシーン']];
-let ofSeg=store.get('ofSeg','mix');if(!OFSEG.some(x=>x[0]===ofSeg))ofSeg='mix';
-function renderMixTab(){const el=$('#mixTab');if(!el)return;if(!active.size)omPlay='';
-  if(!el._init){el._init=true;el.innerHTML=`<div class="modes ofmodes" role="tablist">${OFSEG.map(([k,n])=>`<button data-of="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div id="ofMix"></div>`;
-    el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>setOfSeg(b.dataset.of))}
-  el.querySelectorAll('[data-of]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.of===ofSeg)));
-  const v=$('#v-scene');if(v)v.dataset.seg=ofSeg;$('#ofMix').hidden=ofSeg!=='mix';
-  if(ofSeg==='mix'){const mk=OMIX_MONTH[new Date().getMonth()+1]||'snow',M=OMIX.find(o=>o.k===mk),box=$('#ofMix');
-    box.innerHTML=`<div class="ofhero"><small>OFFICIAL MIXES</small><h3>ねおちレシピのミックス</h3><p>重ねる音をこちらでえらびました。タップするだけで流れます。</p></div><div class="omhero">${omCard(M,true)}</div><h3 class="row-h">すべてのミックス<small class="omsub">${OMIX.length}種類</small></h3><div class="omgrid">${OMIX.filter(o=>o.k!==mk).map(o=>omCard(o)).join('')}</div>`;
-    box.querySelectorAll('[data-om]').forEach(c=>c.onclick=()=>{const o=OMIX.find(x=>x.k===c.dataset.om);if(omPlay===o.k&&active.size){openOmx(o);return}initAudio();playMix({items:omItems(o)});omPlay=o.k;renderMixTab();openOmx(o)})}
-  else if(ofSeg==='scene'){try{renderScenes()}catch(e){dlog('scene NG '+e.message)}}}
-function setOfSeg(k){if(k===ofSeg)return;const prev=ofSeg;ofSeg=k;store.set('ofSeg',k);if(prev==='scene'){try{leaveScenes()}catch(_){}}const el=$('#mixTab');[...el.parentNode.children].forEach(c=>{c.classList.remove('fadein');void c.offsetWidth;c.classList.add('fadein')});window.scrollTo(0,0);renderMixTab()}
+let ofSeg='scene';/* 12/26：公式ミックスはサウンドのタブへ移したので、このタブはけしきシーンだけ */
+function renderMixTab(){const v=$('#v-scene');if(v)v.dataset.seg='scene';try{renderScenes()}catch(e){dlog('scene NG '+e.message)}}
+function setOfSeg(){}
+/* 公式ミックス（サウンドのタブの4つめ） */
+function renderOmixes(){const el=$('#soundList');if(!el)return;if(!active.size)omPlay='';const mk=OMIX_MONTH[new Date().getMonth()+1]||'snow',M=OMIX.find(o=>o.k===mk);
+  el.innerHTML=`<div class="omhero">${omCard(M,true)}</div><h3 class="row-h">すべてのミックス<small class="omsub">${OMIX.length}種類</small></h3><div class="omgrid">${OMIX.filter(o=>o.k!==mk).map(o=>omCard(o)).join('')}</div>`;
+  el.querySelectorAll('[data-om]').forEach(c=>c.onclick=()=>{const o=OMIX.find(x=>x.k===c.dataset.om);if(omPlay===o.k&&active.size){openOmx(o);return}initAudio();playMix({items:omItems(o)});omPlay=o.k;omSync();openOmx(o)})}
+/* 流れているミックスの印を、出ている分だけつけかえる */
+function omSync(){document.querySelectorAll('.hsList [data-om]').forEach(c=>{const on=omPlay===c.dataset.om&&active.size>0;if(c.classList.contains('on')===on)return;c.classList.toggle('on',on);const p=c.querySelector('.omp');if(p)p.innerHTML=on?CD_STOP:CD_PLAY})}
+setInterval(()=>{if(curTab==='sound'&&mode==='omix'){if(!active.size)omPlay='';omSync()}},900);
 /* 公式ミックスを流しているときの画面：絵を全面に。30秒でゆっくり暗く */
 let omxT=0;
 function openOmx(o){let w=$('#omx');if(!w){w=document.createElement('div');w.id='omx';document.body.appendChild(w)}
   const it=omItems(o);
-  w.innerHTML=`<div class="omx-bg" style="background-image:url(${cvUrl(o.k)})"></div><div class="omx-sh"></div><div class="omx-dim"></div>
+  w.innerHTML=`<div class="omx-bg" style="background-image:url(${o.img||cvUrl(o.k)})"></div><div class="omx-sh"></div><div class="omx-dim"></div>
    <button class="omx-x" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
    <div class="omx-in"><small>公式ミックス</small><h2>${o.n}</h2><p>${o.d}</p>
    <div class="omx-l">${it.map(x=>{const s=byId[x.sid],a=active.get(x.sid);return `<label class="omx-r">${icoMini(s,'sm')}<span>${dispName(s)}</span><input type="range" min="0" max="1" step="0.01" value="${a&&a.ui!=null?a.ui:x.ui}" data-sv="${x.sid}" aria-label="${dispName(s)}の音量"></label>`}).join('')}</div>
    <div class="omx-b"><button class="btn ghost" id="omxStop" type="button">止める</button><button class="btn" id="omxSave" type="button">マイミックスに保存</button></div></div>`;
   w.querySelectorAll('[data-sv]').forEach(r=>r.oninput=()=>setUi(r.dataset.sv,+r.value));
   w.querySelector('.omx-x').onclick=closeOmx;
-  $('#omxStop').onclick=()=>{omPlay='';stopAll(true);syncTiles();refresh();closeOmx();if(curTab==='scene')renderMixTab()};
+  $('#omxStop').onclick=()=>{omPlay='';stopAll(true);syncTiles();refresh();closeOmx();omSync()};
   $('#omxSave').onclick=()=>{closeOmx();saveMixSheet()};
   const wake=()=>{w.classList.remove('dim');clearTimeout(omxT);omxT=setTimeout(()=>w.classList.add('dim'),30000)};
   w.onpointerdown=wake;requestAnimationFrame(()=>w.classList.add('on'));wake()}
@@ -6324,16 +6333,16 @@ const TONIGHT_BN=[[436, 560], [395, 560], [436, 560], [436, 560], [436, 560], [4
 const TONIGHT_FOCUS=[[.40,.55],[.40,.52],[.45,.55],[.50,.55],[.45,.55],[.50,.55],[.45,.56],[.60,.45],[.55,.45],[.50,.58],[.60,.53],[.50,.50],[.75,.56],[.22,.54],[.40,.58],[.55,.52],[.55,.53],[.50,.50],[.55,.55],[.45,.46],[.40,.50],[.50,.52],[.55,.47],[.45,.52],[.50,.55],[.50,.55],[.40,.46],[.38,.46],[.45,.47],[.35,.45],[.55,.45],[.50,.48],[.45,.44],[.45,.50],[.40,.50],[.45,.52],[.55,.52],[.60,.52],[.40,.38],[.50,.43]];
 let homePick=null;
 /* 今夜の景色：けしきの中から1日1つ、ランダムに選ぶ（その日はずっと同じ） */
-const LAND_FOCUS={touro:.5,fire:.55,moon:.3,rain:.5,snow:.5,plane:.4,lunar:.4,forest:.45,aqua:.35,bedrain:.4,cafe:.45,fogwin:.45,drive:.4,dawn:.45,candle:.5,storm:.55,aurora:.35,pool:.5,glass:.5,puddle:.3,kingyo:.45,sunrise:.45,tide:.5,ufo:.45,senko:.5,park:.5,koi:.4,aquarium:.4};
+const LAND_FOCUS={engawa:.4,meteor:.35,deep:.4,train:.45,hearth:.55,searoom:.4,riverfire:.6,touro:.5,fire:.55,moon:.3,rain:.5,snow:.5,plane:.4,lunar:.4,forest:.45,aqua:.35,bedrain:.4,cafe:.45,fogwin:.45,drive:.4,dawn:.45,candle:.5,storm:.55,aurora:.35,pool:.5,glass:.5,puddle:.3,kingyo:.45,sunrise:.45,tide:.5,ufo:.45,senko:.5,park:.5,koi:.4,aquarium:.4};
 /* ホームの丸いアイコンの下の名前（短く） */
-const LAND_SHORT={touro:'灯ろう',fire:'焚き火',moon:'月',rain:'しずく',snow:'雪',plane:'飛行機',lunar:'宇宙',forest:'森',aqua:'水底',bedrain:'枕元',cafe:'カフェ',fogwin:'くもり窓',drive:'ドライブ',dawn:'夜明け',candle:'ろうそく',storm:'雷',aurora:'オーロラ',pool:'プール',glass:'ガラス',puddle:'水たまり',kingyo:'金魚',sunrise:'朝焼け',tide:'浅瀬',ufo:'UFO',senko:'花火',park:'公園',koi:'鯉',aquarium:'水族館'};
+const LAND_SHORT={meteor:'流れ星',deep:'クジラ',train:'電車',hearth:'暖炉',searoom:'海辺',riverfire:'川辺',engawa:'縁側',touro:'灯ろう',fire:'焚き火',moon:'月',rain:'しずく',snow:'雪',plane:'飛行機',lunar:'宇宙',forest:'森',aqua:'水底',bedrain:'枕元',cafe:'カフェ',fogwin:'くもり窓',drive:'ドライブ',dawn:'夜明け',candle:'ろうそく',storm:'雷',aurora:'オーロラ',pool:'プール',glass:'ガラス',puddle:'水たまり',kingyo:'金魚',sunrise:'朝焼け',tide:'浅瀬',ufo:'UFO',senko:'花火',park:'公園',koi:'鯉',aquarium:'水族館'};
 function homeLands(){return LAND_ORD.filter(i=>!SCENES[i].prep)}
 function tonightIdx(){if(homePick!=null&&SCENES[homePick])return homePick;const pool=homeLands().filter(i=>premium||!SCENES[i].locked);if(!pool.length)return homeLands()[0];
   const t=store.get('tonightLand',null);if(t&&t.d===todayKey()){const k=SCENES.findIndex(x=>x.name===t.n);if(k>=0&&pool.includes(k))return k}
   const k=pool[Math.floor(Math.random()*pool.length)];store.set('tonightLand',{d:todayKey(),n:SCENES[k].name});return k}
 function renderHomeExtras(){const box=$('#tonight');if(!box)return;const i=tonightIdx(),sc=SCENES[i],A=SCENE_ART[sc.name];
   const vw0=$('#v-home'),ext=Math.round(parseFloat(getComputedStyle(vw0).paddingTop)||0);box.style.setProperty('--ext',ext+'px');const HH=Math.round(Math.max(innerHeight<760?118:145,Math.min(430,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||64)-596)))+ext;box.style.setProperty('--hh',(HH-ext)+'px');const __k=i+'|'+HH+'|'+premium,__new=box.dataset.k!==__k||!$('#tonightBtn');box.dataset.k=__k;
-  const fy=LAND_FOCUS[sc.land]||.45,bw=box.clientWidth||360,asp=bw/HH,vw=390,vh=Math.min(844,vw/asp),y0=Math.max(0,Math.min(844-vh,fy*844-.5*vh));if(__new)box.innerHTML=`<button class="tonight tland" id="tonightBtn"><svg viewBox="0 ${y0.toFixed(1)} ${vw} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"><image href="scn/land_${sc.land}.jpg?v=10" x="0" y="0" width="390" height="844"/></svg><canvas class="fsc landcv hcv" data-sc="${sc.land}"></canvas><span class="tt"><small>今夜のけしき</small><span class="ttr"><b>${sc.name}</b><span class="go go1 gin" aria-label="この音で眠る"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z" fill="currentColor"/></svg></span></span></span></button>`;
+  const fy=LAND_FOCUS[sc.land]||.45,bw=box.clientWidth||360,asp=bw/HH,vw=390,vh=Math.min(844,vw/asp),y0=Math.max(0,Math.min(844-vh,fy*844-.5*vh));if(__new)box.innerHTML=`<button class="tonight tland" id="tonightBtn"><svg viewBox="0 ${y0.toFixed(1)} ${vw} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"><image href="scn/land_${sc.land}.jpg?v=11" x="0" y="0" width="390" height="844"/></svg><canvas class="fsc landcv hcv" data-sc="${sc.land}"></canvas><span class="tt"><small>今夜のけしき</small><span class="ttr"><b>${sc.name}</b><span class="go go1 gin" aria-label="この音で眠る"><svg viewBox="0 0 24 24"><path d="M8.9 5.6v12.8L19.2 12z" fill="currentColor"/></svg></span></span></span></button>`;
   $('#tonightBtn').onclick=()=>{if(curTab!=='scene'&&!SCENES[i].prep){const want=SCENES[i].land?'land':'ani';if(smode!==want){smode=want;store.set('smode',smode);applySMode()}preloadArt(i);window.__skipScene=1;try{go('scene')}finally{window.__skipScene=0}}openPager(i)};
   /* 左上の時計・天気・寝たい時間は、いったんなし。上のまんなかに プラン（無料／プレミアム） */
   if(__new)box.insertAdjacentHTML('beforeend',premium?'<button class="hplan pro" id="hPlan"><svg class="hp" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="#f1dc9e" stroke-width="1.9" stroke-linecap="round"/><path d="M6.6 9.2c1.4-2.1 3.3-3 5.4-3s4 .9 5.4 3" fill="none" stroke="#f1dc9e" stroke-width="2.6" stroke-linecap="round"/><rect x="6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="14.6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="3.2" y="14" width="1.8" height="5" rx=".9"/><rect x="19" y="14" width="1.8" height="5" rx=".9"/></svg>PREMIUM</button>':'<button class="hplan" id="hPlan" aria-label="無料プラン。プレミアムを見る"><svg class="hp" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="#f4f1ea" stroke-width="1.9" stroke-linecap="round"/><path d="M6.6 9.2c1.4-2.1 3.3-3 5.4-3s4 .9 5.4 3" fill="none" stroke="#f4f1ea" stroke-width="2.6" stroke-linecap="round"/><rect x="6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="14.6" y="12.6" width="3.4" height="8" rx="1.7"/><rect x="3.2" y="14" width="1.8" height="5" rx=".9"/><rect x="19" y="14" width="1.8" height="5" rx=".9"/></svg>FREE<span class="pl"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span></button>');
@@ -6347,7 +6356,7 @@ function renderHomeAni(cur){const st=$('#homeAni');if(!st)return;
     st.innerHTML=`<div class="arow">${one.repeat(N)}</div>`;
     const ctr=()=>{const P=st.querySelector('.arow').scrollWidth/N;if(!P||!st.clientWidth)return setTimeout(ctr,120);st._period=P;const b=st.querySelector(`[data-hani="${cur}"]`);st.scrollLeft=P*2;const f=[...st.querySelectorAll(`[data-hani="${homeLands()[0]}"]`)][2];if(f)st.scrollLeft+=f.getBoundingClientRect().left-st.getBoundingClientRect().left-4};setTimeout(ctr,60);
     let idle=0;st.addEventListener('scroll',()=>{clearTimeout(idle);const P=st._period;if(!P)return;const fix=()=>{let x=st.scrollLeft;if(x<P*1.5)st.scrollLeft=x+P;else if(x>P*2.5)st.scrollLeft=x-P};if(st.scrollLeft<P*.6||st.scrollLeft>P*3.4)fix();idle=setTimeout(fix,160)},{passive:true});
-    const pre=i=>{const sc=SCENES[i];if(!sc||!sc.land)return;(pre.c=pre.c||{})[i]||(pre.c[i]=Object.assign(new Image(),{src:`scn/land_${sc.land}.jpg?v=10`}))};const preVis=()=>{const L=st.scrollLeft,R=L+st.clientWidth;st.querySelectorAll('[data-hani]').forEach(b=>{const x=b.offsetLeft;if(x>L-80&&x<R+80)pre(+b.dataset.hani)})};setTimeout(preVis,800);let pv=0;st.addEventListener('scroll',()=>{clearTimeout(pv);pv=setTimeout(preVis,200)},{passive:true});st.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-hani]');if(b)pre(+b.dataset.hani)},{passive:true});
+    const pre=i=>{const sc=SCENES[i];if(!sc||!sc.land)return;(pre.c=pre.c||{})[i]||(pre.c[i]=Object.assign(new Image(),{src:`scn/land_${sc.land}.jpg?v=11`}))};const preVis=()=>{const L=st.scrollLeft,R=L+st.clientWidth;st.querySelectorAll('[data-hani]').forEach(b=>{const x=b.offsetLeft;if(x>L-80&&x<R+80)pre(+b.dataset.hani)})};setTimeout(preVis,800);let pv=0;st.addEventListener('scroll',()=>{clearTimeout(pv);pv=setTimeout(preVis,200)},{passive:true});st.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-hani]');if(b)pre(+b.dataset.hani)},{passive:true});
     st.addEventListener('click',e=>{const b=e.target.closest('[data-hani]');if(!b)return;const i=+b.dataset.hani,sc=SCENES[i];
       if(sc.locked&&!unl(sc)){paywall('「'+sc.name+'」はプレミアムのシーンです',sc);return}
       if(homePick===i||(homePick==null&&i===tonightIdx()))return;const o=$('#tonightBtn'),g=o&&o.cloneNode(true);homePick=i;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}renderHomeExtras();const t=$('#tonightBtn');if(t){t.classList.add('swap');if(g){g.removeAttribute('id');g.classList.add('ghost');$('#tonight').prepend(g);setTimeout(()=>g.remove(),300)}}})}
@@ -6618,7 +6627,7 @@ function kbDone(el){if(!el)return;if(!kbDone._h0)kbDone._h0=window.innerHeight;
   el.addEventListener('focus',()=>{place();b.classList.add('show');setTimeout(place,350);setTimeout(place,700)});el.addEventListener('blur',()=>b.classList.remove('show'));
   if(window.visualViewport&&!kbDone._vv){kbDone._vv=1;visualViewport.addEventListener('resize',()=>{if(b.classList.contains('show'))place()})}}
 /* 下のタブで「レシピ」を押したら、いつも公式レシピから */
-document.querySelectorAll('nav [data-tab="recipe"]').forEach(b=>b.addEventListener('click',()=>setRMode('official')));
+document.querySelectorAll('nav [data-tab="recipe"]').forEach(b=>b.addEventListener('click',()=>{setRMode('official');bookPop()}));
 </script>
 <style>
 .kbbar{position:fixed;left:0;right:0;top:-100px;height:44px;z-index:400;display:flex;justify-content:flex-end;align-items:center;padding:0 10px;background:#2a2f3c;border-top:1px solid rgba(255,255,255,.08);opacity:0;pointer-events:none;transition:opacity .12s}
@@ -7431,7 +7440,7 @@ html.tabsw .view.on,.view.out{will-change:opacity,transform;backface-visibility:
 body{background:transparent!important;background-attachment:scroll!important}
 html::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg) radial-gradient(120% 60% at 55% -8%,rgba(230,224,160,.26),rgba(120,150,130,.10) 45%,transparent 72%) no-repeat;transform:translateZ(0)}
 </style>
-<script defer src="three.min.js"></script><script defer src="aqua3d.js?v=4"></script><script defer src="aquarium2.js?v=1"></script><script defer src="lantern.js?v=1"></script><script defer src="scenes2.js?v=6"></script>
+<script defer src="three.min.js"></script><script defer src="aqua3d.js?v=5"></script><script defer src="aquarium2.js?v=1"></script><script defer src="lantern.js?v=1"></script><script defer src="scenes2.js?v=7"></script><script defer src="scenes3.js?v=1"></script><script defer src="popbook.js?v=1"></script>
 <script>/* ===== ととのえる v2：呼吸法・集中タイマー・仮眠・瞑想 =====
    共通：横スクロールの時間ピッカー／音えらび（すべて・おすすめ・お気に入り）／記録（今週・累計・音別・用途別） */
 (function(){
@@ -7603,13 +7612,7 @@ function animeCloud(wd,seed){const r=mkR(seed),hh=Math.round(wd*.3),c=document.c
   y.globalCompositeOperation='source-atop';const tg=y.createLinearGradient(0,0,0,hh);tg.addColorStop(0,'rgba(140,155,195,.5)');tg.addColorStop(.4,'rgba(80,95,130,.15)');tg.addColorStop(1,'rgba(8,12,22,.55)');y.fillStyle=tg;y.fillRect(0,0,wd,hh);
   return c}
 const IMGC={};function fimg(src){let im=IMGC[src];if(!im){im=IMGC[src]=new Image();im.src=src;im.onload=()=>{document.querySelectorAll('canvas.fsc').forEach(c=>c._c=null);Z.kick&&Z.kick()}}return im.complete&&im.naturalWidth?im:null}
-function moonTex(y,mx,my,mr){const r=mkR(4);y.save();y.beginPath();y.arc(mx,my,mr,0,7);y.clip();
-      y.fillStyle=rg(y,mx-mr*.2,my-mr*.2,mr*1.25,[[0,'#f8f7f0'],[.7,'#e8e6dc'],[1,'#c9c8c0']]);y.fillRect(mx-mr,my-mr,mr*2,mr*2);
-      const mare=(u,v,a,b,rot,al)=>{for(let k=0;k<5;k++){const ox=(r()-.5)*a*.6,oy=(r()-.5)*b*.6,s=.6+r()*.5;y.fillStyle=`rgba(135,137,142,${al*(.16+r()*.12)})`;y.beginPath();y.ellipse(mx+(u+ox)*mr,my+(v+oy)*mr,a*mr*s,b*mr*s,rot+r()*.6,0,7);y.fill()}};
-      mare(-.35,-.38,.32,.24,.3,.55);mare(.12,-.42,.2,.18,0,.5);mare(.32,-.08,.22,.26,.2,.55);mare(.12,.12,.18,.14,.4,.45);mare(-.55,.0,.22,.4,-.2,.45);mare(-.2,.2,.16,.12,0,.35);mare(.5,.22,.12,.1,0,.35);mare(-.1,-.1,.12,.12,0,.3);
-      for(let i=0;i<40;i++){const a=r()*7,d=Math.sqrt(r())*mr*.95,cx=mx+Math.cos(a)*d,cy=my+Math.sin(a)*d,s=mr*(.015+r()*.05);y.fillStyle='rgba(110,110,110,.25)';y.beginPath();y.arc(cx,cy,s,0,7);y.fill();y.fillStyle='rgba(255,255,255,.35)';y.beginPath();y.arc(cx+s*.25,cy+s*.25,s*.55,0,7);y.fill()}
-      const tx=mx-mr*.15,ty=my+mr*.62;y.strokeStyle='rgba(255,255,255,.12)';y.lineWidth=1;for(let i=0;i<10;i++){const a=r()*7;y.beginPath();y.moveTo(tx,ty);y.lineTo(tx+Math.cos(a)*mr*(.3+r()*.4),ty+Math.sin(a)*mr*(.3+r()*.4));y.stroke()}y.fillStyle='rgba(255,255,255,.7)';y.beginPath();y.arc(tx,ty,mr*.035,0,7);y.fill();
-      y.fillStyle=rg(y,mx,my,mr,[[0,'rgba(0,0,0,0)'],[.75,'rgba(0,0,0,0)'],[1,'rgba(60,60,70,.35)']]);y.fillRect(mx-mr,my-mr,mr*2,mr*2);y.restore()}
+function moonTex(y,mx,my,mr,gain){const im=fimg('sc3/moon.webp');if(!im)return;const R=mr/.94;y.save();y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';y.drawImage(im,mx-R,my-R,R*2,R*2);if(gain){/* 月だけを明るく */y.globalCompositeOperation='lighter';y.globalAlpha=gain;y.drawImage(im,mx-R,my-R,R*2,R*2)}y.restore()}
 const FIRE_COL=['rgb(255,200,110)','rgb(255,170,70)','rgb(250,120,40)','rgb(220,70,20)','rgb(140,30,10)'];
 function cache(cv,key,fn){cv._c=cv._c||{};if(!cv._c[key]){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const y=c.getContext('2d');const d=cv.width/cv.clientWidth;y.setTransform(d,0,0,d,0,0);fn(y,cv.clientWidth,cv.clientHeight);cv._c[key]=c}return cv._c[key]}
 
@@ -7621,17 +7624,14 @@ function cache(cv,key,fn){cv._c=cv._c||{};if(!cv._c[key]){const c=document.creat
    ===================================================================== */
 /* 桜の花びらの絵（1枚の花びら・花）。ぼかしの強さごとに一度だけ作る */
 const PETAL=(()=>{const spr={};
-  function path(y,s){y.beginPath();y.moveTo(0,0);y.bezierCurveTo(-s*.42,-s*.18,-s*.48,-s*.78,-s*.16,-s*.98);y.quadraticCurveTo(-s*.06,-s*.90,0,-s*.84);y.quadraticCurveTo(s*.06,-s*.90,s*.16,-s*.98);y.bezierCurveTo(s*.48,-s*.78,s*.42,-s*.18,0,0);y.closePath()}
-  function make(kind,blur){const S=72,c=document.createElement('canvas');c.width=c.height=S*2;const y=c.getContext('2d');y.translate(S,S);if(blur)y.filter=`blur(${blur}px)`;
-    const one=(rot,len,dx,dy)=>{y.save();y.translate(dx||0,dy||0);y.rotate(rot);
-      y.save();y.translate(len*.06,len*.10);path(y,len);y.fillStyle='rgba(0,0,0,.30)';y.fill();y.restore();
-      path(y,len);const g=y.createLinearGradient(0,0,0,-len);g.addColorStop(0,'rgb(165,62,92)');g.addColorStop(.28,'rgb(206,150,170)');g.addColorStop(1,'rgb(228,212,222)');y.fillStyle=g;y.fill();
-      y.strokeStyle='rgba(170,95,125,.22)';y.lineWidth=.8;y.beginPath();y.moveTo(0,-len*.06);y.lineTo(0,-len*.74);y.stroke();y.restore()};
-    if(kind===0)one(0,S*.82,0,S*.38);
-    else{for(let i=0;i<5;i++)one(i/5*Math.PI*2+.3,S*.56);y.fillStyle='rgb(160,38,66)';y.beginPath();y.arc(0,0,S*.09,0,7);y.fill();
-      for(let i=0;i<15;i++){const a=i/15*Math.PI*2+.2,r=S*(.15+.05*((i*37)%7)/7);y.strokeStyle='rgba(210,110,140,.9)';y.lineWidth=1.1;y.beginPath();y.moveTo(0,0);y.lineTo(Math.cos(a)*r,Math.sin(a)*r);y.stroke();y.fillStyle='rgb(235,205,140)';y.beginPath();y.arc(Math.cos(a)*r,Math.sin(a)*r,1.7,0,7);y.fill()}}
+  /* 写真の桜（sc3/sakura.webp：1マス192px、横7×縦2。0〜3＝花、4〜13＝花びら）を、夜の水面の明るさに合わせて1枚ずつ作る。影は水の底に落ちるので、少しずらしてぼかす */
+  function make(n,blur){const im=fimg('sc3/sakura.webp');if(!im)return null;const C=192,S=blur?120:260,c=document.createElement('canvas');c.width=c.height=S;const y=c.getContext('2d');y.imageSmoothingQuality='high';const d=S*.80,o=(S-d)/2,sx=(n%7)*C,sy=(n/7|0)*C;
+    const p=document.createElement('canvas');p.width=p.height=S;const q=p.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(im,sx,sy,C,C,o,o,d,d);
+    /* 夜の色：少し暗く青みに。月の側（右上）だけ、ほんのり明るく */q.globalCompositeOperation='source-atop';q.fillStyle='rgba(26,36,64,.30)';q.fillRect(0,0,S,S);const g=q.createLinearGradient(S*.85,S*.1,S*.15,S*.9);g.addColorStop(0,'rgba(255,244,226,.16)');g.addColorStop(.5,'rgba(255,244,226,0)');g.addColorStop(1,'rgba(10,16,34,.26)');q.fillStyle=g;q.fillRect(0,0,S,S);
+    if(blur){/* ピントの外：小さく縮めてから広げる（どの端末でも効く） */const k=blur>4?9:16,t=document.createElement('canvas');t.width=t.height=k*2;const z=t.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(p,0,0,k*2,k*2);y.drawImage(t,0,0,S,S)}
+    else{y.shadowColor='rgba(0,4,10,.62)';y.shadowBlur=S*.045;y.shadowOffsetX=-S*.030;y.shadowOffsetY=S*.050;y.drawImage(p,0,0);y.shadowColor='transparent'}
     return c}
-  return {get:(k,b)=>spr[k+'_'+b]||(spr[k+'_'+b]=make(k,b))}})();
+  return {get:(k,b)=>{const key=k+'_'+b;return spr[key]||(spr[key]=make(k,b))}}})();
 const GLFX=(()=>{
   let cv=null,gl=null,ok=null,pR=null,pW=null,qb=null;const TX=new WeakMap();
   const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
@@ -7826,7 +7826,7 @@ void main(){
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);x.drawImage(cv,0,0,w,h);return true}
   return {draw,ok:()=>init()}})();
 /* 雨の窓ガラス：雨の量は、いま鳴っている雨の音で決める（小雨なら少し、本降りなら多め） */
-const RAIN_LV={'小雨':.35,'小雨（静か）':.28,'優しい雨':.35,'雨の路地（小雨）':.35,'窓に当たる雨':.6,'都市の雨':.55,'雨の路地':.6,'傘に当たる雨':.55,'屋根に落ちる雨':.6,'木に当たる雨':.6,'田舎の雨':.85,'トタン屋根の雨':.85,'遠くの雷と夜の雨':.8,'雨（本降り）':1,'窓に当たる本降りの雨':1};
+const RAIN_LV={'小雨':.35,'水たまりの雨':.5,'車の中で聞く雨':.55,'小雨（静か）':.28,'優しい雨':.35,'雨の路地（小雨）':.35,'窓に当たる雨':.6,'都市の雨':.55,'雨の路地':.6,'傘に当たる雨':.55,'屋根に落ちる雨':.6,'木に当たる雨':.6,'田舎の雨':.85,'トタン屋根の雨':.85,'遠くの雷と夜の雨':.8,'雨（本降り）':1,'窓に当たる本降りの雨':1};
 let GLASS_R=null;
 function rainFromSounds(){let m=0;try{active.forEach((a,k)=>{const s=byId[k];if(!s)return;const lv=RAIN_LV[s.n];if(lv!=null)m=Math.max(m,lv*(.55+.45*Math.min(1,a.vol==null?1:a.vol)))})}catch(e){}return m}
 let RAIN_AMT=(()=>{try{const v=localStorage.getItem('rainAmt');return v==null?.7:+v}catch(e){return .7}})();
@@ -8007,9 +8007,9 @@ float embers(vec2 q,float sp,float amt){float e=0.;for(int k=0;k<3;k++){float fk
   vec3 bokeh(vec2 q){vec3 acc=vec3(0.);vec2 cs=vec2(.07,.058);vec2 i0=floor(q/cs);
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 id=i0+vec2(float(i),float(j));float hh=h21(id+7.3);float yc=(id.y+.5)*cs.y;
       if(hh<.46||yc>.01||yc<-.6)continue;vec2 c=(id+.2+.6*h22(id+3.1))*cs;c.x+=sin(uT*.05+hh*30.)*.004;
-      float r=.012+.027*pow(h21(id+11.),1.4);float d=length(q-c);if(d>r*1.8)continue;
+      float r=.0052+.0112*pow(h21(id+11.),1.4);float d=length(q-c);if(d>r*1.8)continue;
       float k=h21(id+19.);vec3 cc=k<.36?vec3(1.,.52,.18):k<.58?vec3(1.,.80,.42):k<.76?vec3(1.,.94,.86):k<.92?vec3(.32,.78,.95):vec3(1.,.28,.2);
-      float tw=.8+.2*sin(uT*(.25+hh*.5)+hh*40.);float br=(.2+.5*pow(h21(id+23.),1.4))*tw*smoothstep(.01,-.08,yc);
+      float tw=.8+.2*sin(uT*(.25+hh*.5)+hh*40.);float br=(.30+.62*pow(h21(id+23.),1.4))*tw*smoothstep(.01,-.08,yc);
       acc+=cc*br*(smoothstep(r,r*.7,d)*(.72+.42*smoothstep(r*.3,r*.92,d))+exp(-d*d/(r*r)*1.6)*.22);}
     return acc;}
   /* 窓の外の景色（雲・稲妻・ビル・街あかり）。ガラスの水滴はこれを屈折して映す */
@@ -8090,9 +8090,9 @@ float embers(vec2 q,float sp,float amt){float e=0.;for(int k=0;k<3;k++){float fk
   vec3 vd=normalize(vec3(p.x,p.y-hz,1.));vec3 r=reflect(vd,n);vec3 sun=normalize(vec3(mo.x,mo.y-hz,1.));
   float sp=pow(max(0.,dot(r,sun)),2200.)*2.2+pow(max(0.,dot(r,sun)),260.)*.12;
   float fres=.02+.98*pow(1.-max(0.,dot(-vd,n)),5.);
-  vec3 rc=mix(vec3(.025,.035,.05),vec3(.07,.09,.12),clamp(r.y*3.,0.,1.));
-  vec3 col=mix(vec3(.004,.01,.016),rc,fres)+vec3(.9,.95,1.)*sp;
-  col=mix(col,vec3(.05,.07,.09),smoothstep(.035,.0,hz-p.y)*.7);
+  float dm=max(0.,dot(r,sun));vec3 rc=mix(vec3(.060,.086,.130),vec3(.085,.115,.165),clamp(r.y*3.,0.,1.))+vec3(.30,.35,.44)*pow(dm,10.)*.55;
+  vec3 col=mix(vec3(.010,.022,.034),rc,.10+.90*fres)+vec3(.9,.95,1.)*(sp*1.25+pow(dm,60.)*.10);
+  float df=hz-p.y;col+=vec3(.040,.052,.074)*exp(-abs(p.x-mo.x)*3.2)*exp(-df*2.2);col=mix(col,vec3(.135,.185,.265),smoothstep(.050,.0,df)*.75);
   o=vec4(col,1.);}`;
   /* ---------- 夜明けの海 ---------- */
   S.dawn=`vec3 sky(vec3 d,vec3 sd){float y=max(d.y,0.);
@@ -8129,7 +8129,7 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y;
   return {draw,has:id=>!!S[id]&&!/fx$|^rainsea$/.test(id),canvas:()=>cv}})();
 
 /* けしきごとの調整バー（雨の量・波紋の量など） */
-const SCTL={fire:[['a','火の強さ',.55]],candle:[['a','炎のゆらぎ',.4]],storm:[['a','雷の多さ',.45]],aurora:[['a','オーロラの強さ',.55]],snow:[['a','雪の量',0]],forest:[['a','霧の濃さ',.3]],rain:[['a','波の高さ',.3]]};
+const SCTL={fire:[['a','火の強さ',.55]],hearth:[['a','火の強さ',.55]],riverfire:[['a','火の強さ',.55]],candle:[['a','炎のゆらぎ',.4]],storm:[['a','雷の多さ',.45]],aurora:[['a','オーロラの強さ',.55]],snow:[['a','雪の量',0]],forest:[['a','霧の濃さ',.3]],rain:[['a','波の高さ',.3]]};
 const CTLV=(k,c)=>{try{const v=localStorage.getItem('ctl_'+k+'_'+c);if(v!=null)return +v;if(k==='glass'&&c==='rain'){const o=localStorage.getItem('rainAmt');if(o!=null)return +o}}catch(e){}const d=(SCTL[k]||[]).find(x=>x[0]===c);return d?d[2]:.5};
 const CTLC={};const ctlGet=(k,c)=>{const id=k+'_'+c;if(!(id in CTLC))CTLC[id]=CTLV(k,c);return CTLC[id]};
 const ctlSet=(k,c,v)=>{CTLC[k+'_'+c]=v;try{localStorage.setItem('ctl_'+k+'_'+c,v)}catch(e){}};window.SCTL=SCTL;window.SFX=SFX;window.ctlGet=ctlGet;window.ctlSet=ctlSet;
@@ -8158,6 +8158,8 @@ function sceneDraw(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv
   const dt=Math.min(.05,(now-S.last)/1000),t=now/1000;S.last=now;
   x.globalCompositeOperation='source-over';x.globalAlpha=1;let warm=false;
 
+  if(window.SCN3&&SCN3.has(id)){let r=null;try{const rn=id==='glass'?(window.__glassRain!=null?window.__glassRain:Math.max(.12,rainFromSounds())):(id==='cafe'||id==='drive')?(rainFromSounds()||null):null;r=SCN3.draw(x,id,w,h,dpr,t,Math.max(dt,.001),{a:SCTL[id]?ctlGet(id,'a'):null,rain:rn})}catch(e){console.log(e)}
+    if(r!==null){if(!r){x.fillStyle='#05060a';x.fillRect(0,0,w,h)}x.globalCompositeOperation='source-over';x.globalAlpha=1;return}}
   if(id==='fire'){warm=true;const im=fimg('scn/firebase.webp');let M={X:u=>w*u,Y:v=>h*v,s:1,dw:w};
     if(im){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;let ox=w/2-.5*dw,oy=h*.62-.62*dh;oy=Math.min(0,Math.max(h-dh,oy));x.drawImage(im,ox,oy,dw,dh);M={X:u=>ox+u*dw,Y:v=>oy+v*dh,s,dw}}else{x.fillStyle='#050305';x.fillRect(0,0,w,h)}
     const cx=M.X(.5),by=M.Y(.675),FK=Math.min(1.35,.3+ctlGet('fire','a')/.55*.7),sc=Math.min(w*.9,h*.55)*.98*(.45+.55*FK),fl=(.93+.07*Math.sin(t*2.3)*Math.sin(t*1.4+1))*Math.min(1.5,.5+.5*FK);
@@ -8181,12 +8183,12 @@ function sceneDraw(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv
       const px=c.x*w-cw/2,py=c.y*h-ch*.6;const ov=Math.max(0,1-Math.abs(c.y*h-my)/(mr*2.2))*Math.max(0,1-Math.abs(c.x*w-mx)/(cw*.5));
       if(CI){x.globalAlpha=.75-ov*.45;x.drawImage(CI,px,py,cw,ch)}});x.globalAlpha=1}
   else if(id==='rain'){const mx=w*.62,my=h*.13,mr=Math.min(w,h)*.045,gy=h*.5;
-    const bg=cache(cv,'rbg4',(y,W,H)=>{y.fillStyle=lg(y,0,H,[[0,'#020307'],[.45,'#060a12'],[.5,'#0b1118'],[1,'#03070a']]);y.fillRect(0,0,W,H);
-      y.fillStyle=rg(y,mx,my,H*.35,[[0,'rgba(170,185,220,.14)'],[.3,'rgba(110,125,170,.04)'],[1,'rgba(0,0,0,0)']]);y.fillRect(0,0,W,H);
-      moonTex(y,mx,my,mr);
+    const bg=cache(cv,'rbg6',(y,W,H)=>{y.fillStyle=lg(y,0,H,[[0,'#070c18'],[.28,'#0d1628'],[.46,'#1c2a42'],[.5,'#22324a'],[1,'#08111a']]);y.fillRect(0,0,W,H);
+      y.fillStyle=rg(y,mx,my,H*.62,[[0,'rgba(196,210,238,.50)'],[.07,'rgba(170,188,226,.30)'],[.22,'rgba(120,142,192,.15)'],[.55,'rgba(80,100,150,.05)'],[1,'rgba(60,80,130,0)']]);y.fillRect(0,0,W,H);
+      moonTex(y,mx,my,mr,.6);
       y.fillStyle=lg(y,gy,H,[[0,'#0d1a1e'],[.3,'#08121a'],[1,'#03080c']]);y.fillRect(0,gy,W,H-gy);
       const r=mkR(21);for(let i=0;i<900;i++){const k=Math.pow(r(),1.6),yy=gy+k*(H-gy),ww=(4+k*60)*(.4+r()),xx=r()*W;y.fillStyle=r()<.5?`rgba(0,0,0,${.15+r()*.2})`:`rgba(120,160,170,${.03+r()*.04})`;y.beginPath();y.ellipse(xx,yy,ww,.5+k*1.8,0,0,7);y.fill()}
-      fogBand(y,W,H,gy,H*.02,'rgba(120,150,170,.12)')});
+      fogBand(y,W,H,gy,H*.03,'rgba(150,180,215,.20)')});
     x.drawImage(bg,0,0,w,h);const SEA=SFX.draw(x,'rainsea',w,h,dpr,t,ctlGet('rain','a'));
     {const dr=S._wd||[];S._wd=[];GLFX.water(x,S,'w',SEA?SFX.canvas():bg,[0,gy/h,1,(h-gy)/h],[0,gy,w,h-gy],{rate:16,amp:2.2,disp:.05,spec:.55,pw:14,light:[0,-.75,.66],sc:'150,175,200',rad:1.6,damp:.984,dyn:SEA?1:0,far:1},dt,t,dpr,dr)}
     if(!SEA){    if(!S.gl){S.gl=[];for(let i=0;i<520;i++){const k=Math.pow(Math.random(),.8);let g=0;for(let j=0;j<3;j++)g+=Math.random()-.5;S.gl.push({k,g:g/1.5,ph:Math.random()*9,f:1.5+Math.random()*4,s:.5+Math.random()})}}
@@ -8247,8 +8249,13 @@ function sceneDraw(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv
       for(let i=0;i<5;i++){const cx=r()*W,cy=r()*H*.7,s=W*(.3+r()*.4);y.fillStyle=rg(y,cx,cy,s,[[0,'rgba(30,45,90,.10)'],[1,'rgba(0,0,0,0)']]);y.fillRect(cx-s,cy-s,s*2,s*2)}
       const lim=fimg('scn/lunar.webp');if(lim){const s=H*.3/lim.naturalHeight,dw=Math.max(W,lim.naturalWidth*s),dh=dw/lim.naturalWidth*lim.naturalHeight;y.drawImage(lim,(W-dw)/2,H-H*.3-(dh-H*.3)*0,dw,dh);y.fillStyle=lg(y,H-dh,H-dh*.7,[[0,'rgba(1,2,5,.0)'],[1,'rgba(1,2,5,0)']]);}});
     x.drawImage(bg,0,0,w,h);x.globalCompositeOperation='lighter';S.p.forEach(p=>{x.globalAlpha=.3+.6*Math.abs(Math.sin(t*p.f*.5+p.ph));x.fillStyle='#fff';x.beginPath();x.arc(p.x*w,p.y*h,p.s*.6,0,7);x.fill()});x.globalAlpha=1;
-    if(!S.m&&R()<dt*.12)S.m={x:.3+R()*.65,y:R()*.3,vx:-(.4+R()*.3),vy:.08+R()*.1,l:0};
-    if(S.m){const m=S.m;m.l+=dt;m.x+=m.vx*dt*.8;m.y+=m.vy*dt*.8;const hx=m.x*w,hy=m.y*h,al=Math.max(0,1-m.l/1.1)*Math.max(0,Math.min(1,(h*.66-hy)/(h*.06)));const g=x.createLinearGradient(hx,hy,hx-m.vx*w*.12,hy-m.vy*h*.12);g.addColorStop(0,`rgba(255,255,255,${al*.8})`);g.addColorStop(1,'rgba(160,190,255,0)');x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-m.vx*w*.12,hy-m.vy*h*.12);x.stroke();if(m.l>1.2)S.m=null}}
+    /* 流れ星：画面の端から端まで、尾を引いて渡る。通ったあとに、うすい光の筋がしばらく残る */
+    if(!S.m&&(S.mw=(S.mw==null?2.5:S.mw)-dt)<=0){const rt=R()<.7,y0=.02+R()*.24;S.m={x0:rt?1.05:-.05,x1:rt?-.05:1.05,y0,y1:Math.min(.56,y0+.05+R()*.24),l:0,L:1.5+R()*1.2,b:.72+R()*.28}}
+    if(S.m){const m=S.m;m.l+=dt;const k=m.l/m.L,hd=Math.min(1,k),X=q=>(m.x0+(m.x1-m.x0)*q)*w,Y=q=>(m.y0+(m.y1-m.y0)*q)*h,N=30,fo=Math.max(0,1-(k-1)/.9);x.lineCap='butt';
+      /* 残る筋 */for(let i=0;i<N;i++){const a=i/N*hd,b=(i+1)/N*hd,ag=(k-b)*m.L,al=m.b*.20*Math.exp(-ag*1.5);if(al<.004)continue;x.strokeStyle=`rgba(170,200,255,${al})`;x.lineWidth=.35+ag*.2;x.beginPath();x.moveTo(X(a),Y(a));x.lineTo(X(b),Y(b));x.stroke()}
+      if(k<1.32){const TL=.34;for(let i=0;i<N;i++){const q=i/N,a=k-TL*(1-q),b=k-TL*(1-q-1/N);if(b<0||a>1)continue;const g=q*q*q;x.strokeStyle=`rgba(${190+65*q|0},${212+43*q|0},255,${m.b*g*.95})`;x.lineWidth=.14+.5*q;x.beginPath();x.moveTo(X(Math.max(0,a)),Y(Math.max(0,a)));x.lineTo(X(Math.min(1.02,b)),Y(Math.min(1.02,b)));x.stroke()}
+        if(k<=1.03){const hx=X(k),hy=Y(k);x.globalAlpha=m.b;x.drawImage(sprite(),hx-1.4,hy-1.4,2.8,2.8);x.globalAlpha=m.b*.30;x.drawImage(tint('rgb(170,205,255)'),hx-3.5,hy-3.5,7,7);x.globalAlpha=1}}
+      if(k>2.1){S.m=null;S.mw=4+R()*9}}}
   else if(id==='meteor'){const bg=cache(cv,'mtbg3',(y,W,H)=>{y.fillStyle=lg(y,0,H,[[0,'#010205'],[.7,'#03050e'],[.9,'#070b1c'],[1,'#03050c']]);y.fillRect(0,0,W,H);
       fogBand(y,W,H,H*.945,H*.022,'rgba(120,140,200,.12)');ridge(y,W,H,.955,.025,'#060a18','#03050c',9,5)});
     x.drawImage(bg,0,0,w,h);
@@ -8258,9 +8265,8 @@ function sceneDraw(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv
       const g=x.createLinearGradient(hx,hy,tx,ty);g.addColorStop(0,`rgba(255,255,255,${al})`);g.addColorStop(1,'rgba(160,190,255,0)');x.strokeStyle=g;x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.moveTo(hx,hy);x.lineTo(tx,ty);x.stroke();
       x.globalAlpha=al;x.drawImage(sprite(),hx-6,hy-6,12,12);x.globalAlpha=1;if(m.l>1.2)S.m=null}}
 
-  else if(id==='forest'){const bg=cache(cv,'fobg5',(y,W,H)=>{const im=fimg('scn/forest.webp');if(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;y.drawImage(im,(W-dw)/2,Math.min(0,Math.max(H-dh,H*.55-.55*dh)),dw,dh)}else{y.fillStyle='#071512';y.fillRect(0,0,W,H)}
-      const mx=W*.72,my=H*.13,mr=Math.min(W,H)*.045;y.save();y.globalCompositeOperation='lighter';y.fillStyle=rg(y,mx,my,H*.4,[[0,'rgba(200,225,210,.16)'],[1,'rgba(0,0,0,0)']]);y.fillRect(0,0,W,H);y.restore();moonTex(y,mx,my,mr);
-      y.fillStyle='rgba(0,0,0,.18)';y.fillRect(0,0,W,H)});
+  else if(id==='forest'){const bg=cache(cv,'fobg6',(y,W,H)=>{const im=fimg('scn/forest.webp');if(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;y.drawImage(im,(W-dw)/2,Math.min(0,Math.max(H-dh,H*.55-.55*dh)),dw,dh)}else{y.fillStyle='#071512';y.fillRect(0,0,W,H)}
+      const mx=W*.72,my=H*.13,mr=Math.min(W,H)*.045;y.save();y.globalCompositeOperation='lighter';y.fillStyle=rg(y,mx,my,H*.4,[[0,'rgba(200,225,210,.16)'],[1,'rgba(0,0,0,0)']]);y.fillRect(0,0,W,H);y.restore();y.fillStyle='rgba(0,0,0,.18)';y.fillRect(0,0,W,H);moonTex(y,mx,my,mr,.55)});
     x.drawImage(bg,0,0,w,h);
     x.fillStyle='#fff';S.p.forEach(p=>{x.globalAlpha=.2+.4*Math.abs(Math.sin(t*.8+p.ph));x.beginPath();x.arc(p.x*w,p.y*h,p.s*.5,0,7);x.fill()});x.globalAlpha=1;
     x.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const fx=((t*.012*(i+1)+i*.37)%1.4-.2)*w,fy=h*(.6+i*.08);x.fillStyle=rg(x,fx,fy,w*.45,[[0,'rgba(140,190,165,.08)'],[1,'rgba(0,0,0,0)']]);x.fillRect(0,0,w,h)}
@@ -8307,9 +8313,9 @@ function sceneDraw(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv
     const HV=(()=>{try{return active.has(window._sid('雨（本降り）'))}catch(e){return false}})();
     if(!GLFX.water(x,S,'p',bg,[0,0,1,1],[0,0,w,h],{gw:120,gh:260,pe:1,ry:1,rate:HV?42:18,amp:1.5,rad:1.2,disp:.035,spec:.5,pw:30,gl:1.1,light:[.25,-.45,.86],sc:'255,232,200',damp:.975,sm:.15,wv:.0012,moon:[.64,.27,.068,.068*w/h]},dt,t,dpr))x.drawImage(bg,0,0,w,h);
     /* 水に浮かぶ桜の花びら：ゆっくり流れて回る。上下のはしはピントが外れてぼける */
-    if(!S.pet){const r=mkR(11);S.pet=[];for(let i=0;i<17;i++){const v=r();const far=v<.2||v>.82;S.pet.push({u:r(),v,rot:r()*7,vr:(r()-.5)*.07,vu:(r()-.5)*.010,vv:(r()-.35)*.006,kind:i<3?1:0,blur:far?(v<.1||v>.9?6:3):0,sz:i<3?.085:.042+r()*.022,ph:r()*7})}}
+    if(!S.pet){const r=mkR(11);S.pet=[];for(let i=0;i<20;i++){const v=r();const far=v<.2||v>.82;S.pet.push({u:r(),v,rot:r()*7,vr:(r()-.5)*.07,vu:(r()-.5)*.010,vv:(r()-.35)*.006,kind:i<4?i:4+i%10,blur:far?(v<.1||v>.9?6:3):0,sz:i<4?.098+r()*.018:.046+r()*.022,ph:r()*7})}}
     S.pet.forEach(p=>{p.u+=p.vu*dt;p.v+=p.vv*dt;p.rot+=p.vr*dt;if(p.u<-.1)p.u+=1.2;if(p.u>1.1)p.u-=1.2;if(p.v<-.1)p.v+=1.2;if(p.v>1.1)p.v-=1.2;
-      const sp=PETAL.get(p.kind,p.blur),s2=p.sz*w*(p.blur?1.15:1);x.save();x.translate(p.u*w+Math.sin(t*.45+p.ph)*1.6,p.v*h+Math.cos(t*.38+p.ph)*1.2);x.rotate(p.rot+Math.sin(t*.6+p.ph)*.05);x.globalAlpha=p.blur?.85:.95;x.drawImage(sp,-s2,-s2,s2*2,s2*2);x.restore()});
+      const sp=PETAL.get(p.kind,p.blur),s2=p.sz*w*(p.blur?1.15:1);if(!sp)return;x.save();x.translate(p.u*w+Math.sin(t*.45+p.ph)*1.6,p.v*h+Math.cos(t*.38+p.ph)*1.2);x.rotate(p.rot+Math.sin(t*.6+p.ph)*.05);x.globalAlpha=p.blur?.85:.95;x.drawImage(sp,-s2,-s2,s2*2,s2*2);x.restore()});
     }
   else if(PH[id]){const P=PH[id];warm=!!P.warm;const im=fimg(P.img||('scn/lp_'+id+'.webp?v=3')),mim=P.mask?fimg('scn/lp_'+id+'_m.png?v=10'):null;
     let M={X:u=>w*u,Y:v=>h*v,dw:w,dh:h};const sw=P.sway?Math.sin(t*1.7)*P.sway+Math.sin(t*4.3)*P.sway*.3:0;
@@ -8462,7 +8468,7 @@ function loop(now){raf=0;let any=false;const vis=el=>heroVis(el)||el.closest('.z
   document.querySelectorAll('canvas.fsc').forEach(cv=>{if(vis(cv)&&!FSV[cv.dataset.sc]){any=true;sceneDraw(cv,now)}});
   const t=now/1000;document.querySelectorAll('svg.wob').forEach(s=>{if(!vis(s))return;any=true;s.lastElementChild.setAttribute('d',blobD(t,+s.dataset.seed))});
   if(any)raf=requestAnimationFrame(loop)}
-Z.FSV=FSV;Z.kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};setInterval(()=>{if(!document.hidden&&(document.querySelector('#pager:not([hidden]) canvas.fsc')||[...document.querySelectorAll('canvas.hcv')].some(heroVis)))Z.kick()},500);
+Z.FSV=FSV;Z.draw=sceneDraw;Z.kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};setInterval(()=>{if(!document.hidden&&(document.querySelector('#pager:not([hidden]) canvas.fsc')||[...document.querySelectorAll('canvas.hcv')].some(heroVis)))Z.kick()},500);
 /* =====================================================================
    集中タイマー
    ===================================================================== */
@@ -8828,13 +8834,13 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     const k=pool.indexOf(tonightIdx()),n=pool[(k+1)%pool.length];const o=$('#tonightBtn'),g=o&&o.cloneNode(true);homePick=n;renderHomeExtras();
     const t=$('#tonightBtn');if(t){t.classList.add('swap');setTimeout(()=>t.classList.remove('swap'),340);if(g){g.removeAttribute('id');g.classList.add('ghost');$('#tonight').prepend(g);setTimeout(()=>g.remove(),300)}}
     const b=$('#hRot');if(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')}
-    const nx=SCENES[pool[(k+2)%pool.length]];if(nx&&nx.land)new Image().src=`scn/land_${nx.land}.jpg?v=10`}
+    const nx=SCENES[pool[(k+2)%pool.length]];if(nx&&nx.land)new Image().src=`scn/land_${nx.land}.jpg?v=11`}
   const _rhe=renderHomeExtras;
   renderHomeExtras=function(){_rhe.apply(this,arguments);const box=$('#tonight');if(!box)return;box.classList.toggle('short',innerHeight<760);{const hp=box.querySelector('.hplan'),vh=$('#v-home');if(hp&&vh){vh.querySelectorAll(':scope>.hplan').forEach(e=>e.remove());vh.appendChild(hp)}}
     let g=$('#hGreet');if(!g){box.insertAdjacentHTML('beforeend','<span class="hgreet" id="hGreet"></span>');g=$('#hGreet')}const tx=greet();if(g.textContent!==tx)g.textContent=tx;
     if(!$('#hRot')){box.insertAdjacentHTML('beforeend','<button class="hrot" id="hRot" aria-label="けしきを切り替える"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5"/><path d="M20.5 3.5v5h-5"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3.5 15.5"/><path d="M3.5 20.5v-5h5"/></svg></button>');
       $('#hRot').onclick=e=>{e.stopPropagation();rotScene()};
-      const nx=homeLands().filter(i=>premium||!SCENES[i].locked);const k=nx.indexOf(tonightIdx());const s2=SCENES[nx[(k+1)%nx.length]];if(s2&&s2.land)setTimeout(()=>{new Image().src=`scn/land_${s2.land}.jpg?v=10`},1500)}};
+      const nx=homeLands().filter(i=>premium||!SCENES[i].locked);const k=nx.indexOf(tonightIdx());const s2=SCENES[nx[(k+1)%nx.length]];if(s2&&s2.land)setTimeout(()=>{new Image().src=`scn/land_${s2.land}.jpg?v=11`},1500)}};
   /* ---------- ホーム：マイミックス｜マイレシピ と ＋ ---------- */
   function drawHx2(){const el=$('#hx2');if(!el)return;
     el.innerHTML=`<div class="hxpill"><button class="mx" id="hxMix"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b>マイミックス</b></button><button class="rc" id="hxRec"><i><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6"/></svg></i><b>マイレシピ</b></button></div>`;
@@ -8851,8 +8857,8 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
   document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>setRMode(b.dataset.rmode));
   setInterval(fabSync,500);fabSync();
   /* ---------- サウンドの横スクロール：3つのページを横に並べ、ブラウザ本来のスクロールで切りかえる ---------- */
-  (function(){const P=$('#hsPager');if(!P)return;window.__hpOn=1;const M=['sound','music','mix'],pages=[...P.querySelectorAll('.hsPage')],lists=pages.map(x=>x.querySelector('.hsList'));
-    const idx=m=>Math.max(0,M.indexOf(m==='fav'||m==='story'?'sound':m));let cur=0,shifted=false,off=0,stT=0,inSet=false;const dirty=new Set(M);/* 各ページの「一覧の上はしが画面のどこにあったか」を覚える。サウンドの外（ホームやレシピ）へ出たら忘れる */const mem=[null,null,null];{const vs=document.getElementById('v-sound');if(vs)new MutationObserver(()=>{if(!vs.classList.contains('on'))mem.fill(null)}).observe(vs,{attributes:true,attributeFilter:['class']})}
+  (function(){const P=$('#hsPager');if(!P)return;window.__hpOn=1;const M=['sound','music','mix','omix'],pages=[...P.querySelectorAll('.hsPage')],lists=pages.map(x=>x.querySelector('.hsList'));
+    const idx=m=>Math.max(0,M.indexOf(m==='fav'||m==='story'?'sound':m));let cur=0,keep=false,/* マイミックス⇄公式ミックス：どちらも検索をたたむので、上の部分は動かさない */shifted=false,off=0,stT=0,inSet=false;const dirty=new Set(M);/* 各ページの「一覧の上はしが画面のどこにあったか」を覚える。サウンドの外（ホームやレシピ）へ出たら忘れる */const mem=[null,null,null,null];{const vs=document.getElementById('v-sound');if(vs)new MutationObserver(()=>{if(!vs.classList.contains('on'))mem.fill(null)}).observe(vs,{attributes:true,attributeFilter:['class']})}
     const W=()=>P.clientWidth||innerWidth;
     const activate=i=>{lists.forEach((l,k)=>{if(k===i)l.id='soundList';else if(l.id==='soundList')l.id=''});cur=i;pages.forEach((x,k)=>x.classList.toggle('on',k===i))};
     const setH=()=>{const h=pages[cur].scrollHeight;if(h)P.style.height=h+'px'};
@@ -8862,8 +8868,8 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       mode=pm;chip=pc;query=pq;lists[i].id='';if(real)real.id='soundList';window.__hsB=false;dirty.delete(M[i]);sigs[i]=sigOf(i)}
     /* となりのページは、中身が変わったときだけ描き直す（スワイプのたびに描き直すと、続けてスワイプしたときにカクつく）。sigOf＝そのページの中身を決めるもの */
     const sigOf=k=>{try{const fv=[...favs].sort(),fs=fv.filter(id=>!(byId[id]&&byId[id].bgm)).join(','),fm=fv.filter(id=>byId[id]&&byId[id].bgm).join(','),lk=SOUNDS.reduce((n,x)=>n+(isLocked(x)?1:0),0);
-      return k===0?['s',chip==='fav'?'all':chip,fs,lk].join('|'):k===1?['m',mchip,musicUse,fm,lk].join('|'):['x',JSON.stringify(mixes)].join('|')}catch(_){return 'e'+Math.random()}};
-    const sigs=[null,null,null],stale=k=>dirty.has(M[k])||sigs[k]!==sigOf(k);let touching=false;
+      return k===0?['s',chip==='fav'?'all':chip,fs,lk].join('|'):k===1?['m',mchip,musicUse,fm,lk].join('|'):k===2?['x',JSON.stringify(mixes)].join('|'):'o'}catch(_){return 'e'+Math.random()}};
+    const sigs=[null,null,null,null],stale=k=>dirty.has(M[k])||sigs[k]!==sigOf(k);let touching=false;
     P.addEventListener('touchstart',()=>{touching=true;clearTimeout(window.__hpT)},{passive:true});['touchend','touchcancel'].forEach(ev=>P.addEventListener(ev,()=>{touching=false},{passive:true}));
     const prep=()=>{clearTimeout(window.__hpT);if(shifted||touching){window.__hpT=setTimeout(prep,900);return}[cur-1,cur+1].forEach(i=>{if(i>=0&&i<M.length&&stale(i))renderAt(i)})};
     window.__hsDrop=()=>{clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,1200)};
@@ -8872,28 +8878,28 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
     /* 上の項目とチップは、半分を過ぎた瞬間に切りかえる（あとから光るラグをなくす） */
     let mk='';const mark=m0=>{if(m0===mk)return;mk=m0;document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m0)));
       /* スワイプ中は、検索とチップを「たたまない形」のまま保つ（マイミックスとの行き来では、検索ごと横にすべらせる） */
-      const m=shifted&&(m0==='mix'||cur===2)?'music':m0;
-      $('#chips').style.display=m==='sound'?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix')}};
+      const m=shifted&&!keep&&(m0==='mix'||m0==='omix'||cur===2)?'music':m0;
+      $('#chips').style.display=m==='sound'?'':'none';$('#mchips').style.display=m==='music'?'':'none';$('#xchips').style.display=m==='mix'?'':'none';{const st=document.querySelector('#v-sound .sticky');if(st)st.classList.toggle('mixm',m==='mix'||m==='omix')}};
     let hxH=0;const hxEls=()=>[$('#qForm'),$('#chips'),$('#mchips')].filter(Boolean);
-    function shift(){const st=document.querySelector('#v-sound .sticky');{const p0=P.getBoundingClientRect().top,u=st?st.getBoundingClientRect().bottom+Math.min(0,parseFloat(getComputedStyle(st).marginBottom)||0)-p0:0;mem[cur]=(query||u<8)?null:p0}
+    function shift(f){keep=cur===3||(cur===2&&f>cur);const st=document.querySelector('#v-sound .sticky');{const p0=P.getBoundingClientRect().top,u=st?st.getBoundingClientRect().bottom+Math.min(0,parseFloat(getComputedStyle(st).marginBottom)||0)-p0:0;mem[cur]=(query||u<8)?null:p0}
       /* マイミックスでは検索とチップがたたまれる。その高さ（hxH）ぶん、ミックスのページを上にずらして見せ、切りかわる瞬間に段差が出ないようにする */
-      if(st){st.classList.add('hxm');if(cur===2){st.classList.remove('mixm');$('#mchips').style.display='';$('#chips').style.display='none';$('#xchips').style.display='none'}
+      if(st&&keep){st.classList.add('hxm');hxH=0}else if(st){st.classList.add('hxm');if(cur===2){st.classList.remove('mixm');$('#mchips').style.display='';$('#chips').style.display='none';$('#xchips').style.display='none'}
         const a=st.getBoundingClientRect().height;st.classList.add('mixm');const b=st.getBoundingClientRect().height;st.classList.remove('mixm');hxH=Math.max(0,a-b)}
       const mb=st?Math.max(0,-(parseFloat(getComputedStyle(st).marginBottom)||0)):0,sb=st?st.getBoundingClientRect().bottom-mb:0,pt=P.getBoundingClientRect().top;off=Math.max(0,sb-pt);shifted=true;window.__fxHold=performance.now()+1500;
-      let hh=pages[cur].scrollHeight;pages.forEach((x,k)=>{const y=k===cur?(k===2?-hxH:0):(mem[k]!=null?mem[k]-pt:off-(k===2?hxH:0));x.style.transform=y?`translate3d(0,${y}px,0)`:'';if(k!==cur&&x.scrollHeight)hh=Math.max(hh,x.scrollHeight+y)});if(hh>P.clientHeight)P.style.height=hh+'px'}
+      let hh=pages[cur].scrollHeight;pages.forEach((x,k)=>{const y=k===cur?(k>=2?-hxH:0):(mem[k]!=null?mem[k]-pt:off-(k>=2?hxH:0));x.style.transform=y?`translate3d(0,${y}px,0)`:'';if(k!==cur&&x.scrollHeight)hh=Math.max(hh,x.scrollHeight+y)});if(hh>P.clientHeight)P.style.height=hh+'px'}
     function settle(){const w=W(),i=Math.round(P.scrollLeft/w);if(Math.abs(P.scrollLeft-i*w)>2)return;let tgt=null;
       if(i!==cur){const y=scrollY,old=cur;/* 出ていくページは、いまの中身のまま取っておく（検索中だったときだけ、あとで描き直す） */sigs[old]=query?null:sigOf(old);if(!query)dirty.delete(M[old]);if(stale(i))renderAt(i);activate(i);pages.forEach(x=>x.style.transform='');window.__hpSet=1;try{setMode(M[i],true)}catch(_){}window.__hpSet=0;
         lists[i].classList.remove('fadein');P.scrollLeft=i*w;setH();if(mem[i]==null)scrollTo(0,Math.max(0,y-off));else tgt=mem[i];try{syncTiles()}catch(_){}clearTimeout(window.__hpT);window.__hpT=setTimeout(prep,900)}
       else pages.forEach(x=>x.style.transform='');
-      hxEls().forEach(el=>{el.style.transform=''});{const st=document.querySelector('#v-sound .sticky');if(st){st.classList.toggle('mixm',mode==='mix');
+      hxEls().forEach(el=>{el.style.transform=''});{const st=document.querySelector('#v-sound .sticky');if(st){st.classList.toggle('mixm',mode==='mix'||mode==='omix');
         $('#chips').style.display=(mode==='sound'||mode==='fav')?'':'none';$('#mchips').style.display=mode==='music'?'':'none';$('#xchips').style.display=mode==='mix'?'':'none';requestAnimationFrame(()=>st.classList.remove('hxm'))}}
-      /* 覚えていた位置へ：上の部分の形がととのってから、一覧の上はしを元の高さに合わせる。このスクロールでチップが出たり消えたりしないよう、少しのあいだ止める */if(tgt!=null){window.__chMute=1;scrollTo(0,Math.max(0,scrollY+P.getBoundingClientRect().top-tgt));clearTimeout(window.__chMT);window.__chMT=setTimeout(()=>{window.__chMute=0;try{document.dispatchEvent(new Event('scroll',{bubbles:true}))}catch(_){}},320)}shifted=false;off=0;hxH=0;setH();mk='';window.__fxHold=0}
-    P.addEventListener('scroll',()=>{const f=P.scrollLeft/W();if(!shifted&&Math.abs(f-cur)>.01)shift();mark(M[Math.min(M.length-1,Math.max(0,Math.round(f)))]);
+      /* 覚えていた位置へ：上の部分の形がととのってから、一覧の上はしを元の高さに合わせる。このスクロールでチップが出たり消えたりしないよう、少しのあいだ止める */if(tgt!=null){window.__chMute=1;scrollTo(0,Math.max(0,scrollY+P.getBoundingClientRect().top-tgt));clearTimeout(window.__chMT);window.__chMT=setTimeout(()=>{window.__chMute=0;try{document.dispatchEvent(new Event('scroll',{bubbles:true}))}catch(_){}},320)}shifted=false;keep=false;off=0;hxH=0;setH();mk='';window.__fxHold=0}
+    P.addEventListener('scroll',()=>{const f=P.scrollLeft/W();if(!shifted&&Math.abs(f-cur)>.01)shift(f);mark(M[Math.min(M.length-1,Math.max(0,Math.round(f)))]);
       if(shifted){const t=Math.min(1,Math.max(0,f-1)),x=t>.001?`translate3d(${(-t*W()).toFixed(1)}px,0,0)`:'';hxEls().forEach(el=>{el.style.transform=x})}
       clearTimeout(stT);stT=setTimeout(settle,120)},{passive:true});
     if('onscrollend'in window)P.addEventListener('scrollend',()=>{clearTimeout(stT);settle()});
     /* 上の「サウンド・ミュージック・マイミックス」をタップ：となりへすべる */
-    document.querySelectorAll('.modes button[data-mode]').forEach(b=>{const i=M.indexOf(b.dataset.mode);if(i<0)return;const o=b.onclick;b.onclick=()=>{if(curTab!=='sound'||mode==='fav'||mode==='story'){o&&o();return}if(i===cur)return;if(dirty.has(M[i]))renderAt(i);P.scrollTo({left:i*W(),behavior:'smooth'})}});
+    document.querySelectorAll('.modes button[data-mode]').forEach(b=>{const i=M.indexOf(b.dataset.mode);if(i<0)return;const o=b.onclick;b.onclick=()=>{if(curTab!=='sound'||mode==='fav'||mode==='story'){o&&o();return}if(i===cur)return;if((cur===3&&i<2)||(cur<2&&i===3)){setMode(M[i]);scrollTo(0,0);return}if(dirty.has(M[i]))renderAt(i);P.scrollTo({left:i*W(),behavior:'smooth'})}});
     activate(idx(mode));requestAnimationFrame(()=>{P.scrollLeft=cur*W();setH();const idle=window.requestIdleCallback||(f=>setTimeout(f,300));setTimeout(()=>idle(prep),600)});window.__hpPrep=()=>{if(!shifted)prep()};addEventListener('resize',()=>{P.scrollLeft=cur*W();setH()})})();
 
   /* ---------- 音の一覧：見えるぶんだけ先に出し、残りはあとから ---------- */
@@ -8956,7 +8962,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       if(r.wr)r.wr.style.position='';requestAnimationFrame(()=>{r.cur.style.transition=''})},D*1000+20)}
   document.addEventListener('touchmove',e=>{if(g&&g.h&&e.cancelable)e.preventDefault()},{passive:false});
   let g=null;
-  const NO='#npf,#vcf,#hsPager,#mix,#mixDel,#mixEdit,input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
+  const NO='#npf,#vcf,#hsPager,#pb_scene,#mix,#mixDel,#mixEdit,input,textarea,select,[contenteditable],.chips,.rtabs,.astrip,.orbit,.usegrid,.colrow,.swipewrap,.wheel,.whl,.pkicons,.cats,.tvol,.svol';
   document.addEventListener('touchstart',e=>{if(e.touches.length!==1){g=null;return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),edge:t.clientX<=24,el:e.target,bad:false}},{passive:true,capture:true});
   document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];g.lx=t.clientX;g.ly=t.clientY;const dx=g.lx-g.x,dy=g.ly-g.y;if(g.h){if(hs)hsMove(dx);else if(rs)rsMove(dx);return}if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))g.bad=true;if(!g.bad&&!g.edge&&!hs&&!window.__hpOn&&curTab==='sound'&&hsM.includes(mode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.wfwrap,.plsw'))){g.h=true;hsStart(dx<0?1:-1);hsMove(dx)}
     else if(!g.bad&&!g.edge&&!g.h&&!rs&&curTab==='recipe'&&['official','mine'].includes(rmode)&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6&&!H.classList.contains('sheet-open')&&!document.body.classList.contains('zen-mode')&&!(g.el&&g.el.closest&&g.el.closest(NO+',input[type=range],.rcrail,.ocrail,.hscroll'))){g.h=true;rsStart(dx<0?1:-1);rsMove(dx)}},{passive:true,capture:true});
@@ -8969,8 +8975,7 @@ body:has(#mix.show) .rfab{bottom:calc(var(--nav) + var(--safe-b) + 118px)!import
       if(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'){closePager();return}
       if(curTab&&curTab!=='home')go('home');return}
     if(sheetOn||zen||el.closest(NO)||(typeof pagerOpen!=='undefined'&&pagerOpen&&curTab==='scene'))return;
-    if(curTab==='sound'){const M=['sound','music','mix'];const k=M.indexOf(mode);if(k<0)return;const n=k+(dx<0?1:-1);if(n<0||n>=M.length)return;setMode(M[n]);window.scrollTo(0,0)}
-    else if(curTab==='scene'){const k=OFSEG.findIndex(x=>x[0]===ofSeg),n=k+(dx<0?1:-1);if(n>=0&&n<OFSEG.length&&!(ofSeg==='scene'&&typeof pagerOpen!=='undefined'&&pagerOpen))setOfSeg(OFSEG[n][0])}
+    if(curTab==='sound'){const M=['sound','music','mix','omix'];const k=M.indexOf(mode);if(k<0)return;const n=k+(dx<0?1:-1);if(n<0||n>=M.length)return;setMode(M[n]);window.scrollTo(0,0)}
   },{passive:true,capture:true});
 })();
 </script>
@@ -9962,13 +9967,13 @@ body.npf-mode{overflow:hidden}
 </style>
 <script>
 /* ===== 12/23夜：気分の提案に、瞑想・朗読・羊・公式レシピ ===== */
-const COND_X={sleep:['vc:vc_sheepE','vc:vc_medi40','rc:0'],relax:['vc:vc_medi30','rc:5'],calm:['vc:vc_medi10','vc:vc_story10'],stress:['vc:vc_medi30','rc:2'],think:['vc:vc_medi10','vc:vc_sheepE'],lonely:['vc:vc_story30','rc:7'],wake:['vc:vc_medi10','vc:vc_sheepL'],nap:['vc:vc_story10'],focus:['rc:3']};
+const RCI=k=>'rc:'+OFFICIAL.findIndex(r=>r.key===k);const COND_X={sleep:['vc:vc_sheepE','vc:vc_medi40',RCI('spa')],relax:['vc:vc_medi30',RCI('salon')],calm:['vc:vc_medi10','vc:vc_story10'],stress:['vc:vc_medi30',RCI('calm')],think:['vc:vc_medi10','vc:vc_sheepE'],lonely:['vc:vc_story30',RCI('lull')],wake:['vc:vc_medi10','vc:vc_sheepL'],nap:['vc:vc_story10'],focus:[RCI('write')]};
 function condExtra(C){try{return (COND_X[C.k]||[]).map(x=>{const [t,k]=x.split(':');
   if(t==='vc'){const v=VC_LIST.find(y=>y.k===k);if(!v)return '';const g=v.g==='medi'?'瞑想':v.g==='story'?'朗読':'羊をかぞえる';
     return `<div class="condc cv cdx" data-cx="${x}" role="button" tabindex="0" style="background:linear-gradient(160deg,${v.c||'#2a3356'},${v.c2||'#141a2e'})"><small>${g}${v.g!=='sheep'&&v.min?'・約'+v.min+'分':''}</small><b>${v.t}</b><em>${v.d||''}</em><span class="condp">${CD_PLAY}</span></div>`}
   const r=OFFICIAL[+k];if(!r||!OC_ART[+k])return '';const mins=r.steps.reduce((a,z)=>a+z.min,0),u=OC_ART[+k];
   return `<div class="condc cv cdimg cdx" data-cx="${x}" role="button" tabindex="0" style="--cvbg:url(${u});background:linear-gradient(180deg,rgba(8,10,22,.05) 0%,rgba(8,10,22,.35) 45%,rgba(8,10,22,.88) 100%),url(${u}) center/cover"><small>公式レシピ・約${mins}分</small><b>${r.name}</b><em>${r.desc||''}</em><span class="condp">${CD_PLAY}</span></div>`}).join('')}catch(e){return ''}}
-function condExtraGo(x){const [t,k]=x.split(':');if(t==='vc'){initAudio();if(!(typeof VP!=='undefined'&&VP&&VP.k===k))vcPlay(k);vcFull(k)}else playRecipe(OFFICIAL[+k])}
+function condExtraGo(x){const [t,k]=x.split(':');if(t==='vc'){initAudio();if(!(typeof VP!=='undefined'&&VP&&VP.k===k))vcPlay(k);vcFull(k)}else{const r=OFFICIAL[+k];if(r.locked&&!unl(r)){paywall(undefined,r);return}playRecipe(r)}}
 /* ===== 12/23夜：全画面の再生画面 ===== */
 let npfK=null,npfM=null,npfT0=0,npfKey='';
 const npfE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -10027,7 +10032,7 @@ function npfSync(){const w=$('#npf');if(!w||!npfK)return;
 /* ===== 12/23夜：下のメニューの高さ。ホームバーのある機種では、余白を最大20pxつめて下へ。上にのる再生バーなども同じだけ下がる ===== */
 :root{/* 12/24夜：下のすき間を、左右のすき間（12px）と同じにする */--navd:calc(var(--safe-b) - 4px);--nav:calc(74px - var(--navd))}
 nav.tabs{bottom:calc(8px + var(--safe-b) - var(--navd))!important}
-/* 真ん中の「レシピ」：丸を少し下げて、文字をサウンド・おすすめと同じ高さに */
+/* 真ん中の「レシピ」：丸を少し下げて、文字をサウンド・けしきシーンと同じ高さに */
 nav.tabs button.center .ic{margin-top:-30px!important}
 </style>
 
@@ -10151,6 +10156,27 @@ nav.tabs button[aria-current="page"]{transition:color .26s ease!important}
 nav.tabs button[aria-current="page"] svg{transition:fill .26s ease,stroke .26s ease!important}
 nav.tabs button.center .ic{transition:transform .55s cubic-bezier(.22,.61,.36,1)!important}
 nav.tabs button.center[aria-current="page"] .ic{transition:transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .26s ease,background-color .26s ease!important}
+</style>
+<style>
+/* ===== 12/26夜：けしきシーンの一覧（カード＝2列のタイル／一覧＝帯） ===== */
+#v-scene #mixTab{display:none!important}
+.btile{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:16px;overflow:hidden;background:#0b1424 center/cover no-repeat;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.btile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,26,0) 52%,rgba(10,12,26,.86) 100%)}
+.btile .t{position:absolute;left:12px;right:10px;bottom:11px;z-index:2}.btile .t b{display:block;font:700 15px/1.3 var(--font-display)}.btile .t span{display:block;margin-top:3px;font-size:11px;color:#cfccc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btile .pill{position:absolute;top:9px;left:9px;z-index:2;font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff}.btile .pill.on{background:var(--mint);color:#1c2230;font-weight:700}
+.btile.on{box-shadow:0 0 0 2px var(--mint)}.btile .sfh{position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(10,16,28,.55);display:grid;place-items:center}.btile .sfh svg{width:14px;height:14px;fill:#f2768b;stroke:none}
+#sceneCards{gap:10px}#sceneCards.slist{gap:10px}
+.kband{position:relative;width:100%;height:92px;border:0;padding:0;border-radius:18px;overflow:hidden;display:flex;align-items:center;text-align:left;background:#1b2038;color:#f1ecdf;cursor:pointer;font:inherit}
+.kband .kim{position:absolute;right:0;top:0;bottom:0;width:64%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%);mask-image:linear-gradient(90deg,transparent 0,#000 46%)}
+.kband .kt{position:relative;z-index:2;padding-left:18px;width:58%;box-sizing:border-box}.kband .kt small{font-size:10px;color:var(--mint);letter-spacing:.12em}.kband .kt b{display:block;font:700 16px/1.3 var(--font-display);margin-top:3px;white-space:nowrap}.kband .kt span{display:block;font-size:11px;color:#a9adbf;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kband .kpl{position:absolute;right:14px;top:50%;margin-top:-20px;z-index:2;width:40px;height:40px;border-radius:50%;background:rgba(241,236,223,.94);display:grid;place-items:center}.kband .kpl svg{width:16px;height:16px;fill:#1b2038;margin-left:2px}
+.kband.on{box-shadow:0 0 0 2px var(--mint)}
+/* 見た目を選ぶ（焚き火・夜間飛行） */
+.lvar{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px}.lvar::-webkit-scrollbar{display:none}
+.lvar button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(10,14,28,.42);color:#fff;font:600 12.5px var(--font-body);cursor:pointer}.lvar button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#1c2230}
+/* 下のメニュー・サウンドの上の並び：文字が増えたぶん、はみ出さないように */
+nav.tabs button[data-tab="scene"]{white-space:nowrap;letter-spacing:-.02em}
+#v-sound .modes button{font-size:12px!important;padding-left:0;padding-right:0}
 </style>
 </body>
 </html>

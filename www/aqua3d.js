@@ -87,6 +87,16 @@ function finGeo(P,kind){const pos=[],inf=[],root=[],idx=[];
   }
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('aInfo',new T.BufferAttribute(new Float32Array(inf),3));g.setAttribute('aRoot',new T.BufferAttribute(new Float32Array(root),3));g.setIndex(idx);g.computeVertexNormals();return g}
 
+/* ---------- 写真の魚 ----------
+   上から撮った魚の写真（1匹ずつ帯に並べた画像）を、細かい網目の板にはり、泳ぐ波で網目ごとくねらせる。
+   体のまるみは、体の幅から面の向きを作って光を当てる。胸びれは付け根から先だけがゆれ、尾びれは体よりおくれてなびく */
+const PH={koi:{src:'sc3/koi.webp',n:8,ar:.4,v0:.0585,v1:.9400,len:1.05,SW:[0,.03,.08,.16,.26,.36,.48,.60,.72,.82,1],WW:[.004,.040,.062,.084,.097,.099,.092,.076,.054,.034,.022]},
+  kingyo:{src:'sc3/kingyo.webp',n:6,ar:.5,v0:.0250,v1:.9750,len:1.06,SW:[0,.03,.08,.16,.26,.36,.48,.60,.70,.80,1],WW:[.004,.040,.064,.084,.092,.089,.074,.054,.036,.026,.020]}};
+const PHT={};function phTex(k){if(PHT[k])return PHT[k];const c=document.createElement('canvas');c.width=c.height=2;const t=new T.CanvasTexture(c);t.ok=false;t.flipY=false;t.premultiplyAlpha=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;const im=new Image();im.onload=()=>{t.image=im;t.dispose();t.ok=true;t.needsUpdate=true};im.src=(window.SCN_BASE||'')+PH[k].src;return PHT[k]=t}
+function phGeo(k){const H=PH[k],NS=40,NA=14,pos=[],inf=[],idx=[],hw=H.len/(H.v1-H.v0)*H.ar/2;
+  for(let i=0;i<=NS;i++){const s=i/NS*1.02-.01,x=.5-s*H.len,W=spline(H.SW,H.WW,clamp(s,0,1));for(let j=0;j<=NA;j++){const q=j/NA*2-1,z=q*hw;pos.push(x,0,z);inf.push(H.v0+(H.v1-H.v0)*s,.5+q*.5,W)}}
+  for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+1,c=a+NA+1;idx.push(a,b,c,b,c+1,c)}
+  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('aInfo',new T.BufferAttribute(new Float32Array(inf),3));g.setIndex(idx);return g}
 /* ---------- 共通のGLSL ---------- */
 const NOISE=`
 float sat(float x){return clamp(x,0.,1.);}
@@ -153,6 +163,44 @@ void main(){vec3 l=position;vec3 n=normal;
   vec3 w=iPos.xyz+iPos.w*(F*l.x+U2*l.y+S2*l.z);
   vW=w;vN=F*n.x+U2*n.y+S2*n.z;vO=position;vInfo=aInfo;vM=iMisc;
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+const PHF_VS=NOISE+`
+attribute vec4 iPos;attribute vec4 iDir;attribute vec4 iMisc;attribute vec4 iAux;attribute vec3 aInfo;uniform float uTime;uniform float uCells;
+varying vec3 vW;varying vec2 vU;varying vec3 vF;varying vec3 vS;varying vec3 vL;varying vec2 vM;
+#ifdef KINGYO
+float lat(float x){float s=(.5-x)/.8;float sp=iMisc.w;float amp=(.004+.070*s*s)*(.35+.75*sp);return amp*sin(iDir.w-s*5.0)+iMisc.z*.26*s*s;}
+#else
+float lat(float x){float s=(.5-x)/.8;float E=iMisc.w;float amp=(.004+.058*s*s)*(.14+.86*E);return amp*sin(iDir.w-s*4.6)+iMisc.z*.30*s*s;}
+#endif
+void main(){vec3 l=position;float W=aInfo.z;float az=abs(l.z);float sg=sign(l.z);float s=(.5-l.x)/.8;
+  /* 胸びれ・腹びれ：体の外へ出ている部分だけ、付け根を中心に前後へゆったり漕ぐ */
+  float fin=max(0.,az-W*.92);float pec=ss(.10,.20,s)*ss(.62,.40,s);
+  #ifdef KINGYO
+  float pd=.20+.75*(.5+.5*sin(uTime*(4.2+iMisc.x*2.2)+iMisc.x*40.+sg*.5));float pl=.16;
+  #else
+  float pd=iAux.y*2.4*sin(uTime*(3.2+iMisc.x*1.2)+iMisc.x*40.+sg*.6)+iAux.z*.9;float pl=.10;
+  #endif
+  l.x-=fin*pec*(pd*.85);l.z-=sg*fin*pec*(.10+.30*max(pd,0.));l.y-=fin*pec*(.35+.2*pd);
+  /* 尾びれ：体の波より少しおくれて、先ほど大きく */
+  float tl=ss(.86,1.34,s);l.z+=sin(iDir.w-s*4.6-tl*1.5)*pl*tl*tl*(.30+.70*iMisc.w);l.z*=1.-.16*tl*(.5+.5*sin(iDir.w*2.));
+  float sl=(lat(l.x+.01)-lat(l.x-.01))/.02;float zz=l.z;l.z+=lat(l.x);l.x+=zz*sl*.9;
+  vec3 F=normalize(iDir.xyz);vec3 S=normalize(cross(F,vec3(0.,1.,0.)));vec3 U=cross(S,F);float roll=iMisc.z*.22;vec3 S2=S*cos(roll)+U*sin(roll),U2=U*cos(roll)-S*sin(roll);
+  float dome=az<W?.10*sqrt(max(0.,1.-az*az/(W*W))):0.;vec3 w=iPos.xyz+iPos.w*(F*l.x+U2*(l.y+dome*.6)+S2*l.z);
+  vec3 Fb=normalize(F+S2*sl),Sb=normalize(S2-F*sl);vF=Fb;vS=Sb;vW=w;vL=vec3(s,l.z,W);vU=vec2((iMisc.y+aInfo.y)/uCells,aInfo.x);vM=vec2(iMisc.x,zz);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+const PHF_FS=LIGHT+`uniform sampler2D tFish;uniform float uSat;varying vec3 vW;varying vec2 vU;varying vec3 vF;varying vec3 vS;varying vec3 vL;varying vec2 vM;
+void main(){vec4 t=texture2D(tFish,vU);if(t.a<.02)discard;vec3 a=t.rgb*t.rgb;a=mix(vec3(dot(a,vec3(.3,.55,.15))),a,uSat);
+  float q=clamp(vM.y/max(vL.z,.004),-1.4,1.4);float body=ss(1.12,.94,abs(q))*ss(1.02,.90,vL.x);float qq=clamp(q,-1.,1.);vec3 n=normalize(mix(vec3(0.,1.,0.),vS*qq*.92+vec3(0.,1.,0.)*sqrt(max(.03,1.-qq*qq*.85)),body));
+  vec3 V=normalize(cameraPosition-vW);vec3 E=sunAt(vW)*shadowAt(vW+vec3(0.,.35,0.)+uSun*.35)*causAt(vW);vec3 amb=ambAt(vW,n);vec3 c=a*(E*sat(dot(n,uSun)*.72+.28)+amb*1.20);
+  /* ひれは、うしろの光が透ける */c+=a*(1.-body)*(E*.22+amb*.35);
+  float nh=sat(dot(n,normalize(V+uSun)));float sc=.7+.6*vn3(vec3(vL.x*70.,q*9.,vM.x*31.));
+  #ifdef KINGYO
+  c+=E*(pow(nh,24.)*.05+pow(nh,170.)*.22*sc*step(.45,sc))*body;
+  #else
+  c+=E*(pow(nh,30.)*.16+pow(nh,170.)*1.1*sc)*body;
+  #endif
+  
+  float nk=sat(dot(n,normalize(V+vec3(0.,1.,0.))));c+=uAmbUp*exp(-uKD*max(uWD-vW.y,0.)*.6)*(pow(nk,20.)*.05+pow(nk,110.)*.24*sc)*body;
+  gl_FragColor=vec4(waterPath(c,vW),t.a);}`;
+const PHD_FS='uniform sampler2D tFish;varying vec2 vU;void main(){if(texture2D(tFish,vU).a<.45)discard;gl_FragColor=vec4(1.);}';
 const FISH_FS=LIGHT+`
 varying vec3 vW;varying vec3 vN;varying vec3 vO;varying vec3 vInfo;varying vec4 vM;
 /* 鯉の模様。模様は体の立体座標で作る（背中の継ぎ目で模様が切れない） */
@@ -356,15 +404,14 @@ function make(kind){const r=getR();if(!r)return null;const KOI=kind==='koi';cons
   /* 底 */
   const fl=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.ShaderMaterial({uniforms:Object.assign({uKind:{value:KOI?1:0}},U),vertexShader:FLOOR_VS,fragmentShader:FLOOR_FS}));fl.rotation.x=-PI/2;scene.add(fl);
   /* 魚 */
-  const P=PROF[kind],NF=C.n;const bg=KOI?bodyGeo(P,40,1.3):bodyGeo(P,30,1),fg=finGeo(P,kind);const iPos=new Float32Array(NF*4),iDir=new Float32Array(NF*4),iMisc=new Float32Array(NF*4),iAux=new Float32Array(NF*4);
+  const NF=C.n,fT=phTex(kind),fg=phGeo(kind);const iPos=new Float32Array(NF*4),iDir=new Float32Array(NF*4),iMisc=new Float32Array(NF*4),iAux=new Float32Array(NF*4);
   const aPos=new T.InstancedBufferAttribute(iPos,4).setUsage(T.DynamicDrawUsage),aDir=new T.InstancedBufferAttribute(iDir,4).setUsage(T.DynamicDrawUsage),aMisc=new T.InstancedBufferAttribute(iMisc,4).setUsage(T.DynamicDrawUsage),aAux=new T.InstancedBufferAttribute(iAux,4).setUsage(T.DynamicDrawUsage);
-  for(const g of[bg,fg]){g.setAttribute('iPos',aPos);g.setAttribute('iDir',aDir);g.setAttribute('iMisc',aMisc);g.setAttribute('iAux',aAux);g.instanceCount=NF}
+  for(const g of[fg]){g.setAttribute('iPos',aPos);g.setAttribute('iDir',aDir);g.setAttribute('iMisc',aMisc);g.setAttribute('iAux',aAux);g.instanceCount=NF}
   const defs=KOI?{}:{KINGYO:''};
-  const bodyM=new T.ShaderMaterial({uniforms:U,vertexShader:FISH_VS,fragmentShader:FISH_FS,defines:defs});
-  const finM=new T.ShaderMaterial({uniforms:U,vertexShader:FISH_VS,fragmentShader:FISH_FS,defines:Object.assign({FIN:''},defs),side:T.DoubleSide,transparent:true,depthWrite:false});
-  const depM=new T.ShaderMaterial({uniforms:U,vertexShader:FISH_VS,fragmentShader:DEPTH_FS,defines:defs});
-  const body=new T.Mesh(bg,bodyM);body.frustumCulled=false;scene.add(body);addCaster(body,depM);
-  const fins=new T.Mesh(fg,finM);fins.frustumCulled=false;fins.renderOrder=2;scene.add(fins);
+  const fU=Object.assign({tFish:{value:fT},uCells:{value:PH[kind].n},uSat:{value:KOI?1.06:1.12}},U);
+  const fishM=new T.ShaderMaterial({uniforms:fU,vertexShader:PHF_VS,fragmentShader:PHF_FS,defines:defs,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:true});
+  const depM=new T.ShaderMaterial({uniforms:fU,vertexShader:PHF_VS,fragmentShader:PHD_FS,defines:defs,side:T.DoubleSide});
+  const body=new T.Mesh(fg,fishM);body.frustumCulled=false;body.renderOrder=2;scene.add(body);addCaster(body,depM);
   /* 小石（鯉） */
   let peb=null;
   /* もみじ */
@@ -415,46 +462,53 @@ function make(kind){const r=getR();if(!r)return null;const KOI=kind==='koi';cons
       const k=rnd(),b=rr(.45,.9);let c=k<.35?[.36,.35,.32]:k<.6?[.42,.33,.22]:k<.8?[.55,.52,.46]:k<.92?[.30,.32,.24]:[.22,.15,.12];col.set([c[0]*b,c[1]*b,c[2]*b],i*3)}
     g.setAttribute('iCol',new T.InstancedBufferAttribute(col,3));m.frustumCulled=false;scene.add(m);addCaster(m,new T.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:DEPTH_FS}));peb=m}
   /* ---------- 群れ ---------- */
-  const fish=[];
-  function initFish(){for(let i=0;i<NF;i++){let ty;if(KOI)ty=[0,7,8,0,1,2,9,3,5,6,0,8][i%12];else{const k=rnd();ty=k<.13?2:k<.42?1:0}
-      const L=rr(C.len[0],C.len[1])*(ty===2&&!KOI?.85:1);const a=rr(0,TAU);
+  const fish=[];const ord=[];
+  function upload(){if(ord.length!==NF){ord.length=0;for(let i=0;i<NF;i++)ord.push(i)}for(let i=1;i<NF;i++){const v=ord[i];let j=i-1;while(j>=0&&fish[ord[j]].y>fish[v].y){ord[j+1]=ord[j];j--}ord[j+1]=v}
+    for(let i=0;i<NF;i++){const f=fish[ord[i]],i4=i*4;iPos[i4]=f.x;iPos[i4+1]=f.y;iPos[i4+2]=f.z;iPos[i4+3]=f.L;iDir[i4]=f.dx;iDir[i4+1]=0;iDir[i4+2]=f.dz;iDir[i4+3]=f.ph;iMisc[i4]=f.seed;iMisc[i4+1]=f.ty;iMisc[i4+2]=f.bend;iMisc[i4+3]=KOI?f.E:f.sp;iAux[i4]=0;iAux[i4+1]=f.pad;iAux[i4+2]=f.fold;iAux[i4+3]=f.lean}
+    aPos.needsUpdate=aDir.needsUpdate=aMisc.needsUpdate=aAux.needsUpdate=true}
+  function initFish(){for(let i=0;i<NF;i++){let ty;if(KOI)ty=[0,1,6,0,3,2,4,5,1,7,0,2][i%12];else{const k=rnd();ty=k<.40?0:k<.62?2:k<.80?4:k<.90?1:k<.95?5:3}/* 鯉：0紅白 1三色 2山吹 3丹頂 4昭和 5浅黄 6オレンジ 7白写り ／ 金魚：0朱 1更紗 2濃い赤 3黒 4橙 5白に赤 */
+      const L=rr(C.len[0],C.len[1])*(ty===3&&!KOI?.9:1);const a=rr(0,TAU);
       fish.push({x:rr(bounds.x0,bounds.x1),z:rr(bounds.z0,bounds.z1),y:rr(C.y[0],C.y[1]),vx:cos(a)*3,vz:sin(a)*3,dx:cos(a),dz:sin(a),ph:rnd()*TAU,bend:0,L,ty,seed:rnd(),ty_:rr(C.y[0],C.y[1]),dart:0,wa:a,sp:0,
-        h:a,w:0,v:KOI?L*rr(.3,.45):rr(3,6),vb:KOI?L*rr(.38,.6):rr(C.speed[0],C.speed[1]),E:.1,mode:0,mt:0,pause:0,pad:.2,fold:0,lean:(rnd()<.5?-1:1)*rr(.15,.32)});
-      iMisc[i*4]=fish[i].seed;iMisc[i*4+1]=ty}}
-  /* 鯉の泳ぎ（動画に合わせた）：ふだんは体長の0.3〜0.5倍/秒くらいで進み、ときどき尾を強くふって加速して、すーっとすべる。
-     尾をふる速さは進む速さとつり合わせる（その場で尾だけふる、にならないように）。前の鯉のうしろについて列になって泳ぐことも多い */
-  function stepKoi(dt,t){const b=bounds;
+        h:a,w:0,v:KOI?L*rr(.08,.15):rr(3,6),vb:KOI?L*rr(.12,.24):rr(C.speed[0],C.speed[1]),E:.1,mode:0,mt:0,pause:0,pad:.2,fold:0,lean:(rnd()<.5?-1:1)*rr(.15,.32)});}}
+  /* 鯉の泳ぎ（12/25 作り直し）：本物の池の鯉は、あまり動かない。
+     ・ふだんは体長の0.1〜0.25倍/秒でゆっくり進み、長くゆるい弧をえがく（曲がり方は10秒くらいかけて少しずつ変わる）
+     ・よく止まる。止まっている間は、胸びれだけで浮かび、惰性でわずかに流れる
+     ・それぞれ「居場所」があり、そのまわりをうろうろする。居場所は1分ほどかけてゆっくり移る
+     ・画面の外へ出ていくのは、たまに（1匹ずつ、数分に1回くらい）。しばらくすると戻ってくる */
+  function stepKoi(dt,t){const b=bounds,BW=b.x1-b.x0,BH=b.z1-b.z0,RR=min(BW,BH)*.15;
     for(let i=0;i<NF;i++){const f=fish[i];
-      f.wa+=(sin(t*.11+f.seed*40)*.6+sin(t*.047+f.seed*17)*.4)*dt*.05;let lead=null;let gx=cos(f.wa),gz=sin(f.wa);
-      /* 画面の端：先を見て早めに、ゆるい弧で戻る（少しはみ出すのは自然なまま） */
-      /* 画面の少し外までは泳いで行ってよい（池の一部を見ている感じ）。そこで大きな弧で戻る */
-      const bx0=b.x0-f.L*1.0,bx1=b.x1+f.L*1.0,bz0=b.z0-f.L*.7,bz1=b.z1+f.L*.7;
-      const la=f.L*.5+f.v*3,px=f.x+f.dx*la,pz=f.z+f.dz*la,m=f.L*.35,k=3.5/f.L;let out=0;
-      if(px<bx0+m){gx+=(bx0+m-px)*k;out=1}if(px>bx1-m){gx-=(px-bx1+m)*k;out=1}if(pz<bz0+m){gz+=(bz0+m-pz)*k;out=1}if(pz>bz1-m){gz-=(pz-bz1+m)*k;out=1}
-      if(out){f.wa=atan2(sin(f.wa)*.97+((b.z0+b.z1)/2-f.z)*.0004*f.L,cos(f.wa)*.97+((b.x0+b.x1)/2-f.x)*.0004*f.L)}
-      for(let j=0;j<NF;j++){if(j===i)continue;const g=fish[j],dx=g.x-f.x,dz=g.z-f.z,d=hypot(dx,dz)+1e-3,dy=abs(g.y-f.y),md=(f.L+g.L)*.42;
-        if(d<md&&dy<14){const w=(1-d/md)*2.2;gx-=dx/d*w;gz-=dz/d*w;if(f.y<g.y)f.ty_=min(f.ty_,g.y-12)}
-        else if(d<f.L*2.6&&(dx*f.dx+dz*f.dz)/d>.55&&(g.dx*f.dx+g.dz*f.dz)>.15){/* 前を行く鯉のうしろへつく */const tx=g.x-g.dx*g.L*.95-f.x,tz=g.z-g.dz*g.L*.95-f.z,tl=hypot(tx,tz)+1e-3;gx+=tx/tl*.55+g.dx*.35;gz+=tz/tl*.55+g.dz*.35;if(!lead||d<lead.d)lead={g,d}}}
-      /* 曲がる速さは泳ぐ速さに合わせる（体長の1.2倍より小さな円では回らない）。遅い時は胸びれでゆっくり向きを変える */
-      const hd=atan2(gz,gx),dh=atan2(sin(hd-f.h),cos(hd-f.h)),wm=clamp(.85*f.v/f.L,.05,.45),wt=clamp(dh*.45,-wm,wm);
-      f.w+=clamp(wt-f.w,-.6*dt,.6*dt);f.h+=f.w*dt;f.dx=cos(f.h);f.dz=sin(f.h);
-      /* 速さ：ときどき止まって漂う。尾をふる→すべる、をくり返す */
-      if(f.pause>0)f.pause-=dt;else if(rnd()<dt*.012)f.pause=rr(2.5,6);
-      let vt=(f.pause>0?f.L*.07:f.vb*(.8+.3*sin(t*.05+f.seed*9)))*(out?.8:1);if(lead&&f.pause<=0)vt=vt*.5+lead.g.v*(lead.d>f.L*1.4?.62:.48);
-      if(!f.mode&&f.v<vt*.76){f.mode=1;f.mt=rr(1.2,2.8)}
-      if(f.mode){f.mt-=dt;if(f.mt<=0||f.v>vt*1.35)f.mode=0}
-      f.E+=((f.mode?.7:.06)-f.E)*min(1,dt*(f.mode?1.6:1.));
-      const drag=.24;f.v+=(drag*vt*2.1*f.E-drag*f.v)*dt;f.v=max(0,f.v-abs(f.w)*f.v*.3*dt);
+      if(f.hx==null){f.hx=rr(b.x0+BW*.26,b.x1-BW*.26);f.hz=rr(b.z0+BH*.14,b.z1-BH*.14);f.ht=rr(20,70);f.kt=0;f.kap=0;f.ex=0;f.exn=rr(70,320)}
+      f.ht-=dt;if(f.ht<=0){f.ht=rr(45,110);f.hx=clamp(f.hx+rr(-.30,.30)*BW,b.x0+BW*.26,b.x1-BW*.26);f.hz=clamp(f.hz+rr(-.30,.30)*BH,b.z0+BH*.14,b.z1-BH*.14)}
+      f.kt-=dt;if(f.kt<=0){f.kt=rr(7,18);f.kap=rnd()<.3?0:(rnd()<.5?-1:1)*rr(.012,.075)}
+      /* たまの遠出：ほかの鯉が出ていない時だけ */
+      if(f.ex>0){f.ex-=dt;if(f.ex<=0)f.exn=rr(150,420)}else{f.exn-=dt;if(f.exn<=0){let busy=0;for(let j=0;j<NF;j++)if(fish[j].ex>0)busy++;if(busy<1){f.ex=rr(22,36);const a=rr(0,TAU);f.ox=(b.x0+b.x1)/2+cos(a)*(BW*.5+f.L*1.6);f.oz=(b.z0+b.z1)/2+sin(a)*(BH*.5+f.L*1.6)}else f.exn=rr(20,60)}}
+      /* 行き先：居場所のまわりの1点へ、ゆっくり向かう。着いたら、次の行き先を思いつくまで、そこで漂う */
+      const away=f.ex>8;f.tt=(f.tt||0)-dt;if(f.tx==null||f.tt<=0){f.tt=rr(10,28);const a=rr(0,TAU),q=Math.sqrt(rnd());f.tx=clamp(f.hx+cos(a)*q*BW*.30,b.x0+f.L*.55,b.x1-f.L*.55);f.tz=clamp(f.hz+sin(a)*q*BH*.24,b.z0+f.L*.6,b.z1-f.L*.6)}
+      const tx=(away?f.ox:f.tx)-f.x,tz=(away?f.oz:f.tz)-f.z,td=hypot(tx,tz)+1e-3;let gx=tx/td,gz=tz/td;const near=clamp(td/(f.L*1.3),0,1);
+      /* 画面のふち：遠出の時のほかは、鼻先が出る前に内へ向きを変える */
+      let out=0;if(!(f.ex>0)){const la=f.L*.6+f.v*4,px=f.x+f.dx*la,pz=f.z+f.dz*la,m=f.L*.2,k=6/f.L;
+        if(px<b.x0+m){gx+=(b.x0+m-px)*k;out=1}if(px>b.x1-m){gx-=(px-b.x1+m)*k;out=1}if(pz<b.z0+m){gz+=(b.z0+m-pz)*k;out=1}if(pz>b.z1-m){gz-=(pz-b.z1+m)*k;out=1}}
+      /* ほかの鯉：ぶつかる前にそっとよける。重なる時は深さを変える */
+      for(let j=0;j<NF;j++){if(j===i)continue;const g=fish[j],dx=g.x-f.x,dz=g.z-f.z,d=hypot(dx,dz)+1e-3,dy=abs(g.y-f.y),md=(f.L+g.L)*.40;
+        if(d<md&&dy<14){const w=(1-d/md)*.55;gx-=dx/d*w;gz-=dz/d*w;if(f.y<g.y)f.ty_=min(f.ty_,g.y-12)}}
+      /* 曲がる速さ：ゆるい弧（kap）＋行きたい向きへの小さな修正。小回りはしない */
+      const hd=atan2(gz,gx),dh=atan2(sin(hd-f.h),cos(hd-f.h)),wm=clamp(1.3*f.v/f.L,.17,.30),wt=clamp((f.kap*(out?0:.8)+dh*.45)*(.25+.75*near),-wm,wm);/* 着いたあとは、向きもほとんど変えない */
+      f.w+=clamp(wt-f.w,-.40*dt,.40*dt);f.h+=f.w*dt;f.dx=cos(f.h);f.dz=sin(f.h);
+      /* 速さ：よく止まって漂う。動く時は、尾をゆっくりふって→すべる */
+      if(f.pause>0)f.pause-=dt;else if(!away&&!out&&rnd()<dt*.012)f.pause=rr(4,9);
+      const vt=(f.pause>0?f.L*.02:f.L*.02+f.vb*(.78+.3*sin(t*.05+f.seed*9))*near*(abs(dh)>1.3?.3:1))*(away?1.25:1);
+      if(!f.mode&&f.v<vt*.72){f.mode=1;f.mt=rr(1.4,3.2)}
+      if(f.mode){f.mt-=dt;if(f.mt<=0||f.v>vt*1.3)f.mode=0}
+      f.E+=((f.mode?.5:.05)-f.E)*min(1,dt*(f.mode?1.2:.8));
+      const drag=.20;f.v+=(drag*vt*2.9*f.E-drag*f.v)*dt;f.v=max(0,f.v-abs(f.w)*f.v*.3*dt);
       f.x+=f.dx*f.v*dt;f.z+=f.dz*f.v*dt;
-      f.ph+=TAU*(.12+1.1*f.v/f.L+.35*f.E)*pow(55/f.L,.2)*dt;
-      f.bend+=(clamp(.7*f.w/max(f.v,f.L*.12)*f.L,-.6,.6)-f.bend)*min(1,dt*2.5);
-      if(rnd()<dt*.05)f.ty_=rr(C.y[0],C.y[1]);f.y+=(f.ty_-f.y)*min(1,dt*.12);
+      f.ph+=TAU*(.10+1.1*f.v/f.L+.30*f.E)*pow(55/f.L,.2)*dt;
+      f.bend+=(clamp(.7*f.w/max(f.v,f.L*.12)*f.L,-.6,.6)-f.bend)*min(1,dt*2.0);
+      if(rnd()<dt*.03)f.ty_=rr(C.y[0],C.y[1]);f.y+=(f.ty_-f.y)*min(1,dt*.10);
       /* 胸びれ：ゆっくりの時に漕ぐ。速い時はたたむ */
       f.pad+=(clamp(1-f.v/f.L/.22,0,1)*(1-f.E*.7)*.32+abs(f.w)*.25-f.pad)*min(1,dt*1.5);f.fold+=(clamp((f.v/f.L-.3)/.35,0,1)*f.E*.9-f.fold)*min(1,dt*2);
-      const i4=i*4;iPos[i4]=f.x;iPos[i4+1]=f.y;iPos[i4+2]=f.z;iPos[i4+3]=f.L;iDir[i4]=f.dx;iDir[i4+1]=0;iDir[i4+2]=f.dz;iDir[i4+3]=f.ph;iMisc[i4+2]=f.bend;iMisc[i4+3]=f.E;
-      iAux[i4]=0;iAux[i4+1]=f.pad;iAux[i4+2]=f.fold;iAux[i4+3]=f.lean;
       if(C.WD-f.y<8&&rnd()<dt*.3*(.3+f.E))drops.push([f.x+f.dx*f.L*.42,f.z+f.dz*f.L*.42,.016,.0018])}
-    aPos.needsUpdate=aDir.needsUpdate=aMisc.needsUpdate=aAux.needsUpdate=true}
+    upload()}
   function stepFish(dt,t){const m=KOI?.9:.7;const bx0=bounds.x0,bx1=bounds.x1,bz0=bounds.z0,bz1=bounds.z1;
     const gx=(bx0+bx1)/2+(bx1-bx0)*.3*sin(t*.05),gz=(bz0+bz1)/2+(bz1-bz0)*.32*sin(t*.037+1);
     for(let i=0;i<NF;i++){const f=fish[i];let fx=0,fz=0,cx=0,cz=0,ax=0,az=0,nn=0;
@@ -474,9 +528,9 @@ function make(kind){const r=getR();if(!r)return null;const KOI=kind==='koi';cons
       const yawR=(na-ha)/max(dt,1e-3);f.dx=cos(na);f.dz=sin(na);f.vx=f.dx*sp;f.vz=f.dz*sp;f.bend+=(clamp(-yawR*(KOI?.9:.35),-1,1)-f.bend)*min(1,dt*4);
       f.x+=f.vx*dt;f.z+=f.vz*dt;if(rnd()<dt*.12)f.ty_=rr(C.y[0],C.y[1]);f.y+=(f.ty_-f.y)*min(1,dt*.3);
       f.ph+=dt*((KOI?3.2:7)+sp/f.L*(KOI?9:6));f.sp=clamp(sp/(C.speed[1]*1.2),0,1.3);
-      const i4=i*4;iPos[i4]=f.x;iPos[i4+1]=f.y;iPos[i4+2]=f.z;iPos[i4+3]=f.L;iDir[i4]=f.dx;iDir[i4+1]=0;iDir[i4+2]=f.dz;iDir[i4+3]=f.ph;iMisc[i4+2]=f.bend;iMisc[i4+3]=f.sp;
+      
       if(f.y>C.WD-(KOI?16:5)&&rnd()<dt*(KOI?.35:.5))drops.push([f.x+f.dx*f.L*.45,f.z+f.dz*f.L*.45,KOI?.018:.012,KOI?.0025:.0015])}
-    aPos.needsUpdate=aDir.needsUpdate=aMisc.needsUpdate=true}
+    upload()}
   const LCOL=[[.80,.22,.42],[.62,.06,.12],[.50,.24,.45],[.42,.25,.42],[.92,.42,.22],[.85,.22,.08],[.74,.16,.30],[.92,.72,.18]],LW=[.22,.16,.17,.1,.12,.11,.08,.04];
   const pickC=()=>{let k=rnd(),i=0;while(i<LW.length-1&&(k-=LW[i])>0)i++;const c=LCOL[i],j=rr(.88,1.1);return[c[0]*j,c[1]*j,c[2]*j]};
   const newLeaf=(x,z,fall)=>{const nd=rnd()<.07;return{x,z,s:nd?rr(4.5,6.5):rr(2.6,4.0),a:rr(0,TAU),va:rr(-.05,.05),vx:0,vz:0,c:nd?[0,0,0]:pickC(),type:nd?1:0,r:rnd(),curl:rr(.2,1),fall,landed:!fall}};
@@ -494,7 +548,7 @@ function make(kind){const r=getR();if(!r)return null;const KOI=kind==='koi';cons
       if(l.x>sb.x1+15)l.x-=W;if(l.x<sb.x0-15)l.x+=W;if(l.z>sb.z1+15)l.z-=H;if(l.z<sb.z0-15)l.z+=H}
     leaves.forEach((l,i)=>{iL.set([l.x,l.z,l.s,l.a],i*4);iC.set([l.c[0],l.c[1],l.c[2],0],i*4);iX.set([l.fall*l.fall,l.type,l.r,l.curl],i*4)});leafG.instanceCount=leaves.length;aL.needsUpdate=aC.needsUpdate=aX.needsUpdate=true}
   let pre=false,acc=0,cur=0;
-  return {draw(x,w,h,dpr,t,dt,scale){const s=min(dpr,2)*(scale||1);resize(w*s,h*s);
+  return {draw(x,w,h,dpr,t,dt,scale){if(!fT.ok)return false;const s=min(dpr,2)*(scale||1);resize(w*s,h*s);
     if(!pre){pre=true;for(let i=0;i<180;i++){if(KOI)stepKoi(1/30,i/30);else stepFish(1/30,i/30)}}
     U.uTime.value=t;if(KOI)stepKoi(dt,t);else stepFish(dt,t);stepLeaves(dt,t);
     if(rnd()<dt*(KOI?.05:.4))drops.push([rr(sb.x0,sb.x1),rr(sb.z0,sb.z1),KOI?.012:.01,KOI?.0012:.0012]);

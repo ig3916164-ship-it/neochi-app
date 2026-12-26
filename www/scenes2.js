@@ -233,25 +233,19 @@ void main(){vec2 uv=vec2(v.x,1.-v.y);vec2 p=v*uRes/uPx;vec2 q=uv*vec2(uRes.x/uRe
   vec3 col=c0*(sunC*lam*(1.-S)*.82+skyC*ao*(.55+.45*(1.-S)));
   col+=c0*vec3(.10,.05,0.)*smoothstep(.2,.5,S)*smoothstep(.8,.5,S);
   vec2 cq=v-.5;col*=1.-dot(cq,cq)*.4;o=vec4(col,1.);if(uT<-1.)o=vec4(vec3(S),1.);}`;
-/* イチョウ：扇形、外側はゆるく波打ち、まん中に浅い切れこみ。葉柄は長く細い */
-function ginkgo(y,sz,ang,col,alpha,stem){y.save();y.rotate(ang);y.globalAlpha=alpha;const R=sz;
-  if(!col.startsWith('rgba')){const g=y.createRadialGradient(0,-R*.25,R*.05,0,-R*.55,R*1.05);g.addColorStop(0,'rgb(190,168,112)');g.addColorStop(.35,col);g.addColorStop(1,col);y.fillStyle=g}else y.fillStyle=col;
-  y.beginPath();y.moveTo(0,0);y.quadraticCurveTo(-R*.62,-R*.3,-R*.98,-R*.62);
-  y.quadraticCurveTo(-R*.9,-R*.9,-R*.6,-R*1.0);y.quadraticCurveTo(-R*.3,-R*1.08,-R*.1,-R*1.0);y.quadraticCurveTo(-R*.03,-R*.98,0,-R*.93);
-  y.quadraticCurveTo(R*.03,-R*.98,R*.1,-R*1.0);y.quadraticCurveTo(R*.3,-R*1.08,R*.6,-R*1.0);y.quadraticCurveTo(R*.9,-R*.9,R*.98,-R*.62);y.quadraticCurveTo(R*.62,-R*.3,0,0);y.fill();
-  if(!col.startsWith('rgba')){y.strokeStyle='rgba(120,92,50,.18)';y.lineWidth=.45;for(let i=-4;i<=4;i++){y.beginPath();y.moveTo(0,0);y.lineTo(Math.sin(i*.2)*R*.92,-Math.cos(i*.2)*R*.92);y.stroke()}}
-  if(stem!==false){y.strokeStyle=col.startsWith('rgba')?col:'rgb(150,124,72)';y.globalAlpha=alpha*.95;y.lineWidth=Math.max(.8,sz*.06);y.beginPath();y.moveTo(0,0);y.quadraticCurveTo(R*.12,R*.5,R*.05,R*.95);y.stroke()}y.restore()}
-function leafCol(r){const c=[[226,206,150],[218,196,134],[236,222,178],[206,184,122],[196,170,110],[228,212,160],[205,190,130],[240,230,196],[186,160,100]][r*9|0];return `rgb(${c[0]},${c[1]},${c[2]})`}
-function buildLeaves(w,h){const s=2;leafC=document.createElement('canvas');leafC.width=w*s;leafC.height=h*s;lx=leafC.getContext('2d');lx.scale(s,s);lx.clearRect(0,0,w,h);
-  for(let i=0;i<70;i++){const xx=R()*w,yy=R()*h,sz=13+R()*10,an=R()*TAU;lx.save();lx.translate(xx,yy);
-    lx.save();lx.translate(2.2,2.8);lx.filter='blur(1.4px)';ginkgo(lx,sz,an,'rgba(0,0,0,.55)',.5);lx.filter='none';lx.restore();ginkgo(lx,sz,an,leafCol(R()),.98);lx.restore()}
+/* イチョウ：写真の葉12種類（sc3/ginkgo.webp：1マス224px、横4×縦3。葉柄が下）。影は葉のすぐ下に、反りの分だけずらして落とす */
+let GI=null;function gim(){if(!GI){GI=new Image();GI.src=(window.SCN_BASE||'')+'sc3/ginkgo.webp'}return GI.complete&&GI.naturalWidth?GI:null}
+function leaf(y,sz,ang,n,fl,sh,k){const im=gim();if(!im)return;const C=224,d=sz*2.2;y.save();y.rotate(ang);y.scale(fl?-1:1,1);y.imageSmoothingQuality='high';if(sh){y.shadowColor=`rgba(10,8,14,${sh})`;y.shadowBlur=k*(1.6+sz*.07);y.shadowOffsetX=k*(1.2+sz*.05);y.shadowOffsetY=k*(1.6+sz*.07)}y.drawImage(im,(n%4)*C,(n/4|0)*C,C,C,-d/2,-d/2,d,d);y.restore()}
+function buildLeaves(w,h){const s=2;leafC=document.createElement('canvas');leafC.width=w*s;leafC.height=h*s;lx=leafC.getContext('2d');lx.scale(s,s);lx.clearRect(0,0,w,h);const k0=w/390;
+  /* 吹き寄せられた所に多く、ところどころに1枚ずつ */const cl=[];for(let i=0;i<5;i++)cl.push([R()*w,R()*h,(40+R()*70)*k0]);
+  for(let i=0;i<86;i++){let xx,yy;if(R()<.5){const c=cl[R()*cl.length|0],a=R()*TAU,d=c[2]*Math.sqrt(-2*Math.log(Math.max(R(),1e-3)))*.75;xx=c[0]+Math.cos(a)*d;yy=c[1]+Math.sin(a)*d}else{xx=R()*w;yy=R()*h}const sz=(17+R()*R()*17)*k0;lx.save();lx.translate(xx,yy);leaf(lx,sz,R()*TAU,R()*12|0,R()<.5,.62,s);lx.restore()}
   dirty=true}
 function fbo(g,w,h){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
   const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.bindFramebuffer(g.FRAMEBUFFER,null);return {t,f}}
 return {draw(x,w,h,dpr,t,dt){if(!G){G=GLU.ctx();if(!G)return;Pm=GLU.prog(G,MAIN_FS);Pc=GLU.prog(G,CAN_FS);Pb=GLU.prog(G,BLUR_FS)}if(!Pm||!Pc||!Pb)return;
-  if(!leafC||W0!==w||H0!==h){W0=w;H0=h;buildLeaves(w,h);fall=[]}
-  if(fall.length<5&&R()<dt*.8)fall.push({x:R()*w*1.1-w*.05,y:-20,z:R(),sz:13+R()*9,a:R()*TAU,ra:(R()-.5)*3,tu:R()*TAU,tus:2+R()*2,vy:22+R()*18,c:leafCol(R()),land:h*(.15+R()*.85)});
+  if(!gim())return;if(!leafC||W0!==w||H0!==h){W0=w;H0=h;buildLeaves(w,h);fall=[]}
+  if(fall.length<5&&R()<dt*.8)fall.push({x:R()*w*1.1-w*.05,y:-20,z:R(),sz:(18+R()*12)*w/390,a:R()*TAU,ra:(R()-.5)*3,tu:R()*TAU,tus:2+R()*2,vy:22+R()*18,n:R()*12|0,fl:R()<.5,land:h*(.15+R()*.85)});
   const k=Math.min(dpr,1.5),W=w*k|0,H=h*k|0,g=G.g;if(G.c.width!==W||G.c.height!==H){G.c.width=W;G.c.height=H}
   const fw=Math.max(8,W/5|0),fh=Math.max(8,H/5|0);if(fw!==fW||fh!==fH){fW=fw;fH=fh;fbA=fbo(g,fw,fh);fbB=fbo(g,fw,fh)}
   if(dirty){ltx=GLU.tex(G,leafC,ltx,false);dirty=false}
@@ -267,9 +261,9 @@ return {draw(x,w,h,dpr,t,dt){if(!G){G=GLU.ctx();if(!G)return;Pm=GLU.prog(G,MAIN_
   /* 落ちてくる葉：くるくる回りながら横に流れ、地面に着いたら葉の層に描き足す */
   fall.forEach(f=>{f.tu+=dt*f.tus;f.y+=f.vy*dt*(.6+.4*Math.abs(Math.cos(f.tu)));f.x+=Math.sin(f.tu)*28*dt+6*dt;f.a+=f.ra*dt;
     const flat=Math.abs(Math.cos(f.tu));const lift=clamp((f.land-f.y)/60,0,1);
-    x.save();x.translate(f.x+lift*14,f.y+lift*22);x.filter='blur('+(1+lift*3).toFixed(1)+'px)';ginkgo(x,f.sz*.9,f.a,'rgba(0,0,0,.3)',.5*(1-lift*.6));x.filter='none';x.restore();
-    x.save();x.translate(f.x,f.y);x.scale(1,.35+.65*flat);ginkgo(x,f.sz,f.a,f.c,1);x.restore();
-    if(f.y>=f.land){lx.save();lx.translate(f.x,f.y);lx.save();lx.translate(2,2.5);lx.filter='blur(1.4px)';ginkgo(lx,f.sz,f.a,'rgba(0,0,0,.5)',.5);lx.filter='none';lx.restore();ginkgo(lx,f.sz,f.a,f.c,.97);lx.restore();dirty=true;f.done=1}});
+    /* 落ちる途中：影は、地面に近づくほど葉に寄って濃くなる。ひらひら裏返る（面が立つと細く、少し暗く見える） */
+    x.save();x.translate(f.x,f.y);x.rotate(f.a);x.scale(1,.30+.70*flat);x.shadowColor=`rgba(10,8,14,${(.50-.32*lift).toFixed(3)})`;x.shadowBlur=(3+lift*14)*dpr;x.shadowOffsetX=(2+lift*16)*dpr;x.shadowOffsetY=(3+lift*24)*dpr;const im=gim(),d=f.sz*2.2*(1+.10*lift);x.imageSmoothingQuality='high';x.drawImage(im,(f.n%4)*224,(f.n/4|0)*224,224,224,-d/2,-d/2,d,d);x.restore();
+    if(f.y>=f.land){lx.save();lx.translate(f.x,f.y);leaf(lx,f.sz,f.a,f.n,f.fl,.62,2);lx.restore();dirty=true;f.done=1}});
   fall=fall.filter(f=>!f.done)}}})();
 /* ⑦ UFOとねこ（作り直し）：真っ暗な夜空。上にシンプルなUFO、底からやわらかい緑の光がふわっと広がる
    その光の中を、黒ねこのシルエットがふわふわ浮かぶ
